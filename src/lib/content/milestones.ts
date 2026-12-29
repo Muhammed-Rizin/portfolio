@@ -1,6 +1,7 @@
 export interface Milestone { year:string; title:string; description:string }
 export const milestones: readonly Milestone[] = [
-  {year:"Nov 2023", title:"Joined SRV Infotech", description:"Started professional full-stack development in Kannur."},
+  {year:"2023", title:"Brototype", description:"Started my programming journey through a bootcamp and self-directed learning."},
+  {year:"November 2023", title:"Joined SRV Infotech", description:"Started professional full-stack development in Kannur."},
   {year:"2024–25", title:"Production delivery", description:"Built career, payment and EV workflows for production systems."},
   {year:"Sep 2025", title:"Kerala Vigilance", description:"Worked on the VCMS case-management platform."},
   {year:"Nov 2025", title:"KSEB PM E-Drive", description:"Delivered EV charging and subsidy modules."},
