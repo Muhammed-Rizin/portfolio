@@ -17,6 +17,9 @@ const profileSchema = z.object({
   github: z.url(),
   linkedin: z.url(),
   leetcode: z.url(),
+  medium: z.url(),
+  instagram: z.url().optional(),
+  x: z.url().optional(),
 });
 
 const profile = profileSchema.parse({
@@ -30,6 +33,7 @@ const profile = profileSchema.parse({
   facts: [{ value: "3+", label: "Years of experience" }, { value: "4–7", label: "Developers in teams led" }],
   github: "https://github.com/Muhammed-Rizin",
   linkedin: "https://www.linkedin.com/in/muhammed-rizin/",
+  medium: "https://medium.com/@muhammed-rizin",
   leetcode: "https://leetcode.com/u/muhammed-rizin/",
 });
 

@@ -12,3 +12,4 @@ tsm project icon, official website artwork for project identification: https://k
 medcity project icon, official website artwork for project identification: https://medcityacademy.com/wp-content/uploads/2026/05/cropped-medcity-logo-icon-192x192.png
 smotpro project icon, official website artwork for project identification: https://crm.smotpro.com/favicon.ico
 srv project icon, official website artwork for project identification: https://srvinfotech.com/public/img/logo/fav-icon.png
+Medium, Instagram and X glyphs: https://github.com/simple-icons/simple-icons (CC0 collection; trademarks belong to the respective brands).
