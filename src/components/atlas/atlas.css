@@ -5,3 +5,6 @@
 @media(max-width:750px){.atlas-desktop{display:none}.atlas-mobile{display:block}.filters{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.filters button{justify-content:center}.filter-head{margin-top:14px}.filter-head h3{font-size:18px}.filter-head button,.atlas-mobile>p{font-size:13px;color:var(--muted)}.mobile-project{width:100%;min-height:55px;display:flex;gap:12px;align-items:center;text-align:left}.mobile-project>svg{margin-left:auto}}
 @media(max-width:400px){.filters{grid-template-columns:repeat(3,1fr)}}
 .inspector-icons,.inspector-icons>span{display:flex;align-items:center;gap:8px}.inspector-icons{margin-top:10px;min-height:24px}
+
+.filter-head>div,.filter-head button{display:flex;align-items:center;gap:7px}.filter-head>div{gap:14px}.atlas-mobile>p+p{margin-top:4px}
+.traces path{animation-fill-mode:both}.atlas-node,.tech-layer button,.filters button{transition:background-color .18s,border-color .18s}.tech-layer button:active,.filters button:active{transform:scale(.96)}
