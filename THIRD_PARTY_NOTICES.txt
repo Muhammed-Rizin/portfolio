@@ -1,3 +1,4 @@
 Geist Sans, by Vercel. SIL Open Font License 1.1.
 Source: https://github.com/vercel/geist-font
 The Latin variable font is distributed with Next.js. License included beside the font.
+Technology, social and Meta marks: https://github.com/gilbarbara/logos/tree/main/logos (collection under CC0; marks belong to their respective owners). AWS dark variant changes lettering for contrast.
