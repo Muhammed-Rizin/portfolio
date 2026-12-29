@@ -9,5 +9,5 @@ export function Activity({ data,profile }: { data:typeof activity; profile:Profi
     <article><div className="practice-head"><h3><Image src="/icons/brands/leetcode.svg" width={24} height={24} alt="" className="lc-icon"/>LeetCode</h3><a className="text-link" href={profile.leetcode}>View profile ↗</a></div>
     <p className="solved"><b>{total}</b> Problems solved</p><div className="difficulty-bar" aria-hidden="true">{data.solved.map(s=><i key={s.level} className={s.level} style={{flex:s.count}}/>)}</div>
     <div className="difficulty-key">{data.solved.map(s=><span key={s.level}>{s.level} <b>{s.count}</b></span>)}</div>
-    <small>Snapshot · <time dateTime={data.observed}>29 Dec 2026</time></small></article></div></section>;
+    <small>Snapshot · <time dateTime={data.observed}>{new Intl.DateTimeFormat("en-GB",{day:"numeric",month:"short",year:"numeric",timeZone:"UTC"}).format(new Date(data.observed))}</time></small></article></div></section>;
 }

@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
+import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
 import type { Project, Systems } from "@/lib/content/systems";
 import { Icon } from "../home/Icon";
 import { ProjectIcon } from "../work/ProjectIcon";
@@ -66,10 +66,10 @@ export function Atlas({data}:{data:Systems}) {
           <ProjectIcon project={p}/><span><b>{p.title}</b><small>{p.category}</small></span></button>)}</div>)}
       <div className="tech-layer"><h3>Technology layer</h3>{data.technologies.map(t=><button key={t.id} data-tech={t.id} title={t.title} aria-label={t.title} aria-pressed={choice===t.id} onClick={()=>selectTech(t)}><TechMark id={t.id}/></button>)}</div>
       <div className="atlas-status"><span>{count===0?"No documented technology connections":count+(project?" connected technologies":" connected systems")}</span><button onClick={()=>{setChoice(initial.id);setFilter("all");}}><RotateCcw size={15}/>Reset</button></div>
-    </div><motion.div className="atlas-inspector" key={choice} initial={false} animate={{opacity:1}} transition={{duration:reduced?0:.2}} aria-live="polite">
-      {project?<><div><h3>{project.title}</h3><small>{project.role}</small><p>{project.description}</p></div><div><strong>{project.metric}</strong><p>{project.metricLabel}</p><button className="text-link" onClick={()=>visitCase(project)}>View case study <ArrowUpRight size={16}/></button></div></>:
+    </div><LazyMotion features={domAnimation}><m.div className="atlas-inspector" key={choice} initial={{y:reduced?0:4}} animate={{y:0}} transition={{duration:reduced?0:.2}} aria-live="polite">
+      {project?<><div><h3>{project.title}</h3><small>{project.role}</small><p>{project.description}</p><div className="inspector-icons">{data.technologies.filter(t=>project.tech.includes(t.id)).map(t=><span key={t.id} role="img" aria-label={t.title}><TechMark id={t.id}/></span>)}</div></div><div><strong>{project.metric}</strong><p>{project.metricLabel}</p><button className="text-link" onClick={()=>visitCase(project)}>View case study <ArrowUpRight size={16}/></button></div></>:
       <><div><h3>{technology?.title}</h3><p>{technology?.desc}</p></div><div>{related.map(p=><button className="system-link" key={p.id} onClick={()=>setChoice(p.id)}>{p.title} ↗</button>)}</div></>}
-    </motion.div></div>
+    </m.div></LazyMotion></div>
     <div className="atlas-mobile"><div className="filters">{data.technologies.map(t=><button aria-pressed={filter===t.id} aria-label={t.title} key={t.id} onClick={()=>selectTech(t)}><TechMark id={t.id}/></button>)}</div>
     <div className="filter-head"><h3>{data.technologies.find(t=>t.id===filter)?.title??"All systems"}</h3><button onClick={()=>{setFilter("all");setChoice(initial.id);}}>All systems</button></div>
     <p aria-live="polite">{match.length} projects</p>{match.map(p=><button className="mobile-project" key={p.id} onClick={()=>visitCase(p)}><ProjectIcon project={p}/><span><b>{p.title}</b><small>{p.category}</small></span><ArrowUpRight size={16}/></button>)}</div>

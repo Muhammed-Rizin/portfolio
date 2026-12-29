@@ -7,5 +7,5 @@ export function Lab({ items, github }: { items: typeof lab; github:string }) {
     <div className="lab-grid">{items.map(item=><article key={item.id}><div className="lab-art">
       {item.id==="vault"?<Image src="/projects/link-vault/dashboard.webp" width={650} height={400} alt="Link Vault dashboard preview from the project repository" sizes="(max-width:750px) 95vw, 525px"/>:
       <div className="model"><strong>Land Price Predictor</strong><div className="model-flow"><span><Database/>Kannur dataset</span><ArrowRight/><span><Workflow/>Scikit-learn model</span><ArrowRight/><span><ChartNoAxesColumnIncreasing/>Price estimate</span></div></div>}
-    </div><h3><a href={item.url}>{item.title} ↗</a></h3><p>{item.description}</p></article>)}</div></section>;
+    </div><h3><a href={item.url}>{item.id==="vault" && <Image src="/projects/link-vault/icon.png" width={18} height={18} alt="" className="lab-icon"/>}{item.title} ↗</a></h3><p>{item.description}</p></article>)}</div></section>;
 }

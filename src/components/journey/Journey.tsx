@@ -62,8 +62,9 @@ export function Journey({ stops }: { stops:readonly Milestone[] }) {
     {stops.length>1 && <button className="journey-toggle" aria-label={paused?"Resume automatic journey":"Pause automatic journey"} onClick={()=>{if(paused){manual.current=false;setPaused(false);timeline.current?.play();}else stop();}}>{paused?<Play size={15}/>:<Pause size={15}/>}</button>}</div>
     <div className="journey-view" ref={viewport} onTouchStart={stop}><div className="journey-track" style={{minWidth:width}}>
       <svg viewBox={`0 0 ${width} 234`} preserveAspectRatio="none" aria-hidden="true"><path className="ribbon" d={path}/><path className="route" ref={route} d={path}/><path className="traveled" ref={trail} d={path} pathLength="1" strokeDasharray="0 1"/>
+        {stops.map((s,i)=><circle key={s.title} cx={point(i).x} cy={point(i).y} r="4" fill="var(--canvas)" stroke="var(--trace)" strokeWidth="1.5"/>)}
         <g ref={marker} transform="translate(75 86)"><circle r="11" fill="var(--select)" stroke="var(--trace)"/><circle r="4" fill="var(--trace)"/></g></svg>
-      {stops.map((s,i)=><button className={`stop ${i%2?"below":"above"}`} key={s.title} style={{left:`${100*(i+.5)/stops.length}%`}} aria-pressed={active===i} onClick={()=>select(i)}><small>{s.year}</small><strong>{s.title}</strong></button>)}</div></div>
+      {stops.map((s,i)=><button className={`stop ${i%2?"below":"above"}`} key={s.title} style={{left:`${100*(i+.5)/stops.length}%`}} aria-label={s.year+" ? "+s.title+". "+s.description} aria-pressed={active===i} onClick={()=>select(i)}><small>{s.year}</small><strong>{s.title}</strong></button>)}</div></div>
     <p className="journey-copy" aria-live={paused?"polite":"off"}>{stops[active].description}</p>
     <noscript><ol>{stops.map(s=><li key={s.title}>{s.year} · {s.title} — {s.description}</li>)}</ol></noscript>
   </section>;

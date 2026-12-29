@@ -34,6 +34,15 @@ const profile = profileSchema.parse({
 });
 
 export type Profile = z.infer<typeof profileSchema>;
-export async function getPublishedPortfolio() {
+export interface PortfolioSnapshot {
+  readonly profile:Profile;
+  readonly milestones:typeof milestones;
+  readonly activity:typeof activity;
+  readonly lab:typeof lab;
+  readonly systems:typeof systems;
+  readonly credentials:typeof credentials;
+  readonly resume:{title:string;pdf:string;drive:string;download:string};
+}
+export async function getPublishedPortfolio():Promise<PortfolioSnapshot> {
   return { profile, milestones, activity, lab, systems, credentials, resume } as const;
 }
