@@ -39,3 +39,26 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local planning documents and HTML previews
+/docs/
+/*.md
+!/README.md
+/*.html
+/previews/
+
+# local agent configuration
+AGENTS.md
+CLAUDE.md
+.agents/
+.codex/
+.claude/
+.cursor/
+.mcp.json
+
+# scratch files and editor backups
+/tmp/
+/temp/
+*.tmp
+*.swp
+*~
