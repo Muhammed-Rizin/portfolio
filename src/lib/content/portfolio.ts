@@ -1,3 +1,4 @@
+import { activity, lab } from "./practice";
 import { milestones } from "./milestones";
 import { z } from "zod";
 
@@ -31,5 +32,5 @@ const profile = profileSchema.parse({
 
 export type Profile = z.infer<typeof profileSchema>;
 export async function getPublishedPortfolio() {
-  return { profile, milestones } as const;
+  return { profile, milestones, activity, lab } as const;
 }
