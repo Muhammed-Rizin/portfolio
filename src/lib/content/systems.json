@@ -1,0 +1,205 @@
+{
+  "projects": [
+    {
+      "id": "ev",
+      "title": "KSEB PM E-Drive",
+      "category": "Energy",
+      "zone": "energy",
+      "role": "Full-stack engineer",
+      "description": "EV subsidy and charging infrastructure platform for Kerala.",
+      "metric": "EV",
+      "metricLabel": "Subsidy and charging workflows",
+      "tech": [
+        "react",
+        "node",
+        "mongo"
+      ],
+      "contributions": [
+        "Subsidy validation and approval APIs",
+        "React operational dashboards",
+        "Role-based access control"
+      ],
+      "problem": "EV subsidy validation and charging service discovery needed secure, role-aware workflows usable by a state agency at production scale.",
+      "icon": null
+    },
+    {
+      "id": "tsm",
+      "title": "KSEB TSM",
+      "category": "Infrastructure",
+      "zone": "energy",
+      "role": "Engineering project",
+      "description": "Transmission substation management platform documented in the portfolio timeline.",
+      "metric": "",
+      "metricLabel": "In progress",
+      "tech": [],
+      "contributions": [],
+      "problem": "Transmission substation management platform documented in the portfolio timeline.",
+      "icon": null
+    },
+    {
+      "id": "career",
+      "title": "ASAP CareerLink",
+      "category": "Career platform",
+      "zone": "education",
+      "role": "Full-stack engineer",
+      "description": "Job and internship platform connecting students, colleges and employers.",
+      "metric": "14,000+",
+      "metricLabel": "Candidates served",
+      "tech": [
+        "react",
+        "node",
+        "mongo",
+        "aws",
+        "payment"
+      ],
+      "contributions": [
+        "Candidate screening and assessment workflows",
+        "Institution and employer CRM modules",
+        "API performance optimisation"
+      ],
+      "problem": "Students, colleges, and employers needed a shared platform for applications and screening at statewide volume.",
+      "icon": "/projects/career/icon.png"
+    },
+    {
+      "id": "csp",
+      "title": "ASAP CSP",
+      "category": "Training & payments",
+      "zone": "education",
+      "role": "Full-stack engineer · finance",
+      "description": "Learning, training and certification platform for Kerala government programmes.",
+      "metric": "₹60M+",
+      "metricLabel": "Online payments processed",
+      "tech": [
+        "react",
+        "node",
+        "mongo",
+        "aws",
+        "payment"
+      ],
+      "contributions": [
+        "Finance and payment modules",
+        "Razorpay integration and webhooks",
+        "Reporting and reconciliation tooling"
+      ],
+      "problem": "High-volume training programs needed reliable lead handling and audit-safe online payments.",
+      "icon": "/projects/csp/icon.png"
+    },
+    {
+      "id": "cargo",
+      "title": "KIAL Cargo",
+      "category": "Aviation operations",
+      "zone": "aviation",
+      "role": "Full-stack developer & project lead",
+      "description": "A paperless cargo platform for Kannur International Airport, covering booking, airline approvals, cargo operations and finance.",
+      "metric": "5",
+      "metricLabel": "Role-based portals across web and mobile",
+      "tech": [
+        "react",
+        "node",
+        "mongo"
+      ],
+      "contributions": [
+        "Agent portal, booking and wallet management",
+        "AWB and invoice handling with approval workflows",
+        "Commodity and airline-based charge calculations"
+      ],
+      "problem": "Cargo workflows depended on fragmented paper and portal processes across agents, airlines, and airport operations — slowing booking, approval, and settlement.",
+      "icon": null
+    },
+    {
+      "id": "medcity",
+      "title": "Medcity CRM",
+      "category": "Admissions & placements",
+      "zone": "enterprise",
+      "role": "Lead full-stack developer",
+      "description": "CRM for admissions, study abroad and placement operations.",
+      "metric": "25,000+",
+      "metricLabel": "Leads across business units",
+      "tech": [
+        "react",
+        "node",
+        "mongo",
+        "payment"
+      ],
+      "contributions": [
+        "Admissions, visa and placement workflows",
+        "Meta API and communications integration",
+        "Payment pipelines and reporting"
+      ],
+      "problem": "Multiple business units ran fragmented admissions and placement processes with heavy lead volume.",
+      "icon": null
+    },
+    {
+      "id": "smotpro",
+      "title": "SmotPro",
+      "category": "Business automation",
+      "zone": "enterprise",
+      "role": "Full-stack engineer",
+      "description": "Sales, operations and documentation suite for multi-division businesses.",
+      "metric": "500+",
+      "metricLabel": "Weekly leads",
+      "tech": [
+        "react",
+        "node",
+        "mongo",
+        "payment"
+      ],
+      "contributions": [
+        "Meta webhooks and lead capture",
+        "PayU, IVR and JustDial integration",
+        "Assignment and operations automation"
+      ],
+      "problem": "Lead sources and ops tools were fragmented across Meta, JustDial, IVR, payments, and travel partners.",
+      "icon": null
+    },
+    {
+      "id": "srv",
+      "title": "SRV Operations",
+      "category": "HRMS & projects",
+      "zone": "enterprise",
+      "role": "Full-stack engineer",
+      "description": "HRMS, task and project management system for service-based operations.",
+      "metric": "650+",
+      "metricLabel": "Concurrent projects managed",
+      "tech": [
+        "react",
+        "node",
+        "mongo"
+      ],
+      "contributions": [
+        "Staff and workload management",
+        "Task tracking and reporting",
+        "Concurrent backend workflows"
+      ],
+      "problem": "Service teams needed shared tooling for staff workload, tasks, and concurrent client projects.",
+      "icon": null
+    }
+  ],
+  "technologies": [
+    {
+      "id": "react",
+      "title": "React",
+      "desc": "Frontend interfaces and operational dashboards."
+    },
+    {
+      "id": "node",
+      "title": "Node / Express",
+      "desc": "REST APIs and application business logic."
+    },
+    {
+      "id": "mongo",
+      "title": "MongoDB",
+      "desc": "Data modelling and persistence."
+    },
+    {
+      "id": "aws",
+      "title": "AWS",
+      "desc": "Cloud hosting and infrastructure where documented."
+    },
+    {
+      "id": "payment",
+      "title": "Payments",
+      "desc": "Razorpay or PayU integrations documented in these systems."
+    }
+  ]
+}
