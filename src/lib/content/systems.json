@@ -20,21 +20,30 @@
         "Role-based access control"
       ],
       "problem": "EV subsidy validation and charging service discovery needed secure, role-aware workflows usable by a state agency at production scale.",
-      "icon": null
+      "icon": "/projects/ev/icon.png",
+      "liveUrl": "https://pmedrivekerala.kseb.in/"
     },
     {
       "id": "tsm",
       "title": "KSEB TSM",
       "category": "Infrastructure",
       "zone": "energy",
-      "role": "Engineering project",
-      "description": "Transmission substation management platform documented in the portfolio timeline.",
+      "role": "Project lead and full-stack developer",
+      "description": "Transmission Substation Management platform for KSEB.",
       "metric": "",
-      "metricLabel": "In progress",
-      "tech": [],
-      "contributions": [],
-      "problem": "Transmission substation management platform documented in the portfolio timeline.",
-      "icon": null
+      "metricLabel": "Phased development in progress",
+      "tech": [
+        "react",
+        "node",
+        "mongo"
+      ],
+      "contributions": [
+        "Lead full-stack development of substation master data and asset and equipment management.",
+        "Develop operational workflows and their supporting APIs.",
+        "Coordinate engineering, integration and QA across delivery phases."
+      ],
+      "problem": "Substation teams need a consistent record of their stations, assets and equipment to support operational workflows.",
+      "icon": "/projects/tsm/icon.png"
     },
     {
       "id": "career",
@@ -104,7 +113,8 @@
         "Commodity and airline-based charge calculations"
       ],
       "problem": "Cargo workflows depended on fragmented paper and portal processes across agents, airlines, and airport operations — slowing booking, approval, and settlement.",
-      "icon": null
+      "icon": "/projects/cargo/icon.png",
+      "liveUrl": "https://cargo.kannurairport.aero/"
     },
     {
       "id": "medcity",
@@ -127,7 +137,7 @@
         "Payment pipelines and reporting"
       ],
       "problem": "Multiple business units ran fragmented admissions and placement processes with heavy lead volume.",
-      "icon": null
+      "icon": "/projects/medcity/icon.png"
     },
     {
       "id": "smotpro",
@@ -150,7 +160,7 @@
         "Assignment and operations automation"
       ],
       "problem": "Lead sources and ops tools were fragmented across Meta, JustDial, IVR, payments, and travel partners.",
-      "icon": null
+      "icon": "/projects/smotpro/icon.png"
     },
     {
       "id": "srv",
@@ -172,7 +182,7 @@
         "Concurrent backend workflows"
       ],
       "problem": "Service teams needed shared tooling for staff workload, tasks, and concurrent client projects.",
-      "icon": null
+      "icon": "/projects/srv/icon.png"
     }
   ],
   "technologies": [

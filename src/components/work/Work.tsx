@@ -1,6 +1,5 @@
 import { Plus } from "lucide-react";
 import type { Project } from "@/lib/content/systems";
-import { projectSource } from "@/lib/content/systems";
 import { ProjectIcon } from "./ProjectIcon";
 import "./work.css";
 export function Work({ projects }: { projects:Project[] }) {
@@ -8,6 +7,6 @@ export function Work({ projects }: { projects:Project[] }) {
     {projects.map(p=><details id={`case-${p.id}`} name="case-study" className="case" key={p.id}>
       <summary><ProjectIcon project={p}/><span><strong>{p.title}</strong><small>{p.role}</small></span><span className="case-metric">{p.metric} {p.metricLabel}</span><Plus size={18}/></summary>
       <div className="case-body"><p>{p.problem}</p>{p.contributions.length>0 && <><h3>My contribution</h3><ul>{p.contributions.map(c=><li key={c}>{c}</li>)}</ul></>}
-        <h3>{p.id==="tsm"?"Status":"Outcome"}</h3><p>{p.metric} {p.metricLabel}</p><a className="text-link" href={projectSource}>Project record ↗</a></div>
+        <h3>{p.id==="tsm"?"Status":"Outcome"}</h3><p>{p.metric} {p.metricLabel}</p>{p.liveUrl && <a className="text-link" href={p.liveUrl} target="_blank" rel="noopener noreferrer">Live project ↗</a>}</div>
     </details>)}</section>;
 }

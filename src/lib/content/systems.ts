@@ -4,7 +4,7 @@ const systemTech = z.enum(["react","node","mongo","aws","payment"]);
 const projectSchema = z.object({
   id:z.string(), title:z.string(), category:z.string(), zone:z.enum(["energy","education","aviation","enterprise"]),
   role:z.string(), description:z.string(), metric:z.string(), metricLabel:z.string(),
-  tech:z.array(systemTech), contributions:z.array(z.string()), problem:z.string(), icon:z.string().nullable(),
+  tech:z.array(systemTech), contributions:z.array(z.string()), problem:z.string(), icon:z.string().regex(/^\/projects\/[a-z0-9-]+\/[a-z0-9.-]+$/).nullish(), liveUrl:z.url({protocol:/^https$/}).optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
 export const systems = z.object({
@@ -16,4 +16,3 @@ const ids = systems.projects.map(p=>p.id);
 const technologyIds = new Set(systems.technologies.map(t=>t.id));
 if(new Set(ids).size!==ids.length || technologyIds.size !== systems.technologies.length ||
   systems.projects.some(p=>p.tech.some(t=>!technologyIds.has(t)))) throw new Error("Invalid Systems Atlas relationships");
-export const projectSource="https://github.com/Muhammed-Rizin/portfolio-nothing-theme/blob/master/src/data/fallback.js";

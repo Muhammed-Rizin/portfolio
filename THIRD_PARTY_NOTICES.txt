@@ -6,3 +6,9 @@ Link Vault dashboard preview and app icon: Muhammed-Rizin/link-vault, public/vau
 ASAP CareerLink and CSP favicons: https://careerlink.asapkerala.gov.in/favicon.ico and https://csp.asapkerala.gov.in/favicon.ico. Issuer artwork retained for project identification.
 Queen Mary University of London logo, official university website: https://www.qmul.ac.uk/media/ow-assets/assets/icons/Queen-Mary_Est_1785_RGB_White_Dark-Yellow-3.png. University trademark, used for issuer identification.
 Express symbol: https://github.com/devicons/devicon/blob/master/icons/express/express-original.svg (Devicon, MIT). Firebase symbol: gilbarbara/logos, logos/firebase-icon.svg.
+cargo project icon, official website artwork for project identification: https://cargo.kannurairport.aero/logo/favicon-cargo.svg
+ev project icon, official website artwork for project identification: https://pmedrivekerala.kseb.in/faviconnew.svg
+tsm project icon, official website artwork for project identification: https://kseb.in/images/favicon.png
+medcity project icon, official website artwork for project identification: https://medcityacademy.com/wp-content/uploads/2026/05/cropped-medcity-logo-icon-192x192.png
+smotpro project icon, official website artwork for project identification: https://crm.smotpro.com/favicon.ico
+srv project icon, official website artwork for project identification: https://srvinfotech.com/public/img/logo/fav-icon.png
