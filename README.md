@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Muhammed Rizin Azeez
 
-## Getting Started
+A static-first engineering portfolio for Muhammed Rizin Azeez, a full-stack engineer and project lead based in Kannur, Kerala. The homepage connects career milestones, independent projects, coding activity and engineering case studies through an interactive Systems Atlas. [Visit the portfolio](https://rizin.si/)
 
-First, run the development server:
+## Run locally
 
-```bash
+Use the Node.js version supported by the installed Next.js release and npm with the checked-in lockfile.
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`. Phase 1 runs locally without environment variables.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```sh
+npm run lint
+npm run build
+npx --no-install tsc --noEmit
+npm start
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Application
 
-## Learn More
+- Next.js App Router, React, strict TypeScript, Tailwind CSS 4 and feature-specific CSS. The public routes prerender their content during the build.
+- A light-first theme, locally bundled Geist and an SVG brand mark shared by the homepage and résumé navigation.
+- GSAP and ScrollTrigger animate the engineering stack and milestone route. Motion handles Atlas inspector transitions. Interactive sections respect reduced motion.
+- The Atlas and work disclosures share project records and documented technology relationships. On phones the Atlas becomes a technology filter with links to individual case studies.
+- GitHub repositories and LeetCode totals are curated snapshots. Update the observation date and counts together when refreshing the dataset.
+- The independent résumé viewer loads React-PDF and its worker on demand. Each original Letter page fits proportionally into an A4 frame. Visitors can zoom, change pages, open the local PDF or download the approved source through Google Drive. [View résumé](https://rizin.si/resume)
 
-To learn more about Next.js, take a look at the following resources:
+## Content and assets
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+`src/lib/content/` contains the typed portfolio snapshot, milestones, projects, credentials, activity and résumé settings. The async `getPublishedPortfolio()` boundary is the integration point for a future published-content provider. Section components consume the snapshot through props.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Store approved project media in `public/projects/`, technology and issuer artwork in `public/icons/`, and the portfolio mark in `public/brand/`. App Router metadata files supply favicons and social artwork. When replacing the résumé, update the same-origin PDF and the matching Drive links together. [Asset notices](THIRD_PARTY_NOTICES.txt)
 
-## Deploy on Vercel
+## Deployment
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Vercel deploys pushes to `main` to the production domain. Validate each logical feature before pushing and verify the corresponding production deployment. Production serves a canonical sitemap, robots metadata and Person structured data. Preview builds discourage indexing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Phase 2 can replace the local content provider with a Firebase published-snapshot adapter. The private editor, authentication and publishing workflow belong to that separate implementation.
