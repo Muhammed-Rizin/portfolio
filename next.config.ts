@@ -1,7 +1,12 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  async redirects() {
+    return [
+      ["/dashboard", "/"], ["/projects", "/#work"], ["/repos", "/#activity"],
+      ["/logs", "/#journey"], ["/certificates", "/#contact"], ["/firmware", "/#about"], ["/terminal", "/"],
+    ].map(([source,destination]) => ({source,destination,permanent:true}));
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {

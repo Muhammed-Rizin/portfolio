@@ -4,7 +4,7 @@ import { Header } from "@/components/navigation/Header";
 import { ResumeViewer } from "@/components/resume/ResumeViewer";
 import { getPublishedPortfolio } from "@/lib/content/portfolio";
 import "@/components/resume/resume.css";
-export const metadata:Metadata={title:"Résumé · Muhammed Rizin Azeez",alternates:{canonical:"/resume"}};
+export const metadata:Metadata={title:"Résumé · Muhammed Rizin Azeez",alternates:{canonical:"/resume"},openGraph:{title:"Résumé · Muhammed Rizin Azeez",url:"/resume",images:["/opengraph-image.png"]}};
 export default async function Resume() {
   const {resume}=await getPublishedPortfolio();
   return <><Header links={[{href:"/#work",label:"Engineering work"}]}/><main id="main" className="wrap resume-page">
