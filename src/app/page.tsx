@@ -7,9 +7,10 @@ import { Lab } from "@/components/lab/Lab";
 import { Activity } from "@/components/lab/Activity";
 import { Atlas } from "@/components/atlas/Atlas";
 import { Work } from "@/components/work/Work";
+import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
-  return <><Header links={[{"href":"#about","label":"About"},{"href":"#journey","label":"Journey"},{"href":"#lab","label":"Lab"},{"href":"#activity","label":"Code"},{"href":"#atlas","label":"Atlas"},{"href":"#work","label":"Work"}]}/><main id="main" className="wrap">
+  return <><Header links={[{"href":"#about","label":"About"},{"href":"#journey","label":"Journey"},{"href":"#lab","label":"Lab"},{"href":"#activity","label":"Code"},{"href":"#atlas","label":"Atlas"},{"href":"#work","label":"Work"},{"href":"#contact","label":"Contact"}]}/><main id="main" className="wrap">
     <Hero profile={content.profile}/>
     <About profile={content.profile}/>
     <Journey stops={content.milestones}/>
@@ -17,5 +18,6 @@ export default async function Home() {
     <Activity data={content.activity} profile={content.profile}/>
     <Atlas data={content.systems}/>
     <Work projects={content.systems.projects}/>
+    <Contact credentials={content.credentials} profile={content.profile}/>
   </main></>;
 }
