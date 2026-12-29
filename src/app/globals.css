@@ -1,26 +1,23 @@
 @import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-}
+:root { color-scheme:light; --canvas:#fff; --surface:#f5f6f7; --panel:#fff; --text:#171717; --content:#30343b; --muted:#4b525a; --line:#d6d9de; --strong:#aab1ba; --trace:#4f708c; --select:#edf2f6; --inverse:#fff; }
+:root[data-theme="dark"] { color-scheme:dark; --canvas:#0a0a0a; --surface:#141517; --panel:#191a1d; --text:#f4f4f5; --content:#d6d9df; --muted:#b6bbc2; --line:#35383d; --strong:#636971; --trace:#9ebbd2; --select:#202b34; --inverse:#0a0a0a; }
+html { scroll-padding-top:78px; }
+body { background:var(--canvas); color:var(--text); font-size:16px; line-height:1.55; }
+.wrap { max-width:1120px; margin-inline:auto; padding-inline:28px; }
+.section { padding-block:32px 27px; }
+h1,h2,h3 { text-wrap:balance; }
+h1 { font-size:clamp(42px,6.1vw,74px); line-height:1.04; font-weight:630; letter-spacing:-.063em; }
+h2 { font-size:clamp(27px,3vw,32px); font-weight:620; letter-spacing:-.045em; line-height:1.16; }
+h3 { font-weight:600; letter-spacing:-.022em; }
+.section-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 18px; margin-bottom:18px; }
+p { color:var(--content); }
+small,.muted { color:var(--muted); }
+button,summary { cursor:pointer; }
+:focus-visible { outline:2px solid var(--trace); outline-offset:3px; }
+.skip { position:fixed; z-index:100; left:12px; top:-80px; background:var(--panel); padding:12px; }
+.skip:focus { top:8px; }
+.text-link { display:inline-flex; align-items:center; min-height:44px; color:var(--muted); font-size:14px; }
+a:hover { text-decoration:underline; text-underline-offset:4px; }
+@media(max-width:750px){.wrap{padding-inline:20px}.section{padding-block:28px 24px}h2{font-size:26px}.section-head{margin-bottom:16px}}
+@media(max-width:360px){.wrap{padding-inline:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}

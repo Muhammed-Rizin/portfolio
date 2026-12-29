@@ -1,0 +1,3 @@
+Geist Sans, by Vercel. SIL Open Font License 1.1.
+Source: https://github.com/vercel/geist-font
+The Latin variable font is distributed with Next.js. License included beside the font.
