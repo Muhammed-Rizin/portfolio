@@ -1,3 +1,4 @@
+import "./lab.css";
 import Image from "next/image";
 import type { Profile } from "@/lib/content/portfolio";
 import type { activity } from "@/lib/content/practice";
