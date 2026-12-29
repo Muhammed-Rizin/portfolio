@@ -4,7 +4,7 @@ import { projectSource } from "@/lib/content/systems";
 import { ProjectIcon } from "./ProjectIcon";
 import "./work.css";
 export function Work({ projects }: { projects:Project[] }) {
-  return <section className="section" id="work"><div className="section-head"><h2>Selected engineering work</h2></div>
+  return <section className="section" id="work"><div className="section-head"><h2>Selected engineering work</h2><a className="text-link" href="#atlas">Explore atlas</a></div>
     {projects.map(p=><details id={`case-${p.id}`} name="case-study" className="case" key={p.id}>
       <summary><ProjectIcon project={p}/><span><strong>{p.title}</strong><small>{p.role}</small></span><span className="case-metric">{p.metric} {p.metricLabel}</span><Plus size={18}/></summary>
       <div className="case-body"><p>{p.problem}</p>{p.contributions.length>0 && <><h3>My contribution</h3><ul>{p.contributions.map(c=><li key={c}>{c}</li>)}</ul></>}
