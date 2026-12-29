@@ -10,7 +10,7 @@ import { Work } from "@/components/work/Work";
 import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
-  return <><Header links={[{"href":"#about","label":"About"},{"href":"#journey","label":"Journey"},{"href":"#lab","label":"Lab"},{"href":"#activity","label":"Code"},{"href":"#atlas","label":"Atlas"},{"href":"#work","label":"Work"},{"href":"#contact","label":"Contact"}]}/><main id="main" className="wrap">
+  return <><Header links={[{"href":"#about","label":"About"},{"href":"#journey","label":"Journey"},{"href":"#lab","label":"Lab"},{"href":"#activity","label":"Code"},{"href":"#atlas","label":"Atlas"},{"href":"#work","label":"Work"},{"href":"#contact","label":"Contact"},{"href":"/resume","label":"Résumé"}]}/><main id="main" className="wrap">
     <Hero profile={content.profile}/>
     <About profile={content.profile}/>
     <Journey stops={content.milestones}/>
