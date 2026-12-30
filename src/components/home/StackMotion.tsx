@@ -1,9 +1,8 @@
 "use client";
 import { useRef } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-gsap.registerPlugin(ScrollTrigger, useGSAP);
+gsap.registerPlugin(useGSAP);
 
 export function StackMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
@@ -11,64 +10,69 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const layers = gsap.utils.toArray<HTMLElement>(
-          ".stack-layer",
-          root.current,
+        const track = root.current!.querySelector<HTMLElement>(".flow-track")!;
+        const layers = Array.from(
+          track.querySelectorAll<HTMLElement>(".stack-layer"),
         );
-        gsap.from(layers, {
-          x: 12,
-          y: 4,
-          opacity: 0.42,
-          duration: 0.55,
-          stagger: 0.09,
-          ease: "power3.out",
-        });
-        const flow = gsap.timeline({
-          repeat: -1,
-          paused: true,
-          repeatDelay: 1.1,
-        });
-        const dots = gsap.utils.toArray<HTMLElement>(
-          ".connector i",
-          root.current,
-        );
-        layers.forEach((layer, i) => {
-          const at = i * 0.68;
+        const flow = gsap.timeline({ repeat: -1, paused: true });
+        const duration = 3.6;
+        const signal = track.querySelector<HTMLElement>(".flow-signal")!;
+        function layout() {
+          const position = flow.progress();
+          flow.clear();
+          flow.fromTo(
+            signal,
+            { y: 0 },
+            { y: track.offsetHeight - 6, duration, ease: "none" },
+            0,
+          );
           flow
             .fromTo(
-              layer,
-              { "--signal": 0 },
-              { "--signal": 1, duration: 0.22, ease: "sine.out" },
-              at,
+              signal,
+              { opacity: 0 },
+              { opacity: 0.85, duration: 0.22 },
+              0,
             )
-            .to(layer, { "--signal": 0, duration: 0.55 }, at + 0.22);
-          if (dots[i])
+            .to(signal, { opacity: 0, duration: 0.22 }, duration - 0.22);
+          for (const layer of layers) {
+            const arrival = (duration * layer.offsetTop) / track.offsetHeight;
             flow
               .fromTo(
-                dots[i],
-                { y: 0, scale: 0.6, opacity: 0 },
-                { opacity: 1, scale: 1, duration: 0.12 },
-                at + 0.18,
+                layer.querySelector(".layer-light"),
+                { opacity: 0 },
+                { opacity: 0.8, duration: 0.3, ease: "sine.out" },
+                arrival,
               )
               .to(
-                dots[i],
-                { y: 14, duration: 0.37, ease: "power1.in" },
-                at + 0.3,
-              )
-              .to(dots[i], { opacity: 0, duration: 0.1 }, at + 0.63);
-        });
-        const trigger = ScrollTrigger.create({
-          trigger: root.current,
-          start: "top bottom",
-          end: "bottom top",
-          onToggle: (self) => flow.paused(!self.isActive || document.hidden),
-        });
+                layer.querySelector(".layer-light"),
+                { opacity: 0, duration: 0.48 },
+                arrival + 0.3,
+              );
+          }
+          flow.progress(position);
+        }
+        const resize = new ResizeObserver(layout);
+        resize.observe(track);
+        let visible = false;
         const sync = () => {
-          flow.paused(!trigger.isActive || document.hidden);
+          flow.paused(!visible || document.hidden);
         };
-        sync();
+        const observer = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          sync();
+        });
+        observer.observe(track);
         document.addEventListener("visibilitychange", sync);
-        return () => document.removeEventListener("visibilitychange", sync);
+        return () => {
+          observer.disconnect();
+          resize.disconnect();
+          document.removeEventListener("visibilitychange", sync);
+          flow.kill();
+          signal.removeAttribute("style");
+          layers.forEach((layer) =>
+            layer.querySelector(".layer-light")?.removeAttribute("style"),
+          );
+        };
       });
       return () => media.revert();
     },
@@ -80,7 +84,10 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
       className="stack"
       aria-label="Engineering technology stack"
     >
-      {children}
+      <div className="flow-track">
+        <i className="flow-signal" aria-hidden="true" />
+        {children}
+      </div>
     </aside>
   );
 }

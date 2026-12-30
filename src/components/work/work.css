@@ -70,17 +70,6 @@
     margin-left: 0;
   }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .case[open] .case-body {
-    animation: case-in 0.24s ease-out;
-  }
-  @keyframes case-in {
-    from {
-      transform: translateY(-4px);
-      opacity: 0.55;
-    }
-  }
-}
 .project-icon img {
   width: 23px;
   height: 23px;
