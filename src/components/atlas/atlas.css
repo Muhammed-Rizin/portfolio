@@ -1,3 +1,8 @@
+.atlas {
+  background: var(--surface);
+  box-shadow: 0 0 0 100vmax var(--surface);
+  clip-path: inset(0 -100vmax);
+}
 .atlas-board {
   position: relative;
   isolation: isolate;

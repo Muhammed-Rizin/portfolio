@@ -21,7 +21,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           ".hero-identity, .hero h1, .hero .intro, .hero-actions, .hero-meta",
           {
             ...defaults,
-            y: 6,
+            y: matchMedia("(max-width: 750px)").matches ? 0 : 6,
             opacity: 0.82,
             stagger: 0.04,
           },

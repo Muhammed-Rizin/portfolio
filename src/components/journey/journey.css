@@ -84,18 +84,26 @@
   grid-template-columns: 42px minmax(0, 1fr);
   align-items: center;
   gap: 6px 12px;
-  animation: journey-text 0.18s ease-out;
 }
 .journey-toggle {
-  display: grid;
-  place-items: center;
-  width: 44px;
+  position: absolute;
+  right: 0;
+  background: var(--canvas);
+  z-index: 1;
   height: 44px;
   color: var(--muted);
 }
+.journey .section-head {
+  position: relative;
+}
+.journey-toggle:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 @keyframes journey-text {
   from {
-    opacity: 0.72;
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 .stop img {
@@ -105,7 +113,6 @@
   margin: 0 auto 2px;
   border-radius: 5px;
   transform: scale(0.7222);
-  transition: transform 0.18s ease-out;
 }
 .stop[aria-pressed="true"] img {
   transform: scale(1);
@@ -131,6 +138,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .journey-copy {
+    animation: journey-text 0.32s ease-out;
+  }
+  .stop img {
+    transition: transform 0.32s ease-out;
+  }
   .stop strong {
     transition: color 0.25s;
   }

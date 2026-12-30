@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { Icon } from "../home/Icon";
-import { Pause, Play, SkipForward } from "lucide-react";
+
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import type { Milestone } from "@/lib/content/milestones";
@@ -48,6 +48,24 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         ),
       );
       let index = 0;
+      const progress = { value: 0 };
+      let selection: gsap.core.Tween | undefined;
+      function draw(follow: boolean) {
+        const i = Math.min(Math.floor(progress.value), samples.length - 1);
+        if (i < 0) return;
+        const fraction = progress.value - i;
+        const position = fraction * 64;
+        const j = Math.min(63, Math.floor(position));
+        const a = samples[i][j];
+        const b = samples[i][j + 1];
+        const t = position - j;
+        place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, follow);
+        segments.forEach((segment, k) => {
+          segment.style.strokeDashoffset = String(
+            k < i ? 0 : k > i ? 1 : 1 - fraction,
+          );
+        });
+      }
       let visible = false;
       let manual = false;
       let travel: gsap.core.Tween | undefined;
@@ -66,31 +84,17 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       function select(i: number, follow: boolean) {
         index = i;
         setActive(i);
-        segments.forEach((s, j) => {
-          s.style.strokeDashoffset = j < i ? "0" : "1";
-        });
-        const p = station(i);
-        place(p.x, p.y, follow);
+        progress.value = i;
+        draw(follow);
       }
       function startTravel() {
         timer = undefined;
-        const points = samples[index];
-        if (!points) return;
-        const segment = segments[index];
-        const progress = { value: 0 };
+        if (!samples[index]) return;
         travel = gsap.to(progress, {
-          value: 1,
+          value: index + 1,
           duration: 0.74,
           ease: "sine.inOut",
-          onUpdate() {
-            const position = progress.value * 64;
-            const j = Math.min(63, Math.floor(position));
-            const a = points[j],
-              b = points[j + 1],
-              t = position - j;
-            place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, true);
-            segment.style.strokeDashoffset = String(1 - progress.value);
-          },
+          onUpdate: () => draw(true),
           onComplete() {
             travel = undefined;
             index++;
@@ -122,8 +126,9 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
           !preference.matches &&
           !document.hidden &&
           stops.length > 1;
+        selection?.paused(!visible || document.hidden);
         if (travel) travel.paused(!running);
-        else if (!running) cancelDwell();
+        else if (!running || selection) cancelDwell();
         else if (timer === undefined) {
           started = performance.now();
           timer = setTimeout(startTravel, remaining);
@@ -134,6 +139,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         if (preference.matches) {
           travel?.kill();
           travel = undefined;
+          selection?.kill();
           select(index, false);
         }
         sync();
@@ -150,6 +156,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         pause(value) {
           if (!value && index === stops.length - 1) {
             remaining = 0;
+            selection?.kill();
             select(0, true);
           }
           manual = value;
@@ -162,7 +169,25 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
           travel?.kill();
           travel = undefined;
           remaining = 0;
-          select(i, true);
+          selection?.kill();
+          if (preference.matches) select(i, true);
+          else {
+            index = i;
+            setActive(i);
+            selection = gsap.to(progress, {
+              value: i,
+              duration: Math.min(
+                0.95,
+                0.36 + Math.abs(progress.value - i) * 0.1,
+              ),
+              ease: "sine.inOut",
+              onUpdate: () => draw(true),
+              onComplete() {
+                selection = undefined;
+                sync();
+              },
+            });
+          }
           setPaused(true);
         },
       };
@@ -173,6 +198,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         document.removeEventListener("visibilitychange", sync);
         travel?.kill();
         cancelDwell();
+        selection?.kill();
         resize.disconnect();
       };
     },
@@ -184,31 +210,15 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
     <section id="journey" className="section journey">
       <div className="section-head">
         <h2>Engineering journey</h2>
-        {stops.length > 1 && (
+        {stops.length > 1 && !reduced && (
           <button
             className="journey-toggle"
             aria-label={
-              reduced
-                ? "Next milestone"
-                : active === stops.length - 1
-                  ? "Replay journey"
-                  : paused
-                    ? "Resume automatic journey"
-                    : "Pause automatic journey"
+              paused ? "Resume automatic journey" : "Pause automatic journey"
             }
-            onClick={() =>
-              reduced
-                ? controller.current?.select((active + 1) % stops.length)
-                : controller.current?.pause(!paused)
-            }
+            onClick={() => controller.current?.pause(!paused)}
           >
-            {reduced ? (
-              <SkipForward size={14} />
-            ) : paused ? (
-              <Play size={14} />
-            ) : (
-              <Pause size={14} />
-            )}
+            {paused ? "Resume" : "Pause"}
           </button>
         )}
       </div>

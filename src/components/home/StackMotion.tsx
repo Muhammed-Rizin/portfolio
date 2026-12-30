@@ -23,11 +23,12 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
           flow
             .fromTo(
               signal,
-              { scaleY: 0, opacity: 1 },
+              { scaleY: 0, opacity: 0 },
               {
                 scaleY: 1,
+                opacity: 1,
                 duration: 0.42,
-                ease: "sine.inOut",
+                ease: "power1.out",
               },
               i * 0.48,
             )
