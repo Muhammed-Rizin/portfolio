@@ -1,6 +1,6 @@
 # Muhammed Rizin Azeez
 
-A static-first engineering portfolio for Muhammed Rizin Azeez, a full-stack engineer and project lead based in Kannur, Kerala. The homepage connects career milestones, independent projects, coding activity and engineering case studies through an interactive Systems Atlas. [Visit the portfolio](https://rizin.si/)
+A static-first engineering portfolio for Muhammed Rizin Azeez, a full-stack engineer and project lead based in Kannur, Kerala. The homepage connects career milestones, coding activity and eight engineering case studies through an interactive Systems Atlas. [Visit the portfolio](https://rizin.si/)
 
 ## Run locally
 
@@ -25,13 +25,15 @@ npm start
 - Next.js App Router, React, strict TypeScript, Tailwind CSS 4 and feature-specific CSS. The public routes prerender their content during the build.
 - A light-first theme, locally bundled Geist and an SVG brand mark shared by the homepage and résumé navigation.
 - GSAP and ScrollTrigger animate the engineering stack and milestone route. Motion handles Atlas inspector transitions. Interactive sections respect reduced motion.
-- The Atlas and work disclosures share project records and documented technology relationships. On phones the Atlas becomes a technology filter with links to individual case studies.
+- The Atlas opens on React and shares project records, official local icons and documented technology relationships with the work disclosures. Only KIAL Cargo and KSEB PM E-Drive expose public live-project links. On phones the Atlas becomes a technology filter with links to individual case studies.
 - GitHub repositories and LeetCode totals are curated snapshots. Update the observation date and counts together when refreshing the dataset.
-- The independent résumé viewer loads React-PDF and its worker on demand. Each original Letter page fits proportionally into an A4 frame. Visitors can zoom, change pages, open the local PDF or download the approved source through Google Drive. [View résumé](https://rizin.si/resume)
+- The independent résumé viewer loads React-PDF and its worker on demand. Both original Letter pages render continuously with selectable text. The toolbar provides local zoom, fit-to-width, portfolio navigation and the approved Google Drive download. [View résumé](https://rizin.si/resume)
 
 ## Content and assets
 
 `src/lib/content/` contains the typed portfolio snapshot, milestones, projects, credentials, activity and résumé settings. The async `getPublishedPortfolio()` boundary is the integration point for a future published-content provider. Section components consume the snapshot through props.
+
+The Independent Lab component and records are retained for later publication. The public footer uses configured social URLs; Instagram and X appear when their optional profile fields are populated.
 
 Store approved project media in `public/projects/`, technology and issuer artwork in `public/icons/`, and the portfolio mark in `public/brand/`. App Router metadata files supply favicons and social artwork. When replacing the résumé, update the same-origin PDF and the matching Drive links together. [Asset notices](THIRD_PARTY_NOTICES.txt)
 
