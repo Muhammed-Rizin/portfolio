@@ -2,10 +2,9 @@
 
 import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
-gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.registerPlugin(useGSAP);
 
 export function HomeMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
@@ -13,63 +12,61 @@ export function HomeMotion({ children }: { children: ReactNode }) {
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const select = gsap.utils.selector(root.current);
-        function enter(
-          group: Element,
-          targets: Element[],
-          from: gsap.TweenVars,
-        ) {
-          gsap.from(targets, {
-            duration: 0.52,
-            stagger: 0.065,
-            ease: "power3.out",
-            ...from,
-            immediateRender: false,
-            clearProps: "transform,transformOrigin",
-            scrollTrigger: { trigger: group, start: "top 96%", once: true },
-          });
-        }
+        const defaults = {
+          duration: 0.42,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        };
+        gsap
+          .timeline({ defaults })
+          .from(".hero-identity", { y: 4, opacity: 0.75 })
+          .from(".hero h1 .line-text", { yPercent: 20, stagger: 0.055 }, 0.04)
+          .from(".hero .intro", { y: 5, opacity: 0.75 }, 0.12)
+          .from(".hero-actions", { y: 4, opacity: 0.8 }, 0.18)
+          .from(".stack", { x: 6, opacity: 0.8 }, 0.22);
 
-        for (const heading of select(".section-head h2"))
-          enter(heading, [heading], { y: 9 });
-        for (const group of select(".core-tech, .filters")) {
-          enter(group, Array.from(group.querySelectorAll(".technology-icon")), {
-            scale: 0.78,
-            rotation: -8,
+        const sequences = new Map<Element, gsap.core.Timeline>();
+        function section(id: string) {
+          const timeline = gsap.timeline({
+            paused: true,
+            defaults: { ...defaults, immediateRender: false },
           });
+          const element = root.current?.querySelector(id);
+          if (element) sequences.set(element, timeline);
+          return timeline;
         }
-        for (const facts of select(".facts")) {
-          enter(
-            facts,
-            Array.from(facts.querySelectorAll(":scope > div:not(.core-tech)")),
-            {
-              scale: 0.88,
-              y: 6,
-              transformOrigin: "left bottom",
-              stagger: 0.13,
-            },
+        section("#about")
+          .from(".about-grid p", { y: 5, opacity: 0.76 })
+          .from(".facts > div:not(.core-tech)", { y: 7, stagger: 0.07 }, 0.05)
+          .from(
+            ".core-tech > div > span",
+            { scale: 0.9, opacity: 0.72, stagger: 0.035 },
+            0.1,
           );
-        }
-        for (const article of select(".practice-grid article")) {
-          const rows = Array.from<Element>(
-            article.querySelectorAll(".repo-row"),
+        section("#activity")
+          .from(".repo-row", { x: -8, stagger: 0.055 })
+          .from(
+            ".difficulty-bar",
+            { scaleX: 0.04, transformOrigin: "left", duration: 0.55 },
+            0.08,
           );
-          if (rows.length) enter(article, rows, { x: -12 });
-        }
-        for (const bar of select(".difficulty-bar"))
-          enter(bar, [bar], { scaleX: 0.06, transformOrigin: "left center" });
-        for (const summary of select(".case summary")) {
-          enter(summary, Array.from(summary.children).slice(0, 3), {
-            x: -10,
-            stagger: 0.075,
-          });
-        }
-        for (const row of select(".credentials a"))
-          enter(row, [row.querySelector(".issuer")!], { scale: 0.86 });
+        section("#work").from(".case summary", {
+          y: 5,
+          opacity: 0.8,
+          stagger: 0.045,
+        });
+        section("#contact")
+          .from(".credentials a", { opacity: 0.7, stagger: 0.06 })
+          .from(".contact-line", { y: 3, opacity: 0.8 }, 0.14);
 
-        // Opening a native case or wrapping text moves the triggers below it.
-        const observer = new ResizeObserver(() => ScrollTrigger.refresh());
-        if (root.current) observer.observe(root.current);
+        const observer = new IntersectionObserver((entries) => {
+          for (const entry of entries) {
+            if (!entry.isIntersecting) continue;
+            sequences.get(entry.target)?.play();
+            observer.unobserve(entry.target);
+          }
+        });
+        sequences.forEach((_, element) => observer.observe(element));
         return () => observer.disconnect();
       });
       return () => media.revert();

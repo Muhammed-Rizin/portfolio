@@ -100,3 +100,9 @@
     display: none;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .stop strong {
+    transition: color 0.25s;
+  }
+}

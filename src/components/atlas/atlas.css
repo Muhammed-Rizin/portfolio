@@ -211,3 +211,22 @@
 .filters button:active {
   transform: scale(0.96);
 }
+
+.traces path {
+  opacity: 0;
+  stroke-dasharray: 1;
+}
+.atlas-board [data-connected] {
+  background: var(--select);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .filtered-projects {
+    animation: filter-in 0.24s ease-out;
+  }
+  @keyframes filter-in {
+    from {
+      opacity: 0.72;
+      transform: translateY(3px);
+    }
+  }
+}

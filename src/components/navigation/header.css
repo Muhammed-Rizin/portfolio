@@ -107,8 +107,13 @@ body:has(.nav-drawer[open]) {
   align-items: center;
   min-height: 44px;
 }
-.nav-drawer nav .mobile-link {
+.nav-actions .menu-button {
   display: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 @media (max-width: 800px) {
   .nav-inner {
@@ -124,7 +129,7 @@ body:has(.nav-drawer[open]) {
   .nav-actions {
     gap: 2px;
   }
-  .nav-drawer nav .mobile-link {
-    display: flex;
+  .nav-actions .menu-button {
+    display: grid;
   }
 }

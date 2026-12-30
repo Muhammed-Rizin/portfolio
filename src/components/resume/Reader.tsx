@@ -28,7 +28,9 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
   );
   return (
     <div
-      className="reader-scroll"
+      className={
+        pages && pageWidth ? "reader-scroll" : "reader-scroll reader-pending"
+      }
       role="region"
       aria-label="Résumé pages"
       tabIndex={0}
@@ -38,11 +40,7 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
         file={pdf}
         onLoadSuccess={({ numPages }) => setPages(numPages)}
         error={failure}
-        loading={
-          <p className="document-loading" role="status">
-            Loading document…
-          </p>
-        }
+        loading={null}
       >
         {pageWidth > 0 &&
           Array.from({ length: pages }, (_, index) => (
@@ -57,11 +55,7 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
                 width={pageWidth}
                 renderAnnotationLayer={false}
                 error={failure}
-                loading={
-                  <span className="document-loading" role="status">
-                    Rendering page {index + 1}…
-                  </span>
-                }
+                loading={null}
               />
             </div>
           ))}

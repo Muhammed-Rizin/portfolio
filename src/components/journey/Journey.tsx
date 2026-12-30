@@ -42,7 +42,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       const timeline = gsap.timeline({
         paused: true,
         repeat: -1,
-        repeatDelay: 1,
+        repeatDelay: 0.55,
       });
       let visible = false;
       let manual = false;
@@ -60,7 +60,6 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       }
       function activate(i: number) {
         setActive(i);
-        if (visible) follow(station(i).x, !preference.matches);
       }
       function place(x: number, y: number) {
         marker.current?.setAttribute("transform", `translate(${x} ${y})`);
@@ -68,14 +67,25 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       segments.forEach((segment, i) => {
         const progress = { value: 0 };
         timeline.addLabel("stop-" + i);
-        if (i) timeline.to({}, { duration: 1.05 + (i % 3) * 0.16 });
+        if (i) timeline.to({}, { duration: 0.55 });
+        const samples = Array.from({ length: 65 }, (_, j) =>
+          segment.getPointAtLength((lengths[i] * j) / 64),
+        );
+
         timeline.to(progress, {
           value: 1,
           duration: lengths[i] / 132,
           ease: "sine.inOut",
+          onStart: () => {
+            if (visible) follow(station(i + 1).x, true);
+          },
           onUpdate() {
-            const pt = segment.getPointAtLength(lengths[i] * progress.value);
-            place(pt.x, pt.y);
+            const position = progress.value * 64;
+            const index = Math.min(63, Math.floor(position));
+            const a = samples[index],
+              b = samples[index + 1];
+            const t = position - index;
+            place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
             segment.style.strokeDashoffset = String(1 - progress.value);
           },
           onComplete: () => activate(i + 1),
@@ -83,7 +93,11 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       });
       timeline.addLabel("stop-" + (stops.length - 1));
       timeline.eventCallback("onRepeat", () => {
+        segments.forEach((segment) => {
+          segment.style.strokeDashoffset = "1";
+        });
         activate(0);
+        if (visible) follow(station(0).x, false);
         place(station(0).x, station(0).y);
       });
       function sync() {
@@ -117,6 +131,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
           const p = station(i);
           place(p.x, p.y);
           activate(i);
+          follow(p.x, !preference.matches);
           setPaused(true);
         },
       };

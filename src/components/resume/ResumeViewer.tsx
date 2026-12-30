@@ -7,9 +7,7 @@ import { Logo } from "../brand/Logo";
 const Reader = dynamic(() => import("./Reader"), {
   ssr: false,
   loading: () => (
-    <p className="document-loading" role="status">
-      Loading document…
-    </p>
+    <div className="reader-scroll reader-pending" aria-hidden="true" />
   ),
 });
 

@@ -20,8 +20,8 @@ export function Hero({ profile }: { profile: Profile }) {
         </p>
         <h1>
           {profile.headline.map((line) => (
-            <span className="block" key={line}>
-              {line}
+            <span className="headline-line" key={line}>
+              <span className="line-text">{line}</span>
             </span>
           ))}
         </h1>
@@ -45,6 +45,7 @@ export function Hero({ profile }: { profile: Profile }) {
         {layers.map(({ name, items }, i) => (
           <div key={name} className="stack-step">
             <div className="stack-layer">
+              <i className="layer-light" aria-hidden="true" />
               <b>{name}</b>
               <span>
                 {items.map((id) => (
@@ -55,11 +56,7 @@ export function Hero({ profile }: { profile: Profile }) {
                 ))}
               </span>
             </div>
-            {i < layers.length - 1 && (
-              <div className="connector">
-                <i />
-              </div>
-            )}
+            {i < layers.length - 1 && <div className="connector" />}
           </div>
         ))}
       </StackMotion>
