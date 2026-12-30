@@ -13,7 +13,7 @@ import "./journey.css";
 
 const interval = 153;
 function station(i: number) {
-  return { x: 78 + interval * i, y: i % 2 === 0 ? 96 : 136 };
+  return { x: 78 + interval * i, y: i % 2 === 0 ? 96 : 122 };
 }
 function sectionPath(i: number) {
   const a = station(i);

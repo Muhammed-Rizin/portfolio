@@ -17,20 +17,33 @@ export function Header({ links }: { links: readonly NavItem[] }) {
     const sections = Array.from(nav.current?.querySelectorAll("a") ?? [])
       .map((link) => document.getElementById(link.hash.slice(1)))
       .filter((section): section is HTMLElement => Boolean(section));
+    let positions: { top: number; id: string }[] = [];
+    let documentHeight = 0;
     function update() {
-      const active = sections
-        .filter(
-          (section) =>
-            section.getBoundingClientRect().top <= window.innerHeight * 0.45,
-        )
-        .at(-1);
+      const readingLine = window.scrollY + window.innerHeight * 0.45;
+      const last = positions.at(-1);
+      const atEnd = window.scrollY + window.innerHeight >= documentHeight - 2;
+      const active = atEnd
+        ? last
+        : positions.findLast((section) => section.top <= readingLine);
       setCurrent(active ? "#" + active.id : "");
     }
-    const observer = new IntersectionObserver(update, {
-      rootMargin: "-44% 0px -55% 0px",
-    });
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    function measure() {
+      documentHeight = document.documentElement.scrollHeight;
+      positions = sections.map((section) => ({
+        top: section.getBoundingClientRect().top + window.scrollY,
+        id: section.id,
+      }));
+      update();
+    }
+    const observer = new ResizeObserver(measure);
+    observer.observe(document.body);
+    measure();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", update);
+    };
   }, []);
   useEffect(() => {
     const element = nav.current;

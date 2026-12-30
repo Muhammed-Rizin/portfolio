@@ -31,9 +31,10 @@ export function Atlas({
   onVisitCase: (project: Project) => void;
 }) {
   const [choice, setChoice] = useState("react");
-  const interacted = useRef(false);
+  const [interacted, setInteracted] = useState(false);
   function choose(id: string) {
-    interacted.current = true;
+    if (id === choice) return;
+    setInteracted(true);
     setChoice(id);
   }
   const board = useRef<HTMLDivElement>(null);
@@ -111,7 +112,7 @@ export function Atlas({
       .querySelectorAll("[data-connected]")
       .forEach((node) => node.removeAttribute("data-connected"));
     let stagger = 0;
-    const animate = interacted.current && !reduced && root.clientWidth > 0;
+    const animate = interacted && !reduced && root.clientWidth > 0;
     edges.forEach((edge) => {
       const path = root.querySelector<SVGPathElement>(
         `[data-edge="${edge.id}"]`,
@@ -149,7 +150,7 @@ export function Atlas({
     return () => {
       timeline.kill();
     };
-  }, [choice, edges, reduced]);
+  }, [choice, edges, interacted, reduced]);
   function selectTech(t: Tech) {
     choose(t.id);
   }
@@ -225,9 +226,7 @@ export function Atlas({
           <div
             key={choice}
             className={
-              interacted.current
-                ? "inspector-content changed"
-                : "inspector-content"
+              interacted ? "inspector-content changed" : "inspector-content"
             }
           >
             {project ? (
