@@ -12,15 +12,7 @@ function TechMark({id}:{id:Tech["id"]}) {
   if(id==="payment") return <CreditCard size={24}/>;
   return <><Icon id={id} size={23} label=""/>{id==="node" && <Icon id="express" size={22} label=""/>}</>;
 }
-function visitCase(project:Project) {
-  const section=document.getElementById("case-"+project.id);
-  if(!(section instanceof HTMLDetailsElement)) return;
-  section.open=true;
-  history.replaceState(null,"","#"+section.id);
-  section.querySelector("summary")?.focus({preventScroll:true});
-  section.scrollIntoView({block:"start",behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
-}
-export function Atlas({data}:{data:Systems}) {
+export function Atlas({data, onVisitCase}:{data:Systems; onVisitCase:(project:Project)=>void}) {
   const [choice,setChoice]=useState("react");
   const [lines,setLines]=useState<string[]>([]);
   const board=useRef<HTMLDivElement>(null);
@@ -65,11 +57,11 @@ export function Atlas({data}:{data:Systems}) {
       <div className="tech-layer"><h3>Technology layer</h3>{data.technologies.map(t=><button key={t.id} data-tech={t.id} title={t.title} aria-label={t.title} aria-pressed={choice===t.id} onClick={()=>selectTech(t)}><TechMark id={t.id}/></button>)}</div>
       <div className="atlas-status"><span>{count===0?"No documented technology connections":count+(project?" connected technologies":" connected systems")}</span><button onClick={()=>{setChoice("react");}}><RotateCcw size={15}/>Reset</button></div>
     </div><LazyMotion features={domAnimation}><m.div className="atlas-inspector" key={choice} initial={{y:reduced?0:6,opacity:reduced?1:.55}} animate={{y:0,opacity:1}} transition={{duration:reduced?0:.2}} aria-live="polite">
-      {project?<><div><h3>{project.title}</h3><small>{project.role}</small><p>{project.description}</p><div className="inspector-icons">{data.technologies.filter(t=>project.tech.includes(t.id)).map(t=><span key={t.id} role="img" aria-label={t.title}><TechMark id={t.id}/></span>)}</div></div><div><strong>{project.metric}</strong><p>{project.metricLabel}</p><button className="text-link" onClick={()=>visitCase(project)}>View case study <ArrowUpRight size={16}/></button></div></>:
-      <><div><h3>{technology?.title??"All systems"}</h3><p>{technology?.desc}</p></div><div>{related.map(p=><button className="system-link" key={p.id} onClick={()=>visitCase(p)}>{p.title} ↗</button>)}</div></>}
+      {project?<><div><h3>{project.title}</h3><small>{project.role}</small><p>{project.description}</p><div className="inspector-icons">{data.technologies.filter(t=>project.tech.includes(t.id)).map(t=><span key={t.id} role="img" aria-label={t.title}><TechMark id={t.id}/></span>)}</div></div><div><strong>{project.metric}</strong><p>{project.metricLabel}</p><button className="text-link" onClick={()=>onVisitCase(project)}>View case study <ArrowUpRight size={16}/></button></div></>:
+      <><div><h3>{technology?.title??"All systems"}</h3><p>{technology?.desc}</p></div><div>{related.map(p=><button className="system-link" key={p.id} onClick={()=>onVisitCase(p)}>{p.title} ↗</button>)}</div></>}
     </m.div></LazyMotion></div>
     <div className="atlas-mobile"><div className="filters">{data.technologies.map(t=><button aria-pressed={choice===t.id} aria-label={t.title} key={t.id} onClick={()=>selectTech(t)}><TechMark id={t.id}/></button>)}</div>
     <div className="filter-head"><h3>{project?.title??technology?.title??"All systems"}</h3><div><button onClick={()=>setChoice("all")}>All systems</button><button aria-label="Reset atlas to React" onClick={()=>setChoice("react")}><RotateCcw size={15}/>Reset</button></div></div>
-    <p>{project?.description??technology?.desc}</p><p aria-live="polite">{match.length} projects</p>{match.map(p=><button className="mobile-project" key={p.id} onClick={()=>visitCase(p)}><ProjectIcon project={p}/><span><b>{p.title}</b><small>{p.category}</small></span><ArrowUpRight size={16}/></button>)}</div>
+    <p>{project?.description??technology?.desc}</p><p aria-live="polite">{match.length} projects</p>{match.map(p=><button className="mobile-project" key={p.id} onClick={()=>onVisitCase(p)}><ProjectIcon project={p}/><span><b>{p.title}</b><small>{p.category}</small></span><ArrowUpRight size={16}/></button>)}</div>
   </section>;
 }

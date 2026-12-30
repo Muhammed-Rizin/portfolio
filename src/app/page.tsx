@@ -5,7 +5,7 @@ import { Hero } from "@/components/home/Hero";
 import { About } from "@/components/home/About";
 import { Journey } from "@/components/journey/Journey";
 import { Activity } from "@/components/lab/Activity";
-import { Atlas } from "@/components/atlas/Atlas";
+import { ProjectNavigation } from "@/components/work/ProjectNavigation";
 import { Work } from "@/components/work/Work";
 import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
@@ -15,8 +15,9 @@ export default async function Home() {
     <About profile={content.profile}/>
     <Journey stops={content.milestones}/>
     <Activity data={content.activity} profile={content.profile}/>
-    <Atlas data={content.systems}/>
-    <Work projects={content.systems.projects}/>
+    <ProjectNavigation systems={content.systems}>
+      <Work projects={content.systems.projects}/>
+    </ProjectNavigation>
     <Contact credentials={content.credentials} profile={content.profile}/>
   </main></>;
 }
