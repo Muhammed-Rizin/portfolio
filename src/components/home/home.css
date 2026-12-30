@@ -108,13 +108,9 @@
 }
 .flow-signal {
   position: absolute;
-  left: calc(50% - 2px);
-  top: 0;
-  width: 5px;
-  height: 6px;
-  border-radius: 50%;
+  inset: 0;
+  transform-origin: top;
   background: var(--trace);
-  z-index: 3;
   opacity: 0;
   pointer-events: none;
 }
@@ -238,11 +234,25 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .technology-icon {
-    transition: transform 0.2s ease;
+    transition: transform 0.16s ease;
   }
   .core-tech .technology-icon:hover,
   .tech-layer button:is(:hover, :focus-visible) .technology-icon,
   .filters button:is(:hover, :focus-visible) .technology-icon {
     transform: translateY(-2px) scale(1.08);
+  }
+}
+
+.stack-replay {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: auto;
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .stack-replay {
+    visibility: hidden;
   }
 }

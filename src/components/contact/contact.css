@@ -94,3 +94,15 @@
     padding-bottom: 18px;
   }
 }
+
+.credentials a,
+.contact-line a {
+  transition:
+    color 0.16s ease-out,
+    opacity 0.16s ease-out;
+}
+.credentials a:is(:hover, :focus-visible),
+.contact-line a:is(:hover, :focus-visible) {
+  color: var(--trace);
+  opacity: 0.82;
+}

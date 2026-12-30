@@ -1,11 +1,13 @@
 "use client";
 import { useRef } from "react";
+import { RotateCcw } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 gsap.registerPlugin(useGSAP);
 
 export function StackMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
+  const replay = useRef<() => void>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
@@ -14,45 +16,32 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
         const layers = Array.from(
           track.querySelectorAll<HTMLElement>(".stack-layer"),
         );
-        const flow = gsap.timeline({ repeat: -1, paused: true });
-        const duration = 3.6;
-        const signal = track.querySelector<HTMLElement>(".flow-signal")!;
-        function layout() {
-          const position = flow.progress();
-          flow.clear();
-          flow.fromTo(
-            signal,
-            { y: 0 },
-            { y: track.offsetHeight - 6, duration, ease: "none" },
-            0,
-          );
+        const flow = gsap.timeline({ paused: true });
+        const connectors = track.querySelectorAll(".connector");
+        connectors.forEach((connector, i) => {
+          const signal = connector.querySelector(".flow-signal");
           flow
             .fromTo(
               signal,
-              { opacity: 0 },
-              { opacity: 0.85, duration: 0.22 },
-              0,
+              { scaleY: 0, opacity: 1 },
+              {
+                scaleY: 1,
+                duration: 0.42,
+                ease: "sine.inOut",
+              },
+              i * 0.48,
             )
-            .to(signal, { opacity: 0, duration: 0.22 }, duration - 0.22);
-          for (const layer of layers) {
-            const arrival = (duration * layer.offsetTop) / track.offsetHeight;
-            flow
-              .fromTo(
-                layer.querySelector(".layer-light"),
-                { opacity: 0 },
-                { opacity: 0.8, duration: 0.3, ease: "sine.out" },
-                arrival,
-              )
-              .to(
-                layer.querySelector(".layer-light"),
-                { opacity: 0, duration: 0.48 },
-                arrival + 0.3,
-              );
-          }
-          flow.progress(position);
-        }
-        const resize = new ResizeObserver(layout);
-        resize.observe(track);
+            .to(signal, { opacity: 0, duration: 0.15 })
+            .fromTo(
+              layers[i + 1].querySelector(".layer-light"),
+              { opacity: 0.9 },
+              { opacity: 0, duration: 0.32, immediateRender: false },
+              i * 0.48 + 0.42,
+            );
+        });
+        replay.current = () => {
+          if (visible && !document.hidden) flow.restart();
+        };
         let visible = false;
         const sync = () => {
           flow.paused(!visible || document.hidden);
@@ -65,13 +54,9 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
         document.addEventListener("visibilitychange", sync);
         return () => {
           observer.disconnect();
-          resize.disconnect();
+          replay.current = null;
           document.removeEventListener("visibilitychange", sync);
-          flow.kill();
-          signal.removeAttribute("style");
-          layers.forEach((layer) =>
-            layer.querySelector(".layer-light")?.removeAttribute("style"),
-          );
+          flow.revert();
         };
       });
       return () => media.revert();
@@ -84,10 +69,14 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
       className="stack"
       aria-label="Engineering technology stack"
     >
-      <div className="flow-track">
-        <i className="flow-signal" aria-hidden="true" />
-        {children}
-      </div>
+      <button
+        className="stack-replay"
+        aria-label="Replay engineering stack connections"
+        onClick={() => replay.current?.()}
+      >
+        <RotateCcw size={14} />
+      </button>
+      <div className="flow-track">{children}</div>
     </aside>
   );
 }

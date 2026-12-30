@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Menu, Moon, Sun, X } from "lucide-react";
 import Link from "next/link";
 import { Logo } from "../brand/Logo";
@@ -9,6 +9,47 @@ export type NavItem = { href: string; label: string };
 export function Header({ links }: { links: readonly NavItem[] }) {
   const drawer = useRef<HTMLDialogElement>(null);
 
+  const [current, setCurrent] = useState("");
+  const [preview, setPreview] = useState("");
+  const nav = useRef<HTMLElement>(null);
+  const indicator = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const sections = Array.from(nav.current?.querySelectorAll("a") ?? [])
+      .map((link) => document.getElementById(link.hash.slice(1)))
+      .filter((section): section is HTMLElement => Boolean(section));
+    function update() {
+      const active = sections
+        .filter(
+          (section) =>
+            section.getBoundingClientRect().top <= window.innerHeight * 0.45,
+        )
+        .at(-1);
+      setCurrent(active ? "#" + active.id : "");
+    }
+    const observer = new IntersectionObserver(update, {
+      rootMargin: "-44% 0px -55% 0px",
+    });
+    sections.forEach((section) => observer.observe(section));
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    const element = nav.current;
+    const bar = indicator.current;
+    if (!element || !bar) return;
+    const link = Array.from(element.querySelectorAll("a")).find(
+      (a) => a.hash === (preview || current),
+    );
+    function measure() {
+      if (!bar) return;
+      bar.style.opacity = link ? "1" : "0";
+      if (link)
+        bar.style.transform = `translateX(${link.offsetLeft}px) scaleX(${link.offsetWidth})`;
+    }
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [current, preview]);
   const theme = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     theme.current?.setAttribute(
@@ -34,16 +75,29 @@ export function Header({ links }: { links: readonly NavItem[] }) {
     <header className="masthead">
       <div className="wrap nav-inner">
         <Logo />
-        <nav className="primary-nav" aria-label="Main navigation">
+        <nav
+          ref={nav}
+          onPointerLeave={() => setPreview("")}
+          onBlur={() => setPreview("")}
+          className="primary-nav"
+          aria-label="Main navigation"
+        >
           {links
             .filter((link) =>
               ["#about", "#journey", "#work", "#contact"].includes(link.href),
             )
             .map((link) => (
-              <Link key={link.href} href={link.href}>
+              <Link
+                key={link.href}
+                href={link.href}
+                aria-current={current === link.href ? "location" : undefined}
+                onFocus={() => setPreview(link.href)}
+                onPointerEnter={() => setPreview(link.href)}
+              >
                 {link.label}
               </Link>
             ))}
+          <span aria-hidden="true" ref={indicator} className="nav-indicator" />
         </nav>
         <div className="nav-actions">
           <button

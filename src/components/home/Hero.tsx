@@ -56,7 +56,11 @@ export function Hero({ profile }: { profile: Profile }) {
                 ))}
               </span>
             </div>
-            {i < layers.length - 1 && <div className="connector" />}
+            {i < layers.length - 1 && (
+              <div className="connector" aria-hidden="true">
+                <i className="flow-signal" />
+              </div>
+            )}
           </div>
         ))}
       </StackMotion>
