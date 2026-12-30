@@ -26,17 +26,20 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
   const [paused, setPaused] = useState(false);
   const [reduced, setReduced] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
+  const details = useRef<HTMLDivElement>(null);
   const marker = useRef<SVGGElement>(null);
   const controller = useRef<{
     select(i: number): void;
     pause(value: boolean): void;
+    touch(value: boolean): void;
   } | null>(null);
   const width = Math.max(1, stops.length) * interval + 3;
 
   useGSAP(
     () => {
       const el = viewport.current;
-      if (!el || !stops.length) return;
+      const reading = details.current;
+      if (!el || !reading || !stops.length) return;
       const segments = Array.from(
         el.querySelectorAll<SVGPathElement>(".progress-segment"),
       );
@@ -48,8 +51,9 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         ),
       );
       let index = 0;
-      const progress = { value: 0 };
-      let selection: gsap.core.Tween | undefined;
+      const progress = { value: 0, scroll: 0 };
+      let touching = false;
+      let manualTravel = false;
       function draw(follow: boolean) {
         const i = Math.min(Math.floor(progress.value), samples.length - 1);
         if (i < 0) return;
@@ -67,7 +71,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         });
       }
       let visible = false;
-      let manual = false;
+      let userPaused = false;
       let travel: gsap.core.Tween | undefined;
       let timer: ReturnType<typeof setTimeout> | undefined;
       let remaining = 0;
@@ -81,36 +85,51 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         marker.current?.setAttribute("transform", `translate(${x} ${y})`);
         if (follow) el!.scrollLeft = x - viewportWidth / 2;
       }
-      function select(i: number, follow: boolean) {
+      function arrive(i: number) {
+        travel = undefined;
         index = i;
         setActive(i);
-        progress.value = i;
-        draw(follow);
+        reading!.classList.remove("departing");
+        remaining = Math.min(5200, 3000 + stops[i].description.length * 12);
+        sync();
+      }
+      function move(i: number, automatic: boolean) {
+        cancelDwell();
+        travel?.kill();
+        reading!.setAttribute("aria-live", automatic ? "off" : "polite");
+        const distance = Math.abs(progress.value - i);
+        if (preference.matches || distance < 0.001) {
+          progress.value = i;
+          draw(true);
+          arrive(i);
+          return;
+        }
+        progress.scroll = el!.scrollLeft;
+        const destination = Math.max(
+          0,
+          Math.min(width - viewportWidth, station(i).x - viewportWidth / 2),
+        );
+        reading!.classList.toggle("departing", i !== index);
+        travel = gsap.to(progress, {
+          value: i,
+          scroll: destination,
+          duration:
+            automatic && distance === 1
+              ? 0.74
+              : Math.min(1.2, 0.42 + distance * 0.12),
+          ease: "sine.inOut",
+          onUpdate() {
+            draw(automatic);
+            if (!automatic) el!.scrollLeft = progress.scroll;
+          },
+          onComplete: () => arrive(i),
+        });
+        manualTravel = !automatic;
+        sync();
       }
       function startTravel() {
         timer = undefined;
-        if (!samples[index]) return;
-        travel = gsap.to(progress, {
-          value: index + 1,
-          duration: 0.74,
-          ease: "sine.inOut",
-          onUpdate: () => draw(true),
-          onComplete() {
-            travel = undefined;
-            index++;
-            setActive(index);
-            if (index === stops.length - 1) {
-              manual = true;
-              setPaused(true);
-            } else {
-              remaining = Math.min(
-                5200,
-                3000 + stops[index].description.length * 12,
-              );
-              sync();
-            }
-          },
-        });
+        move((index + 1) % stops.length, true);
       }
       function cancelDwell() {
         if (timer !== undefined) {
@@ -122,13 +141,14 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       function sync() {
         const running =
           visible &&
-          !manual &&
+          !userPaused &&
+          !touching &&
           !preference.matches &&
           !document.hidden &&
           stops.length > 1;
-        selection?.paused(!visible || document.hidden);
-        if (travel) travel.paused(!running);
-        else if (!running || selection) cancelDwell();
+        if (travel)
+          travel.paused(manualTravel ? !visible || document.hidden : !running);
+        else if (!running) cancelDwell();
         else if (timer === undefined) {
           started = performance.now();
           timer = setTimeout(startTravel, remaining);
@@ -139,8 +159,9 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         if (preference.matches) {
           travel?.kill();
           travel = undefined;
-          selection?.kill();
-          select(index, false);
+          progress.value = index;
+          draw(false);
+          reading!.classList.remove("departing");
         }
         sync();
       }
@@ -154,41 +175,20 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       document.addEventListener("visibilitychange", sync);
       controller.current = {
         pause(value) {
-          if (!value && index === stops.length - 1) {
-            remaining = 0;
-            selection?.kill();
-            select(0, true);
-          }
-          manual = value;
+          userPaused = value;
+          if (travel && !manualTravel)
+            reading!.classList.toggle("departing", !value);
           setPaused(value);
           sync();
         },
+        touch(value) {
+          touching = value;
+          if (value) cancelDwell();
+          remaining = 4200;
+          sync();
+        },
         select(i) {
-          manual = true;
-          cancelDwell();
-          travel?.kill();
-          travel = undefined;
-          remaining = 0;
-          selection?.kill();
-          if (preference.matches) select(i, true);
-          else {
-            index = i;
-            setActive(i);
-            selection = gsap.to(progress, {
-              value: i,
-              duration: Math.min(
-                0.95,
-                0.36 + Math.abs(progress.value - i) * 0.1,
-              ),
-              ease: "sine.inOut",
-              onUpdate: () => draw(true),
-              onComplete() {
-                selection = undefined;
-                sync();
-              },
-            });
-          }
-          setPaused(true);
+          move(i, false);
         },
       };
       return () => {
@@ -198,7 +198,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         document.removeEventListener("visibilitychange", sync);
         travel?.kill();
         cancelDwell();
-        selection?.kill();
+        reading!.classList.remove("departing");
         resize.disconnect();
       };
     },
@@ -225,7 +225,9 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       <div
         className="journey-view"
         ref={viewport}
-        onTouchStart={() => controller.current?.pause(true)}
+        onTouchStart={() => controller.current?.touch(true)}
+        onTouchEnd={() => controller.current?.touch(false)}
+        onTouchCancel={() => controller.current?.touch(false)}
       >
         <div className="journey-track" style={{ width }}>
           <svg
@@ -271,7 +273,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
                 }}
                 aria-label={s.year + ", " + s.title + ". " + s.description}
                 aria-pressed={active === i}
-                onFocus={() => controller.current?.pause(true)}
+
                 onKeyDown={(event) => {
                   const next =
                     event.key === "ArrowRight"
@@ -296,7 +298,7 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
           })}
         </div>
       </div>
-      <div className="journey-reading" aria-live={paused ? "polite" : "off"}>
+      <div ref={details} className="journey-reading" aria-live="off">
         <div key={active} className="journey-copy">
           <Image
             src={stops[active].icon}

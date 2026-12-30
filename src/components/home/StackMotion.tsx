@@ -28,7 +28,7 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
                 scaleY: 1,
                 opacity: 1,
                 duration: 0.42,
-                ease: "power1.out",
+                ease: "sine.inOut",
               },
               i * 0.48,
             )

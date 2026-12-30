@@ -17,15 +17,6 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           ease: "power3.out",
           clearProps: "transform,opacity",
         };
-        gsap.from(
-          ".hero-identity, .hero h1, .hero .intro, .hero-actions, .hero-meta",
-          {
-            ...defaults,
-            y: matchMedia("(max-width: 750px)").matches ? 0 : 6,
-            opacity: 0.82,
-            stagger: 0.04,
-          },
-        );
         const activity = root.current?.querySelector("#activity");
         if (!activity) return;
         const composition = gsap.timeline({ paused: true });

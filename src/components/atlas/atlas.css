@@ -1,7 +1,8 @@
-.atlas {
+.atlas-desktop,
+.atlas-mobile {
   background: var(--surface);
-  box-shadow: 0 0 0 100vmax var(--surface);
-  clip-path: inset(0 -100vmax);
+  border-radius: 14px;
+  padding: clamp(12px, 2vw, 22px);
 }
 .atlas-board {
   position: relative;
@@ -11,7 +12,7 @@
   grid-template-areas: "energy core aviation" "education core enterprise" "status status status";
   column-gap: clamp(32px, 6vw, 80px);
   row-gap: 20px;
-  padding: 24px 26px 5px;
+  padding: 4px 4px 5px;
 }
 .zone-energy {
   grid-area: energy;

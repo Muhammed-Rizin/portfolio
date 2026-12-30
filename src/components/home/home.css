@@ -1,3 +1,26 @@
+@keyframes hero-enter {
+  from {
+    transform: translateY(7px);
+    opacity: 0.78;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero > div > * {
+    animation: hero-enter 0.52s cubic-bezier(0.22, 0.61, 0.36, 1) backwards;
+  }
+  .hero h1 {
+    animation-delay: 60ms;
+  }
+  .hero .intro {
+    animation-delay: 120ms;
+  }
+  .hero-actions {
+    animation-delay: 180ms;
+  }
+  .hero-meta {
+    animation-delay: 240ms;
+  }
+}
 .hero {
   padding-block: clamp(38px, 6vw, 78px);
   display: grid;
@@ -109,6 +132,7 @@
 .flow-signal {
   position: absolute;
   inset: 0;
+  width: 2px;
   transform-origin: top;
   background: var(--trace);
   opacity: 0;
@@ -243,6 +267,10 @@
   }
 }
 
+.stack-replay:not(:focus-visible) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
 .stack-replay {
   display: grid;
   place-items: center;

@@ -138,6 +138,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .journey-reading {
+    transition: opacity 0.24s ease;
+  }
+  .journey-reading.departing {
+    opacity: 0.36;
+  }
   .journey-copy {
     animation: journey-text 0.32s ease-out;
   }
