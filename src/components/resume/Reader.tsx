@@ -1,33 +1,30 @@
 "use client";
-import { useEffect,useRef,useState } from "react";
-import { Document,Page,pdfjs } from "react-pdf";
-import { ChevronLeft,ChevronRight, Minus,Plus } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
+import { Document, Page, pdfjs } from "react-pdf";
 import "react-pdf/dist/Page/TextLayer.css";
+pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs",import.meta.url).toString();
 
-pdfjs.GlobalWorkerOptions.workerSrc=new URL("pdfjs-dist/build/pdf.worker.min.mjs",import.meta.url).toString();
-
-export default function Reader({pdf}:{pdf:string}) {
-  const [count,setCount]=useState(0);
-  const [page,setPage]=useState(1);
-  const [zoom,setZoom]=useState(1);
-  const [width,setWidth]=useState(0);
-  const viewport=useRef<HTMLDivElement>(null);
+export default function Reader({ pdf, zoom }: { pdf:string; zoom:number }) {
+  const [pages,setPages] = useState(0);
+  const [width,setWidth] = useState(0);
+  const viewport = useRef<HTMLDivElement>(null);
   useEffect(()=>{
-    const el=viewport.current;
-    if(!el) return;
+    const root=viewport.current;
+    if(!root) return;
     const observer=new ResizeObserver(([entry])=>setWidth(Math.floor(entry.contentRect.width)));
-    observer.observe(el);
+    observer.observe(root);
     return ()=>observer.disconnect();
   },[]);
-  const paperWidth=Math.floor(Math.min(width,800)*zoom);
-  return <div><div className="pdf-toolbar" role="group" aria-label="Document controls">
-    <button aria-label="Previous page" disabled={page<=1} onClick={()=>setPage(page-1)}><ChevronLeft/></button>
-    <span aria-live="polite">{count?`Page ${page} of ${count}`:"Loading pages…"}</span>
-    <button aria-label="Next page" disabled={page>=count} onClick={()=>setPage(page+1)}><ChevronRight/></button>
-    <button aria-label="Zoom out" disabled={zoom<=.75} onClick={()=>setZoom(zoom-.25)}><Minus/></button>
-    <span>{Math.round(zoom*100)}%</span><button aria-label="Zoom in" disabled={zoom>=3} onClick={()=>setZoom(zoom+.25)}><Plus/></button><button onClick={()=>setZoom(1)}>Fit width</button>
-  </div><div className="paper-viewport" ref={viewport} tabIndex={0} role="region" aria-label="Résumé document">
-    <Document file={pdf} onLoadSuccess={({numPages})=>setCount(numPages)} error={<p>Document preview unavailable. <a href={pdf}>Open the original PDF</a>.</p>}
-      loading={<p role="status">Loading document…</p>}>{width>0 && <div className="a4-paper" style={{width:paperWidth}}><Page pageNumber={page} width={paperWidth} renderAnnotationLayer={false} /></div>}</Document>
-  </div></div>;
+  const pageWidth=Math.floor(width*zoom);
+  const failure=<p role="alert">Document preview unavailable. <a href={pdf}>Open the original PDF</a>.</p>;
+  return <div className="reader-scroll" ref={viewport} role="region" aria-label="Résumé pages" tabIndex={0}>
+    <Document file={pdf} onLoadSuccess={({numPages})=>setPages(numPages)} error={failure}
+      loading={<p className="document-loading" role="status">Loading document…</p>}>
+      {pageWidth>0 && Array.from({length:pages},(_,index)=>
+        <div className="reader-paper" key={index} style={{width:pageWidth}} aria-label={`Page ${index+1} of ${pages}`}>
+          <Page pageNumber={index+1} width={pageWidth} renderAnnotationLayer={false} error={failure}
+            loading={<span className="document-loading" role="status">Rendering page {index+1}…</span>}/>
+        </div>)}
+    </Document>
+  </div>;
 }
