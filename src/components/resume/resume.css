@@ -64,34 +64,19 @@
   background: white;
   color: black;
 }
-.reader-paper canvas {
-  animation: paper-appear 0.26s ease-out;
+.reader-scroll {
+  min-height: calc(100dvh - 52px);
 }
-.document-loading {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 80px;
-  font-size: 14px;
-}
-.document-loading:before {
+/* Reserve both Letter pages of the published document while PDF.js starts. */
+.reader-pending::after {
   content: "";
-  width: 16px;
-  height: 2px;
-  background: currentColor;
-  animation: loading-line 0.85s ease-in-out infinite alternate;
+  display: block;
+  width: min(100%, 820px);
+  aspect-ratio: 612 / 1584;
+  margin: 0 auto 24px;
 }
-@keyframes loading-line {
-  to {
-    transform: scaleX(0.35);
-    opacity: 0.45;
-  }
-}
-@keyframes paper-appear {
-  from {
-    opacity: 0.72;
-  }
+.reader-pending:has([role="alert"])::after {
+  display: none;
 }
 @media (max-width: 450px) {
   .reader-tools > a > span {
