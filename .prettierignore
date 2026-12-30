@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+.vercel/
+tmp/
+temp/
+previews/
+next-env.d.ts
+*.tsbuildinfo
+package-lock.json

@@ -1,0 +1,6 @@
+{
+  "[typescript][typescriptreact][javascript][javascriptreact][css][json][jsonc][markdown]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "editor.formatOnSave": true
+  }
+}

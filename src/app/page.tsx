@@ -11,14 +11,30 @@ import { Work } from "@/components/work/Work";
 import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
-  return <><Header links={[{"href":"#about","label":"About"},{"href":"#journey","label":"Journey"},{"href":"#activity","label":"Code"},{"href":"#atlas","label":"Atlas"},{"href":"#work","label":"Work"},{"href":"#contact","label":"Contact"},{"href":"/resume","label":"Résumé"}]}/><HomeMotion>
-    <Person profile={content.profile}/><Hero profile={content.profile}/>
-    <About profile={content.profile}/>
-    <Journey stops={content.milestones}/>
-    <Activity data={content.activity} profile={content.profile}/>
-    <ProjectNavigation systems={content.systems}>
-      <Work projects={content.systems.projects}/>
-    </ProjectNavigation>
-    <Contact credentials={content.credentials} profile={content.profile}/>
-  </HomeMotion></>;
+  return (
+    <>
+      <Header
+        links={[
+          { href: "#about", label: "About" },
+          { href: "#journey", label: "Journey" },
+          { href: "#activity", label: "Code" },
+          { href: "#atlas", label: "Atlas" },
+          { href: "#work", label: "Work" },
+          { href: "#contact", label: "Contact" },
+          { href: "/resume", label: "Résumé" },
+        ]}
+      />
+      <HomeMotion>
+        <Person profile={content.profile} />
+        <Hero profile={content.profile} />
+        <About profile={content.profile} />
+        <Journey stops={content.milestones} />
+        <Activity data={content.activity} profile={content.profile} />
+        <ProjectNavigation systems={content.systems}>
+          <Work projects={content.systems.projects} />
+        </ProjectNavigation>
+        <Contact credentials={content.credentials} profile={content.profile} />
+      </HomeMotion>
+    </>
+  );
 }

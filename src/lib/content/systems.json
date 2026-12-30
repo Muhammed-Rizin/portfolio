@@ -9,11 +9,7 @@
       "description": "EV subsidy and charging infrastructure platform for Kerala.",
       "metric": "EV",
       "metricLabel": "Subsidy and charging workflows",
-      "tech": [
-        "react",
-        "node",
-        "mongo"
-      ],
+      "tech": ["react", "node", "mongo"],
       "contributions": [
         "Subsidy validation and approval APIs",
         "React operational dashboards",
@@ -32,11 +28,7 @@
       "description": "Transmission Substation Management platform for KSEB.",
       "metric": "",
       "metricLabel": "Phased development in progress",
-      "tech": [
-        "react",
-        "node",
-        "mongo"
-      ],
+      "tech": ["react", "node", "mongo"],
       "contributions": [
         "Lead full-stack development of substation master data and asset and equipment management.",
         "Develop operational workflows and their supporting APIs.",
@@ -54,13 +46,7 @@
       "description": "Job and internship platform connecting students, colleges and employers.",
       "metric": "14,000+",
       "metricLabel": "Candidates served",
-      "tech": [
-        "react",
-        "node",
-        "mongo",
-        "aws",
-        "payment"
-      ],
+      "tech": ["react", "node", "mongo", "aws", "payment"],
       "contributions": [
         "Candidate screening and assessment workflows",
         "Institution and employer CRM modules",
@@ -78,13 +64,7 @@
       "description": "Learning, training and certification platform for Kerala government programmes.",
       "metric": "₹60M+",
       "metricLabel": "Online payments processed",
-      "tech": [
-        "react",
-        "node",
-        "mongo",
-        "aws",
-        "payment"
-      ],
+      "tech": ["react", "node", "mongo", "aws", "payment"],
       "contributions": [
         "Finance and payment modules",
         "Razorpay integration and webhooks",
@@ -102,11 +82,7 @@
       "description": "A paperless cargo platform for Kannur International Airport, covering booking, airline approvals, cargo operations and finance.",
       "metric": "5",
       "metricLabel": "Role-based portals across web and mobile",
-      "tech": [
-        "react",
-        "node",
-        "mongo"
-      ],
+      "tech": ["react", "node", "mongo"],
       "contributions": [
         "Agent portal, booking and wallet management",
         "AWB and invoice handling with approval workflows",
@@ -125,12 +101,7 @@
       "description": "CRM for admissions, study abroad and placement operations.",
       "metric": "25,000+",
       "metricLabel": "Leads across business units",
-      "tech": [
-        "react",
-        "node",
-        "mongo",
-        "payment"
-      ],
+      "tech": ["react", "node", "mongo", "payment"],
       "contributions": [
         "Admissions, visa and placement workflows",
         "Meta API and communications integration",
@@ -148,12 +119,7 @@
       "description": "Sales, operations and documentation suite for multi-division businesses.",
       "metric": "500+",
       "metricLabel": "Weekly leads",
-      "tech": [
-        "react",
-        "node",
-        "mongo",
-        "payment"
-      ],
+      "tech": ["react", "node", "mongo", "payment"],
       "contributions": [
         "Meta webhooks and lead capture",
         "PayU, IVR and JustDial integration",
@@ -171,11 +137,7 @@
       "description": "HRMS, task and project management system for service-based operations.",
       "metric": "650+",
       "metricLabel": "Concurrent projects managed",
-      "tech": [
-        "react",
-        "node",
-        "mongo"
-      ],
+      "tech": ["react", "node", "mongo"],
       "contributions": [
         "Staff and workload management",
         "Task tracking and reporting",

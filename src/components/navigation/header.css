@@ -1,28 +1,130 @@
-.masthead{position:sticky;top:0;background:var(--canvas);z-index:20}
-.nav-inner,.site-logo,.nav-actions,.nav-inner nav{display:flex;align-items:center}
-.nav-inner{min-height:68px;gap:18px;justify-content:space-between}
-.site-logo{gap:8px;font-weight:650;letter-spacing:-.05em;font-size:23px}
-.site-logo:hover{text-decoration:none}
-.mark-dark,[data-theme=dark] .mark-light{display:none}
-[data-theme=dark] .mark-dark{display:block}
-.nav-inner nav{margin-left:auto;gap:clamp(9px,1.5vw,20px);font-size:14px}
-.nav-inner nav a{display:grid;align-items:center;min-height:44px}
-.theme-button,.menu-button{min-height:44px;display:grid;place-items:center}
-.theme-button{width:44px}
-.theme-track{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface)}
-.theme-track svg{position:absolute;transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .23s}
-.theme-track svg:last-child{opacity:0;transform:rotate(-60deg) scale(.65)}
-[data-theme=dark] .theme-track svg:first-child{opacity:0;transform:rotate(70deg) scale(.65)}
-[data-theme=dark] .theme-track svg:last-child{opacity:1;transform:rotate(0) scale(1)}
-.menu-button{width:44px}
-.nav-drawer{position:fixed;inset:0 0 0 auto;width:min(18rem,85vw);max-height:100dvh;height:100dvh;margin:0;padding:12px 20px;background:var(--panel);color:var(--text);border-inline-start:1px solid var(--line)}
-.nav-drawer::backdrop{background:rgb(0 0 0 / .3)}
-body:has(.nav-drawer[open]){overflow:hidden}
-.nav-drawer .menu-button{margin-left:auto}
-.nav-drawer nav a{display:flex;align-items:center;min-height:44px}
-.nav-drawer nav .mobile-link{display:none}
-@media(max-width:800px){
-  .nav-inner{min-height:56px}.site-logo img{width:29px;height:29px}
-  .nav-inner .primary-nav{display:none}.nav-actions{gap:2px}
-  .nav-drawer nav .mobile-link{display:flex}
+.masthead {
+  position: sticky;
+  top: 0;
+  background: var(--canvas);
+  z-index: 20;
+}
+.nav-inner,
+.site-logo,
+.nav-actions,
+.nav-inner nav {
+  display: flex;
+  align-items: center;
+}
+.nav-inner {
+  min-height: 68px;
+  gap: 18px;
+  justify-content: space-between;
+}
+.site-logo {
+  gap: 8px;
+  font-weight: 650;
+  letter-spacing: -0.05em;
+  font-size: 23px;
+}
+.site-logo:hover {
+  text-decoration: none;
+}
+.mark-dark,
+[data-theme="dark"] .mark-light {
+  display: none;
+}
+[data-theme="dark"] .mark-dark {
+  display: block;
+}
+.nav-inner nav {
+  margin-left: auto;
+  gap: clamp(9px, 1.5vw, 20px);
+  font-size: 14px;
+}
+.nav-inner nav a {
+  display: grid;
+  align-items: center;
+  min-height: 44px;
+}
+.theme-button,
+.menu-button {
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.theme-button {
+  width: 44px;
+}
+.theme-track {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface);
+}
+.theme-track svg {
+  position: absolute;
+  transition:
+    transform 0.34s cubic-bezier(0.2, 0.8, 0.3, 1),
+    opacity 0.23s;
+}
+.theme-track svg:last-child {
+  opacity: 0;
+  transform: rotate(-60deg) scale(0.65);
+}
+[data-theme="dark"] .theme-track svg:first-child {
+  opacity: 0;
+  transform: rotate(70deg) scale(0.65);
+}
+[data-theme="dark"] .theme-track svg:last-child {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+.menu-button {
+  width: 44px;
+}
+.nav-drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  width: min(18rem, 85vw);
+  max-height: 100dvh;
+  height: 100dvh;
+  margin: 0;
+  padding: 12px 20px;
+  background: var(--panel);
+  color: var(--text);
+  border-inline-start: 1px solid var(--line);
+}
+.nav-drawer::backdrop {
+  background: rgb(0 0 0 / 0.3);
+}
+body:has(.nav-drawer[open]) {
+  overflow: hidden;
+}
+.nav-drawer .menu-button {
+  margin-left: auto;
+}
+.nav-drawer nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+}
+.nav-drawer nav .mobile-link {
+  display: none;
+}
+@media (max-width: 800px) {
+  .nav-inner {
+    min-height: 56px;
+  }
+  .site-logo img {
+    width: 29px;
+    height: 29px;
+  }
+  .nav-inner .primary-nav {
+    display: none;
+  }
+  .nav-actions {
+    gap: 2px;
+  }
+  .nav-drawer nav .mobile-link {
+    display: flex;
+  }
 }

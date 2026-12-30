@@ -28,9 +28,14 @@ const profile = profileSchema.parse({
   location: "Kannur, Kerala",
   employer: "SRV Infotech",
   headline: ["Building systems.", "Making them work."],
-  introduction: "I build and lead software for real-world operations — from public infrastructure to enterprise platforms.",
-  about: "I'm a full-stack engineer and project lead based in Kannur, Kerala. Since joining SRV Infotech in 2023, I've built production web applications for government and enterprise organisations, from interfaces and APIs to integrations and deployment.",
-  facts: [{ value: "3+", label: "Years of experience" }, { value: "4–7", label: "Developers in teams led" }],
+  introduction:
+    "I build and lead software for real-world operations — from public infrastructure to enterprise platforms.",
+  about:
+    "I'm a full-stack engineer and project lead based in Kannur, Kerala. Since joining SRV Infotech in 2023, I've built production web applications for government and enterprise organisations, from interfaces and APIs to integrations and deployment.",
+  facts: [
+    { value: "3+", label: "Years of experience" },
+    { value: "4–7", label: "Developers in teams led" },
+  ],
   github: "https://github.com/Muhammed-Rizin",
   linkedin: "https://www.linkedin.com/in/muhammed-rizin/",
   medium: "https://medium.com/@muhammed-rizin",
@@ -39,14 +44,27 @@ const profile = profileSchema.parse({
 
 export type Profile = z.infer<typeof profileSchema>;
 export interface PortfolioSnapshot {
-  readonly profile:Profile;
-  readonly milestones:typeof milestones;
-  readonly activity:typeof activity;
-  readonly lab:typeof lab;
-  readonly systems:typeof systems;
-  readonly credentials:typeof credentials;
-  readonly resume:{title:string;pdf:string;drive:string;download:string};
+  readonly profile: Profile;
+  readonly milestones: typeof milestones;
+  readonly activity: typeof activity;
+  readonly lab: typeof lab;
+  readonly systems: typeof systems;
+  readonly credentials: typeof credentials;
+  readonly resume: {
+    title: string;
+    pdf: string;
+    drive: string;
+    download: string;
+  };
 }
-export async function getPublishedPortfolio():Promise<PortfolioSnapshot> {
-  return { profile, milestones, activity, lab, systems, credentials, resume } as const;
+export async function getPublishedPortfolio(): Promise<PortfolioSnapshot> {
+  return {
+    profile,
+    milestones,
+    activity,
+    lab,
+    systems,
+    credentials,
+    resume,
+  } as const;
 }
