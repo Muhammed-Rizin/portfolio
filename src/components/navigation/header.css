@@ -8,9 +8,16 @@
 .nav-inner nav{margin-left:auto;gap:clamp(9px,1.5vw,20px);font-size:14px}
 .nav-inner nav a{display:grid;align-items:center;min-height:44px}
 .theme-button,.menu-button{min-height:44px;display:grid;place-items:center}
-.theme-track{display:flex;position:relative;isolation:isolate;align-items:center;justify-content:space-around;background:var(--surface);border:1px solid var(--line);border-radius:30px;width:62px;height:28px}
-.theme-track:before{content:"";width:26px;height:22px;position:absolute;left:2px;z-index:-1;background:var(--canvas);border:1px solid var(--strong);border-radius:20px;transition:transform .2s}
-[data-theme=dark] .theme-track:before{transform:translateX(30px)}
+.theme-button{width:44px}
+.theme-track{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--surface)}
+.theme-track svg{position:absolute;transition:transform .34s cubic-bezier(.2,.8,.3,1),opacity .23s}
+.theme-track svg:last-child{opacity:0;transform:rotate(-60deg) scale(.65)}
+[data-theme=dark] .theme-track svg:first-child{opacity:0;transform:rotate(70deg) scale(.65)}
+[data-theme=dark] .theme-track svg:last-child{opacity:1;transform:rotate(0) scale(1)}
 .menu-button{display:none;width:44px}
-@media(max-width:800px){.nav-inner{min-height:60px}.site-logo img{width:29px;height:29px}.menu-button{display:grid}.nav-inner nav{display:none;position:absolute;top:100%;inset-inline:0;padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line)}.nav-inner nav[data-open=true]{display:grid;gap:0}.nav-actions{gap:4px}}
-@media(max-width:800px) and (prefers-reduced-motion:no-preference){.nav-inner nav[data-open=true]{animation:menu-appear .18s ease-out}@keyframes menu-appear{from{opacity:.5;transform:translateY(-4px)}}}
+@media(max-width:800px){
+  .nav-inner{min-height:56px}.site-logo img{width:29px;height:29px}.menu-button{display:grid}
+  .nav-inner nav{display:grid;position:absolute;top:100%;inset-inline:0;background:var(--panel);padding:4px 20px 10px;gap:0;opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity .16s,transform .2s,visibility 0s .2s}
+  .nav-inner nav[data-open=true]{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+  .nav-actions{gap:2px}
+}

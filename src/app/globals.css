@@ -22,3 +22,4 @@ a:hover { text-decoration:underline; text-underline-offset:4px; }
 @media(max-width:360px){.wrap{padding-inline:16px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .skip:not(:focus){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+@media(prefers-reduced-motion:no-preference){body,.masthead,.theme-track{transition:background-color .22s ease,color .18s ease}}
