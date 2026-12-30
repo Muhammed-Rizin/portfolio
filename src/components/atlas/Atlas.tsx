@@ -50,7 +50,9 @@ export function Atlas({data, onVisitCase}:{data:Systems; onVisitCase:(project:Pr
   const count=project?project.tech.length:related.length;
   return <section className="section atlas" id="atlas"><div className="section-head"><h2>Systems atlas</h2></div>
     <div className="atlas-desktop"><div className="atlas-board" ref={board}>
-      <svg className="traces" aria-hidden="true">{lines.map((d,i)=><path key={choice+d} style={{animationDelay:(reduced?0:i*32)+"ms"}} d={d} pathLength={1}/>)}</svg>
+      <LazyMotion features={domAnimation}><svg className="traces" aria-hidden="true">{lines.map((d,i)=><m.path key={choice+d} d={d} initial={false}
+        whileInView={reduced ? undefined : {pathLength:[0,1]}} viewport={{once:true}}
+        transition={{duration:.55,delay:i*.035,ease:"easeOut"}}/>)}</svg></LazyMotion>
       {Object.entries(zones).map(([id,label])=><div className={`atlas-zone zone-${id}`} key={id}><h3>{label}</h3>
         {data.projects.filter(p=>p.zone===id).map(p=><button data-project={p.id} key={p.id} className="atlas-node" aria-pressed={p.id===choice} onClick={()=>setChoice(p.id)}>
           <ProjectIcon project={p}/><span><b>{p.title}</b><small>{p.category}</small></span></button>)}</div>)}
