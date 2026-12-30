@@ -315,7 +315,8 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         <ol>
           {stops.map((s) => (
             <li key={s.title}>
-              {s.year} Â· {s.title} â€” {s.description}
+              {[s.year, s.title, s.role, s.status].filter(Boolean).join(" · ")}{" "}
+              — {s.description}
             </li>
           ))}
         </ol>
