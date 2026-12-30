@@ -13,12 +13,21 @@ npm run dev
 
 Open `http://localhost:3000`. Phase 1 runs locally without environment variables.
 
-```sh
-npm run lint
-npm run build
-npx --no-install tsc --noEmit
-npm start
-```
+## Development commands
+
+| Command                | Purpose                                                                                        |
+| ---------------------- | ---------------------------------------------------------------------------------------------- |
+| `npm run dev`          | Start the development server.                                                                  |
+| `npm run format`       | Format supported source, configuration and documentation files with Prettier.                  |
+| `npm run format:check` | Check formatting without writing changes.                                                      |
+| `npm run lint`         | Run ESLint and fail on warnings or errors.                                                     |
+| `npm run lint:fix`     | Apply available ESLint fixes.                                                                  |
+| `npm run typecheck`    | Generate Next.js route types and run strict TypeScript validation without emitting JavaScript. |
+| `npm run check`        | Run formatting, lint and type checks in sequence.                                              |
+| `npm run build`        | Build the portfolio for production.                                                            |
+| `npm start`            | Serve a completed production build locally.                                                    |
+
+Install the Prettier extension (`esbenp.prettier-vscode`) to use the workspace’s format-on-save settings.
 
 ## Application
 

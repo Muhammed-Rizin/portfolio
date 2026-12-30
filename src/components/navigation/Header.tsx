@@ -11,31 +11,93 @@ export function Header({ links }: { links: readonly NavItem[] }) {
   const essential = (href: string) => href === "#work" || href === "/resume";
   const theme = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    theme.current?.setAttribute("aria-checked", String(document.documentElement.dataset.theme === "dark"));
+    theme.current?.setAttribute(
+      "aria-checked",
+      String(document.documentElement.dataset.theme === "dark"),
+    );
   }, []);
   function toggleTheme() {
     const dark = document.documentElement.dataset.theme !== "dark";
     document.documentElement.dataset.theme = dark ? "dark" : "light";
     theme.current?.setAttribute("aria-checked", String(dark));
-    try { localStorage.setItem("portfolio-theme", dark ? "dark" : "light"); } catch {}
+    try {
+      localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
+    } catch {}
   }
-  return <header className="masthead">
-    <div className="wrap nav-inner"><Logo/>
-      <nav className="primary-nav" aria-label="Main navigation">
-        {links.filter(link => essential(link.href)).map(link =>
-          <Link key={link.href} href={link.href}>{link.label}</Link>)}
-      </nav>
-      <div className="nav-actions"><button className="theme-button" role="switch" aria-label="Dark mode" aria-checked="false" ref={theme} onClick={toggleTheme}>
-        <span className="theme-track"><Sun size={15}/><Moon size={15}/></span></button>
-        <button className="menu-button" aria-label="Open navigation" aria-haspopup="dialog" aria-controls="navigation" onClick={() => drawer.current?.showModal()}><Menu/></button>
+  return (
+    <header className="masthead">
+      <div className="wrap nav-inner">
+        <Logo />
+        <nav className="primary-nav" aria-label="Main navigation">
+          {links
+            .filter((link) => essential(link.href))
+            .map((link) => (
+              <Link key={link.href} href={link.href}>
+                {link.label}
+              </Link>
+            ))}
+        </nav>
+        <div className="nav-actions">
+          <button
+            className="theme-button"
+            role="switch"
+            aria-label="Dark mode"
+            aria-checked="false"
+            ref={theme}
+            onClick={toggleTheme}
+          >
+            <span className="theme-track">
+              <Sun size={15} />
+              <Moon size={15} />
+            </span>
+          </button>
+          <button
+            className="menu-button"
+            aria-label="Open navigation"
+            aria-haspopup="dialog"
+            aria-controls="navigation"
+            onClick={() => drawer.current?.showModal()}
+          >
+            <Menu />
+          </button>
+        </div>
       </div>
-    </div>
-    <dialog ref={drawer} id="navigation" className="nav-drawer" aria-label="Navigation" onClick={event => {
-      if (event.target === event.currentTarget && event.clientX < event.currentTarget.getBoundingClientRect().left) drawer.current?.close();
-    }}>
-      <button className="menu-button" aria-label="Close navigation" onClick={() => drawer.current?.close()}><X/></button>
-      <nav aria-label="Portfolio sections">{links.map(link =>
-        <Link key={link.href} className={essential(link.href) ? "mobile-link" : undefined} href={link.href} onClick={() => drawer.current?.close()}>{link.label}</Link>)}</nav>
-    </dialog>
-  </header>;
+      <dialog
+        ref={drawer}
+        id="navigation"
+        className="nav-drawer"
+        aria-label="Navigation"
+        onKeyDown={(event) => {
+          if (event.key === "Escape") event.currentTarget.close();
+        }}
+        onClick={(event) => {
+          if (
+            event.target === event.currentTarget &&
+            event.clientX < event.currentTarget.getBoundingClientRect().left
+          )
+            drawer.current?.close();
+        }}
+      >
+        <button
+          className="menu-button"
+          aria-label="Close navigation"
+          onClick={() => drawer.current?.close()}
+        >
+          <X />
+        </button>
+        <nav aria-label="Portfolio sections">
+          {links.map((link) => (
+            <Link
+              key={link.href}
+              className={essential(link.href) ? "mobile-link" : undefined}
+              href={link.href}
+              onClick={() => drawer.current?.close()}
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+      </dialog>
+    </header>
+  );
 }

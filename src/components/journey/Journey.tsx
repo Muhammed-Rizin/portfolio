@@ -16,7 +16,7 @@ function station(i: number) {
 function sectionPath(i: number) {
   const a = station(i);
   const b = station(i + 1);
-  return `M ${a.x} ${a.y} H ${a.x+21} C ${a.x+67} ${a.y}, ${b.x-64} ${b.y}, ${b.x-22} ${b.y} H ${b.x}`;
+  return `M ${a.x} ${a.y} H ${a.x + 21} C ${a.x + 67} ${a.y}, ${b.x - 64} ${b.y}, ${b.x - 22} ${b.y} H ${b.x}`;
 }
 
 export function Journey({ stops }: { stops: readonly Milestone[] }) {
@@ -24,78 +24,201 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
   const [paused, setPaused] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const marker = useRef<SVGGElement>(null);
-  const controller = useRef<{ select(i:number):void; pause(value:boolean):void } | null>(null);
+  const controller = useRef<{
+    select(i: number): void;
+    pause(value: boolean): void;
+  } | null>(null);
   const width = Math.max(1, stops.length) * interval + 3;
 
-  useGSAP(() => {
-    const el = viewport.current;
-    if (!el || !stops.length) return;
-    const segments = Array.from(el.querySelectorAll<SVGPathElement>(".progress-segment"));
-    const lengths = segments.map(path => path.getTotalLength());
-    const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    const timeline = gsap.timeline({ paused:true, repeat:-1, repeatDelay:1 });
-    let visible = false;
-    let manual = false;
-    function follow(x:number, smooth:boolean) {
-      if (!el) return;
-      const target = x * el.scrollWidth / width;
-      if (target < el.scrollLeft+78 || target > el.scrollLeft+el.clientWidth-78)
-        el.scrollTo({left:target-el.clientWidth/2,behavior:smooth?"smooth":"instant"});
-    }
-    function activate(i:number) {
-      setActive(i);
-      if (visible) follow(station(i).x,!preference.matches);
-    }
-    function place(x:number,y:number) {
-      marker.current?.setAttribute("transform",`translate(${x} ${y})`);
-    }
-    segments.forEach((segment,i) => {
-      const progress = { value:0 };
-      timeline.addLabel("stop-"+i);
-      if (i) timeline.to({}, {duration:1.05 + (i%3)*.16});
-      timeline.to(progress, {
-        value:1, duration:lengths[i]/132, ease:"sine.inOut",
-        onUpdate() {
-          const pt = segment.getPointAtLength(lengths[i]*progress.value);
-          place(pt.x,pt.y);
-          segment.style.strokeDashoffset=String(1-progress.value);
-        },
-        onComplete:()=>activate(i+1),
+  useGSAP(
+    () => {
+      const el = viewport.current;
+      if (!el || !stops.length) return;
+      const segments = Array.from(
+        el.querySelectorAll<SVGPathElement>(".progress-segment"),
+      );
+      const lengths = segments.map((path) => path.getTotalLength());
+      const preference = matchMedia("(prefers-reduced-motion: reduce)");
+      const timeline = gsap.timeline({
+        paused: true,
+        repeat: -1,
+        repeatDelay: 1,
       });
-    });
-    timeline.addLabel("stop-"+(stops.length-1));
-    timeline.eventCallback("onRepeat",()=>{activate(0);place(station(0).x,station(0).y);});
-    function sync() { timeline.paused(manual || !visible || preference.matches || document.hidden || stops.length<2); }
-    const observer = new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
-    observer.observe(el);
-    preference.addEventListener("change",sync);
-    document.addEventListener("visibilitychange",sync);
-    controller.current={
-      pause(value) { manual=value;setPaused(value);sync(); },
-      select(i) {
-        manual=true;timeline.pause().seek("stop-"+i,true);
-        segments.forEach((s,j)=>{s.style.strokeDashoffset=j<i?"0":"1";});
-        const p=station(i);place(p.x,p.y);activate(i);setPaused(true);
-      },
-    };
-    return ()=>{controller.current=null;observer.disconnect();preference.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);timeline.kill();};
-  },{scope:viewport,dependencies:[stops,width],revertOnUpdate:true});
+      let visible = false;
+      let manual = false;
+      function follow(x: number, smooth: boolean) {
+        if (!el) return;
+        const target = (x * el.scrollWidth) / width;
+        if (
+          target < el.scrollLeft + 78 ||
+          target > el.scrollLeft + el.clientWidth - 78
+        )
+          el.scrollTo({
+            left: target - el.clientWidth / 2,
+            behavior: smooth ? "smooth" : "instant",
+          });
+      }
+      function activate(i: number) {
+        setActive(i);
+        if (visible) follow(station(i).x, !preference.matches);
+      }
+      function place(x: number, y: number) {
+        marker.current?.setAttribute("transform", `translate(${x} ${y})`);
+      }
+      segments.forEach((segment, i) => {
+        const progress = { value: 0 };
+        timeline.addLabel("stop-" + i);
+        if (i) timeline.to({}, { duration: 1.05 + (i % 3) * 0.16 });
+        timeline.to(progress, {
+          value: 1,
+          duration: lengths[i] / 132,
+          ease: "sine.inOut",
+          onUpdate() {
+            const pt = segment.getPointAtLength(lengths[i] * progress.value);
+            place(pt.x, pt.y);
+            segment.style.strokeDashoffset = String(1 - progress.value);
+          },
+          onComplete: () => activate(i + 1),
+        });
+      });
+      timeline.addLabel("stop-" + (stops.length - 1));
+      timeline.eventCallback("onRepeat", () => {
+        activate(0);
+        place(station(0).x, station(0).y);
+      });
+      function sync() {
+        timeline.paused(
+          manual ||
+            !visible ||
+            preference.matches ||
+            document.hidden ||
+            stops.length < 2,
+        );
+      }
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        sync();
+      });
+      observer.observe(el);
+      preference.addEventListener("change", sync);
+      document.addEventListener("visibilitychange", sync);
+      controller.current = {
+        pause(value) {
+          manual = value;
+          setPaused(value);
+          sync();
+        },
+        select(i) {
+          manual = true;
+          timeline.pause().seek("stop-" + i, true);
+          segments.forEach((s, j) => {
+            s.style.strokeDashoffset = j < i ? "0" : "1";
+          });
+          const p = station(i);
+          place(p.x, p.y);
+          activate(i);
+          setPaused(true);
+        },
+      };
+      return () => {
+        controller.current = null;
+        observer.disconnect();
+        preference.removeEventListener("change", sync);
+        document.removeEventListener("visibilitychange", sync);
+        timeline.kill();
+      };
+    },
+    { scope: viewport, dependencies: [stops, width], revertOnUpdate: true },
+  );
 
   if (!stops.length) return null;
-  return <section id="journey" className="section journey">
-    <div className="section-head"><h2>Engineering journey</h2>
-      {stops.length>1 && <button className="journey-toggle" aria-label={paused?"Resume automatic journey":"Pause automatic journey"} onClick={()=>controller.current?.pause(!paused)}>{paused?<Play size={14}/>:<Pause size={14}/>}</button>}</div>
-    <div className="journey-view" ref={viewport} onTouchStart={()=>controller.current?.pause(true)}>
-      <div className="journey-track" style={{minWidth:width}}>
-        <svg viewBox={`0 0 ${width} 230`} preserveAspectRatio="none" aria-hidden="true">
-          {stops.slice(1).map((s,i)=><g key={s.title}><path className="contour" d={sectionPath(i)}/><path className="progress-segment" d={sectionPath(i)} pathLength="1"/></g>)}
-          {stops.map((s,i)=><circle key={s.title} cx={station(i).x} cy={station(i).y} r="4.5" className="station-dot"/>)}
-          <g ref={marker} transform={`translate(78 ${station(0).y})`}><circle r="10" className="cursor-ring"/><circle r="4.5" fill="var(--trace)"/></g>
-        </svg>
-        {stops.map((s,i)=>{const p=station(i);const below=p.y>=120;return <button key={s.title} className={`stop ${below?"below":"above"}`} style={{left:`${100*p.x/width}%`,top:p.y+(below?14:-60)}} aria-label={s.year+", "+s.title+". "+s.description} aria-pressed={active===i} onClick={()=>controller.current?.select(i)}><small>{s.year}</small><strong>{s.title}</strong></button>;})}
+  return (
+    <section id="journey" className="section journey">
+      <div className="section-head">
+        <h2>Engineering journey</h2>
+        {stops.length > 1 && (
+          <button
+            className="journey-toggle"
+            aria-label={
+              paused ? "Resume automatic journey" : "Pause automatic journey"
+            }
+            onClick={() => controller.current?.pause(!paused)}
+          >
+            {paused ? <Play size={14} /> : <Pause size={14} />}
+          </button>
+        )}
       </div>
-    </div>
-    <div className="journey-reading" aria-live={paused?"polite":"off"}><p key={active} className="journey-copy">{stops[active].description}</p></div>
-    <noscript><ol>{stops.map(s=><li key={s.title}>{s.year} · {s.title} — {s.description}</li>)}</ol></noscript>
-  </section>;
+      <div
+        className="journey-view"
+        ref={viewport}
+        onTouchStart={() => controller.current?.pause(true)}
+      >
+        <div className="journey-track" style={{ minWidth: width }}>
+          <svg
+            viewBox={`0 0 ${width} 230`}
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            {stops.slice(1).map((s, i) => (
+              <g key={s.title}>
+                <path className="contour" d={sectionPath(i)} />
+                <path
+                  className="progress-segment"
+                  d={sectionPath(i)}
+                  pathLength="1"
+                />
+              </g>
+            ))}
+            {stops.map((s, i) => (
+              <circle
+                key={s.title}
+                cx={station(i).x}
+                cy={station(i).y}
+                r="4.5"
+                className="station-dot"
+              />
+            ))}
+            <g ref={marker} transform={`translate(78 ${station(0).y})`}>
+              <circle r="10" className="cursor-ring" />
+              <circle r="4.5" fill="var(--trace)" />
+            </g>
+          </svg>
+          {stops.map((s, i) => {
+            const p = station(i);
+            const below = p.y >= 120;
+            return (
+              <button
+                key={s.title}
+                className={`stop ${below ? "below" : "above"}`}
+                style={{
+                  left: `${(100 * p.x) / width}%`,
+                  top: p.y + (below ? 14 : -60),
+                }}
+                aria-label={s.year + ", " + s.title + ". " + s.description}
+                aria-pressed={active === i}
+                onClick={() => controller.current?.select(i)}
+              >
+                <small>{s.year}</small>
+                <strong>{s.title}</strong>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div className="journey-reading" aria-live={paused ? "polite" : "off"}>
+        <p key={active} className="journey-copy">
+          {stops[active].description}
+        </p>
+      </div>
+      <noscript>
+        <ol>
+          {stops.map((s) => (
+            <li key={s.title}>
+              {s.year} · {s.title} — {s.description}
+            </li>
+          ))}
+        </ol>
+      </noscript>
+    </section>
+  );
 }
