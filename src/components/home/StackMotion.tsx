@@ -10,11 +10,17 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
   useGSAP(() => {
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from(".stack-layer", {y:7, duration:.5, stagger:.09});
-      const flow = gsap.timeline({repeat:-1, paused:true, repeatDelay:.6});
-      gsap.utils.toArray<HTMLElement>(".connector i", root.current).forEach((dot,i) => {
-        flow.fromTo(dot,{y:0,opacity:0},{opacity:1,duration:.15},i*1.15)
-          .to(dot,{y:14,duration:.5},i*1.15+.15).to(dot,{opacity:0,duration:.18},i*1.15+.65);
+      const layers = gsap.utils.toArray<HTMLElement>(".stack-layer",root.current);
+      gsap.from(layers, {x:12, y:4, opacity:.42, duration:.55, stagger:.09, ease:"power3.out"});
+      const flow = gsap.timeline({repeat:-1, paused:true, repeatDelay:1.1});
+      const dots = gsap.utils.toArray<HTMLElement>(".connector i",root.current);
+      layers.forEach((layer,i)=>{
+        const at=i*.68;
+        flow.fromTo(layer,{"--signal":0},{"--signal":1,duration:.22,ease:"sine.out"},at)
+          .to(layer,{"--signal":0,duration:.55},at+.22);
+        if(dots[i]) flow.fromTo(dots[i],{y:0,scale:.6,opacity:0},{opacity:1,scale:1,duration:.12},at+.18)
+          .to(dots[i],{y:14,duration:.37,ease:"power1.in"},at+.3)
+          .to(dots[i],{opacity:0,duration:.1},at+.63);
       });
       const trigger = ScrollTrigger.create({trigger:root.current,start:"top bottom",end:"bottom top",onToggle:self=>flow.paused(!self.isActive || document.hidden)});
       const sync = () => { flow.paused(!trigger.isActive || document.hidden); };
