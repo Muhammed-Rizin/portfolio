@@ -1,9 +1,10 @@
-.document-viewer{height:100dvh;display:flex;flex-direction:column;background:var(--surface);overflow:hidden}
-.reader-tools{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px clamp(5px,2vw,28px);background:var(--canvas)}
+.document-viewer{min-height:100dvh;background:var(--surface)}
+.reader-tools{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:4px clamp(5px,2vw,28px);background:var(--canvas)}
 .reader-tools button,.reader-tools>a{display:inline-flex;min-height:44px;min-width:44px;align-items:center;justify-content:center;gap:6px;font-size:14px}.reader-tools .site-logo{font-weight:550;letter-spacing:normal}.reader-tools svg{width:18px;height:18px}.reader-tools button:disabled{opacity:.35}.reader-zoom{display:flex;align-items:center}.reader-zoom output{font-variant-numeric:tabular-nums;font-size:13px;min-width:35px;text-align:center}
-.reader-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;align-self:center;width:min(100%,1024px);padding:8px clamp(4px,1vw,16px) 16px}
-.reader-scroll .react-pdf__Document{width:max-content;min-width:100%}.reader-paper{margin:0 auto 12px;aspect-ratio:612/792;background:white;color:black}.reader-paper canvas{animation:paper-appear .26s ease-out}
+.reader-scroll{width:100%;overflow-x:auto;padding-block:12px 20px}
+.reader-width{width:min(100%,820px);margin-inline:auto}
+.reader-scroll .react-pdf__Document{width:max-content;min-width:100%;margin-inline:auto}.reader-paper{margin:0 auto 12px;aspect-ratio:612/792;background:white;color:black}.reader-paper canvas{animation:paper-appear .26s ease-out}
 .document-loading{display:flex;align-items:center;justify-content:center;gap:9px;min-height:80px;font-size:14px}.document-loading:before{content:"";width:16px;height:2px;background:currentColor;animation:loading-line .85s ease-in-out infinite alternate}
 @keyframes loading-line{to{transform:scaleX(.35);opacity:.45}}@keyframes paper-appear{from{opacity:.72}}
-@media(max-width:450px){.reader-tools>a>span{display:none}.reader-tools .site-logo img{width:25px;height:25px}.reader-scroll{padding:4px 0 8px;scrollbar-gutter:auto}}
+@media(max-width:450px){.reader-tools>a>span{display:none}.reader-tools .site-logo img{width:25px;height:25px}.reader-scroll{padding:4px 0 8px}}
 .document-error{padding:24px;text-align:center}.document-error a{text-decoration:underline}

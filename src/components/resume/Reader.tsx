@@ -17,7 +17,8 @@ export default function Reader({ pdf, zoom }: { pdf:string; zoom:number }) {
   },[]);
   const pageWidth=Math.floor(width*zoom);
   const failure=<p role="alert">Document preview unavailable. <a href={pdf}>Open the original PDF</a>.</p>;
-  return <div className="reader-scroll" ref={viewport} role="region" aria-label="Résumé pages" tabIndex={0}>
+  return <div className="reader-scroll" role="region" aria-label="Résumé pages" tabIndex={0}>
+    <div className="reader-width" ref={viewport}/>
     <Document file={pdf} onLoadSuccess={({numPages})=>setPages(numPages)} error={failure}
       loading={<p className="document-loading" role="status">Loading document…</p>}>
       {pageWidth>0 && Array.from({length:pages},(_,index)=>
