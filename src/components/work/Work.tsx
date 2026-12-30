@@ -41,7 +41,7 @@ export function Work({ projects }: { projects: Project[] }) {
                 </ul>
               </>
             )}
-            <h3>{p.id === "tsm" ? "Status" : "Outcome"}</h3>
+            <h3>{p.status ? "Status" : "Outcome"}</h3>
             <p>
               {p.metric} {p.metricLabel}
             </p>

@@ -5,7 +5,7 @@
       "title": "KSEB PM E-Drive",
       "category": "Energy",
       "zone": "energy",
-      "role": "Full-stack engineer",
+      "role": "Project Lead",
       "description": "EV subsidy and charging infrastructure platform for Kerala.",
       "metric": "EV",
       "metricLabel": "Subsidy and charging workflows",
@@ -35,7 +35,8 @@
         "Coordinate engineering, integration and QA across delivery phases."
       ],
       "problem": "Substation teams need a consistent record of their stations, assets and equipment to support operational workflows.",
-      "icon": "/projects/ev/icon.png"
+      "icon": "/projects/ev/icon.png",
+      "status": "Ongoing"
     },
     {
       "id": "career",
@@ -62,8 +63,8 @@
       "zone": "education",
       "role": "Full-stack engineer · finance",
       "description": "Learning, training and certification platform for Kerala government programmes.",
-      "metric": "₹60M+",
-      "metricLabel": "Online payments processed",
+      "metric": "₹70M+",
+      "metricLabel": "In transactions",
       "tech": ["react", "node", "mongo", "aws", "payment"],
       "contributions": [
         "Finance and payment modules",
@@ -97,7 +98,7 @@
       "title": "Medcity CRM",
       "category": "Admissions & placements",
       "zone": "enterprise",
-      "role": "Lead full-stack developer",
+      "role": "Project Lead",
       "description": "CRM for admissions, study abroad and placement operations.",
       "metric": "25,000+",
       "metricLabel": "Leads across business units",
@@ -115,7 +116,7 @@
       "title": "SmotPro",
       "category": "Business automation",
       "zone": "enterprise",
-      "role": "Full-stack engineer",
+      "role": "Project Lead",
       "description": "Sales, operations and documentation suite for multi-division businesses.",
       "metric": "500+",
       "metricLabel": "Weekly leads",
@@ -145,6 +146,23 @@
       ],
       "problem": "Service teams needed shared tooling for staff workload, tasks, and concurrent client projects.",
       "icon": "/projects/srv/icon.png"
+    },
+    {
+      "id": "vcms",
+      "title": "Kerala Vigilance VCMS",
+      "category": "Government case management",
+      "zone": "enterprise",
+      "role": "Project Lead",
+      "description": "A Case and Enquiry Management System for Kerala Vigilance.",
+      "metric": "",
+      "metricLabel": "Ongoing development",
+      "tech": ["react", "node", "mongo", "docker"],
+      "contributions": [
+        "Leading development of the microservices-based system using the MERN stack and Docker."
+      ],
+      "problem": "Kerala Vigilance needs to manage cases and enquiries across their operational workflows.",
+      "icon": "/projects/vcms/icon.png",
+      "status": "Ongoing"
     }
   ],
   "technologies": [
@@ -172,6 +190,11 @@
       "id": "payment",
       "title": "Payments",
       "desc": "Razorpay or PayU integrations documented in these systems."
+    },
+    {
+      "id": "docker",
+      "title": "Docker",
+      "desc": "Containerised application services."
     }
   ]
 }

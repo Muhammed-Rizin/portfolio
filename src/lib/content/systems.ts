@@ -1,6 +1,13 @@
 import { z } from "zod";
 import seed from "./systems.json";
-const systemTech = z.enum(["react", "node", "mongo", "aws", "payment"]);
+const systemTech = z.enum([
+  "react",
+  "node",
+  "mongo",
+  "aws",
+  "payment",
+  "docker",
+]);
 const projectSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -8,6 +15,7 @@ const projectSchema = z.object({
   zone: z.enum(["energy", "education", "aviation", "enterprise"]),
   role: z.string(),
   description: z.string(),
+  status: z.literal("Ongoing").optional(),
   metric: z.string(),
   metricLabel: z.string(),
   tech: z.array(systemTech),

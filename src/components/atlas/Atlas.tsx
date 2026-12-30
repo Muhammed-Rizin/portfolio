@@ -1,7 +1,7 @@
 "use client";
 import { useState, useRef, useLayoutEffect, useMemo } from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
-import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import { useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import type { Project, Systems } from "@/lib/content/systems";
 import { Icon } from "../home/Icon";
@@ -11,7 +11,7 @@ const zones = {
   energy: "Energy & infrastructure",
   education: "Education & careers",
   aviation: "Aviation",
-  enterprise: "Enterprise operations",
+  enterprise: "Government & enterprise",
 };
 type Tech = Systems["technologies"][number];
 function TechMark({ id }: { id: Tech["id"] }) {
@@ -31,6 +31,11 @@ export function Atlas({
   onVisitCase: (project: Project) => void;
 }) {
   const [choice, setChoice] = useState("react");
+  const interacted = useRef(false);
+  function choose(id: string) {
+    interacted.current = true;
+    setChoice(id);
+  }
   const board = useRef<HTMLDivElement>(null);
   const edges = useMemo(
     () =>
@@ -106,25 +111,14 @@ export function Atlas({
       .querySelectorAll("[data-connected]")
       .forEach((node) => node.removeAttribute("data-connected"));
     let stagger = 0;
-    const animate = !reduced && root.clientWidth > 0;
+    const animate = interacted.current && !reduced && root.clientWidth > 0;
     edges.forEach((edge) => {
       const path = root.querySelector<SVGPathElement>(
         `[data-edge="${edge.id}"]`,
       )!;
       if (edge.project !== choice && edge.tech !== choice) {
-        if (path.dataset.source) {
-          timeline.to(
-            path,
-            {
-              opacity: 0,
-              duration: animate ? 0.16 : 0,
-              onComplete: () => {
-                delete path.dataset.source;
-              },
-            },
-            0,
-          );
-        }
+        path.style.opacity = "0";
+        delete path.dataset.source;
         return;
       }
       const fromProject = edge.project === choice;
@@ -149,7 +143,7 @@ export function Atlas({
           ease: "power1.inOut",
           onComplete: () => node?.setAttribute("data-connected", ""),
         },
-        animate ? stagger++ * 0.032 : 0,
+        animate ? stagger++ * 0.045 : 0,
       );
     });
     return () => {
@@ -157,7 +151,7 @@ export function Atlas({
     };
   }, [choice, edges, reduced]);
   function selectTech(t: Tech) {
-    setChoice(t.id);
+    choose(t.id);
   }
   const match = project ? [project] : related;
   const count = project ? project.tech.length : related.length;
@@ -184,7 +178,7 @@ export function Atlas({
                     key={p.id}
                     className="atlas-node"
                     aria-pressed={p.id === choice}
-                    onClick={() => setChoice(p.id)}
+                    onClick={() => choose(p.id)}
                   >
                     <ProjectIcon project={p} />
                     <span>
@@ -219,7 +213,7 @@ export function Atlas({
             </span>
             <button
               onClick={() => {
-                setChoice("react");
+                choose("react");
               }}
             >
               <RotateCcw size={15} />
@@ -227,20 +221,22 @@ export function Atlas({
             </button>
           </div>
         </div>
-        <LazyMotion features={domAnimation}>
-          <m.div
-            className="atlas-inspector"
+        <div className="atlas-inspector" aria-live="polite">
+          <div
             key={choice}
-            initial={{ y: reduced ? 0 : 6, opacity: reduced ? 1 : 0.55 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: reduced ? 0 : 0.2 }}
-            aria-live="polite"
+            className={
+              interacted.current
+                ? "inspector-content changed"
+                : "inspector-content"
+            }
           >
             {project ? (
               <>
                 <div>
                   <h3>{project.title}</h3>
-                  <small>{project.role}</small>
+                  <small>
+                    {[project.role, project.status].filter(Boolean).join(" · ")}
+                  </small>
                   <p>{project.description}</p>
                   <div className="inspector-icons">
                     {data.technologies
@@ -269,7 +265,7 @@ export function Atlas({
                   <h3>{technology?.title ?? "All systems"}</h3>
                   <p>{technology?.desc}</p>
                 </div>
-                <div>
+                <div className="inspector-links">
                   {related.map((p) => (
                     <button
                       className="system-link"
@@ -282,8 +278,8 @@ export function Atlas({
                 </div>
               </>
             )}
-          </m.div>
-        </LazyMotion>
+          </div>
+        </div>
       </div>
       <div className="atlas-mobile">
         <div className="filters">
@@ -301,10 +297,10 @@ export function Atlas({
         <div className="filter-head">
           <h3>{project?.title ?? technology?.title ?? "All systems"}</h3>
           <div>
-            <button onClick={() => setChoice("all")}>All systems</button>
+            <button onClick={() => choose("all")}>All systems</button>
             <button
               aria-label="Reset atlas to React"
-              onClick={() => setChoice("react")}
+              onClick={() => choose("react")}
             >
               <RotateCcw size={15} />
               Reset

@@ -7,19 +7,6 @@
   column-gap: clamp(32px, 6vw, 80px);
   row-gap: 20px;
   padding: 24px 26px 5px;
-  background-color: var(--surface);
-  background-image:
-    linear-gradient(
-      color-mix(in srgb, var(--line) 50%, transparent) 1px,
-      transparent 1px
-    ),
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--line) 50%, transparent) 1px,
-      transparent 1px
-    );
-  background-size: 42px 42px;
-  border-radius: 8px;
 }
 .zone-energy {
   grid-area: energy;
@@ -111,8 +98,28 @@
   min-height: 44px;
 }
 .atlas-inspector {
+  min-height: 278px;
+}
+.inspector-links {
   display: grid;
-  grid-template-columns: 1.6fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 8px;
+  align-content: start;
+}
+.inspector-links button {
+  text-align: left;
+}
+.inspector-content.changed {
+  animation: inspector-in 0.18s ease-out;
+}
+@keyframes inspector-in {
+  from {
+    opacity: 0.72;
+  }
+}
+.inspector-content {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 30px;
   padding: 19px 6px;
 }
@@ -143,7 +150,7 @@
   }
   .filters {
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
   }
   .filters button {
@@ -226,7 +233,7 @@
   @keyframes filter-in {
     from {
       opacity: 0.72;
-      transform: translateY(3px);
+      transform: translateY(0);
     }
   }
 }
