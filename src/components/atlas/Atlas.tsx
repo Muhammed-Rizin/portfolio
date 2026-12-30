@@ -31,10 +31,9 @@ export function Atlas({
   onVisitCase: (project: Project) => void;
 }) {
   const [choice, setChoice] = useState("react");
-  const [interacted, setInteracted] = useState(false);
+  const [selectionCount, setSelectionCount] = useState(0);
   function choose(id: string) {
-    if (id === choice) return;
-    setInteracted(true);
+    setSelectionCount((count) => count + 1);
     setChoice(id);
   }
   const board = useRef<HTMLDivElement>(null);
@@ -112,13 +111,12 @@ export function Atlas({
       .querySelectorAll("[data-connected]")
       .forEach((node) => node.removeAttribute("data-connected"));
     let stagger = 0;
-    const animate = interacted && !reduced && root.clientWidth > 0;
+    const animate = selectionCount > 0 && !reduced && root.clientWidth > 0;
     edges.forEach((edge) => {
       const path = root.querySelector<SVGPathElement>(
         `[data-edge="${edge.id}"]`,
       )!;
       if (edge.project !== choice && edge.tech !== choice) {
-        path.style.opacity = "0";
         delete path.dataset.source;
         return;
       }
@@ -137,20 +135,20 @@ export function Atlas({
       );
       timeline.fromTo(
         path,
-        { opacity: 1, strokeDashoffset: 1 },
+        { attr: { "stroke-dashoffset": 1 } },
         {
-          strokeDashoffset: 0,
-          duration: animate ? 0.46 : 0,
-          ease: "power1.inOut",
+          attr: { "stroke-dashoffset": 0 },
+          duration: animate ? 0.78 : 0,
+          ease: "sine.inOut",
           onComplete: () => node?.setAttribute("data-connected", ""),
         },
-        animate ? stagger++ * 0.045 : 0,
+        animate ? stagger++ * 0.065 : 0,
       );
     });
     return () => {
       timeline.kill();
     };
-  }, [choice, edges, interacted, reduced]);
+  }, [choice, edges, reduced, selectionCount]);
   function selectTech(t: Tech) {
     choose(t.id);
   }
@@ -226,7 +224,9 @@ export function Atlas({
           <div
             key={choice}
             className={
-              interacted ? "inspector-content changed" : "inspector-content"
+              selectionCount > 0
+                ? "inspector-content changed"
+                : "inspector-content"
             }
           >
             {project ? (
@@ -251,10 +251,11 @@ export function Atlas({
                   <strong>{project.metric}</strong>
                   <p>{project.metricLabel}</p>
                   <button
-                    className="text-link"
+                    className="text-link case-link"
                     onClick={() => onVisitCase(project)}
                   >
-                    View case study <ArrowUpRight size={16} />
+                    View case study{" "}
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </button>
                 </div>
               </>
@@ -267,11 +268,11 @@ export function Atlas({
                 <div className="inspector-links">
                   {related.map((p) => (
                     <button
-                      className="system-link"
+                      className="system-link case-link"
                       key={p.id}
                       onClick={() => onVisitCase(p)}
                     >
-                      {p.title} ↗
+                      {p.title} <ArrowUpRight size={16} aria-hidden="true" />
                     </button>
                   ))}
                 </div>

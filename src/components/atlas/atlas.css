@@ -1,6 +1,11 @@
 .atlas-desktop,
 .atlas-mobile {
-  background: var(--surface);
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--surface), var(--trace) 9%),
+    var(--surface) 55%,
+    color-mix(in srgb, var(--surface), var(--trace) 5%)
+  );
   border-radius: 14px;
   padding: clamp(12px, 2vw, 22px);
 }
@@ -40,7 +45,7 @@
   gap: 8px;
   border: 1px solid var(--line);
   background: var(--panel);
-  border-radius: 5px;
+  border-radius: 10px;
   min-height: 44px;
 }
 .atlas-node {
@@ -116,11 +121,12 @@
   text-align: left;
 }
 .inspector-content.changed {
-  animation: inspector-in 0.18s ease-out;
+  animation: inspector-in 0.32s ease-out;
 }
 @keyframes inspector-in {
   from {
-    opacity: 0.72;
+    opacity: 0.48;
+    transform: translateY(4px);
   }
 }
 .inspector-content {
@@ -141,7 +147,8 @@
 }
 .system-link {
   min-height: 44px;
-  display: block;
+  display: flex;
+  align-items: center;
   font-size: 14px;
 }
 .atlas-mobile {
@@ -217,8 +224,9 @@
 .tech-layer button,
 .filters button {
   transition:
-    background-color 0.18s,
-    border-color 0.18s;
+    background-color 0.28s ease,
+    border-color 0.28s ease,
+    transform 0.22s ease-out;
 }
 .tech-layer button:active,
 .filters button:active {
@@ -229,17 +237,23 @@
   opacity: 0;
   stroke-dasharray: 1;
 }
+.traces path[data-source] {
+  opacity: 1;
+}
 .atlas-board [data-connected] {
   background: var(--select);
 }
 @media (prefers-reduced-motion: no-preference) {
+  .traces path {
+    transition: opacity 0.2s ease-out;
+  }
   .filtered-projects {
-    animation: filter-in 0.24s ease-out;
+    animation: filter-in 0.34s ease-out;
   }
   @keyframes filter-in {
     from {
       opacity: 0.72;
-      transform: translateY(0);
+      transform: translateY(5px);
     }
   }
 }

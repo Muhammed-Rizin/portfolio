@@ -1,4 +1,4 @@
-import { Plus } from "lucide-react";
+import { ArrowUpRight, Plus } from "lucide-react";
 import type { Project } from "@/lib/content/systems";
 import { ProjectIcon } from "./ProjectIcon";
 import "./work.css";
@@ -47,12 +47,12 @@ export function Work({ projects }: { projects: Project[] }) {
             </p>
             {p.liveUrl && (
               <a
-                className="text-link"
+                className="text-link case-link"
                 href={p.liveUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Live project ↗
+                Live project <ArrowUpRight size={16} aria-hidden="true" />
               </a>
             )}
           </div>
