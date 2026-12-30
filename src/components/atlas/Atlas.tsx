@@ -1,7 +1,8 @@
 "use client";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useLayoutEffect, useMemo } from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
 import { LazyMotion, domAnimation, m, useReducedMotion } from "motion/react";
+import gsap from "gsap";
 import type { Project, Systems } from "@/lib/content/systems";
 import { Icon } from "../home/Icon";
 import { ProjectIcon } from "../work/ProjectIcon";
@@ -30,48 +31,131 @@ export function Atlas({
   onVisitCase: (project: Project) => void;
 }) {
   const [choice, setChoice] = useState("react");
-  const [lines, setLines] = useState<string[]>([]);
   const board = useRef<HTMLDivElement>(null);
+  const edges = useMemo(
+    () =>
+      data.projects.flatMap((project) =>
+        project.tech.map((tech) => ({
+          id: project.id + "-" + tech,
+          project: project.id,
+          tech,
+        })),
+      ),
+    [data],
+  );
+  const geometry = useRef(
+    new Map<string, { fromProject: string; fromTech: string }>(),
+  );
   const reduced = useReducedMotion();
   const project = data.projects.find((p) => p.id === choice);
   const technology = data.technologies.find((t) => t.id === choice);
   const related = technology
     ? data.projects.filter((p) => p.tech.includes(technology.id))
     : data.projects;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const root = board.current;
     if (!root) return;
+    const paths = Array.from(
+      root.querySelectorAll<SVGPathElement>(".traces path"),
+    );
     function measure() {
       if (!root || !root.clientWidth) return;
       const rect = root.getBoundingClientRect();
-      const paths: string[] = [];
-      for (const p of data.projects)
-        for (const tech of p.tech) {
-          if (p.id !== choice && tech !== choice) continue;
-          const a = root
-            .querySelector(`[data-project="${p.id}"]`)
-            ?.getBoundingClientRect();
-          const b = root
-            .querySelector(`[data-tech="${tech}"]`)
-            ?.getBoundingClientRect();
-          if (!a || !b) continue;
-          const left = a.left < b.left;
-          const x1 = (left ? a.right : a.left) - rect.left,
-            x2 = (left ? b.left : b.right) - rect.left;
-          const y1 = a.top + a.height / 2 - rect.top,
-            y2 = b.top + b.height / 2 - rect.top;
-          const middle = (x1 + x2) / 2;
-          paths.push(
-            `M ${x1} ${y1} C ${middle} ${y1}, ${middle} ${y2}, ${x2} ${y2}`,
-          );
-        }
-      setLines(paths);
+      const nodes = new Map(
+        Array.from(
+          root.querySelectorAll<HTMLElement>("[data-project], [data-tech]"),
+          (node) =>
+            [
+              node.dataset.project ?? node.dataset.tech,
+              node.getBoundingClientRect(),
+            ] as const,
+        ),
+      );
+      edges.forEach((edge, i) => {
+        const a = nodes.get(edge.project)!,
+          b = nodes.get(edge.tech)!;
+        const left = a.left < b.left;
+        const x1 = (left ? a.right : a.left) - rect.left,
+          x2 = (left ? b.left : b.right) - rect.left;
+        const y1 = a.top + a.height / 2 - rect.top,
+          y2 = b.top + b.height / 2 - rect.top;
+        const mid = (x1 + x2) / 2;
+        const curves = {
+          fromProject: `M ${x1} ${y1} C ${mid} ${y1}, ${mid} ${y2}, ${x2} ${y2}`,
+          fromTech: `M ${x2} ${y2} C ${mid} ${y2}, ${mid} ${y1}, ${x1} ${y1}`,
+        };
+        geometry.current.set(edge.id, curves);
+        paths[i].setAttribute(
+          "d",
+          paths[i].dataset.source === "project"
+            ? curves.fromProject
+            : curves.fromTech,
+        );
+      });
     }
     const observer = new ResizeObserver(measure);
     observer.observe(root);
-    root.querySelectorAll("button").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [choice, data]);
+  }, [edges]);
+
+  useLayoutEffect(() => {
+    const root = board.current;
+    if (!root) return;
+    const timeline = gsap.timeline();
+    root
+      .querySelectorAll("[data-connected]")
+      .forEach((node) => node.removeAttribute("data-connected"));
+    let stagger = 0;
+    const animate = !reduced && root.clientWidth > 0;
+    edges.forEach((edge) => {
+      const path = root.querySelector<SVGPathElement>(
+        `[data-edge="${edge.id}"]`,
+      )!;
+      if (edge.project !== choice && edge.tech !== choice) {
+        if (path.dataset.source) {
+          timeline.to(
+            path,
+            {
+              opacity: 0,
+              duration: animate ? 0.16 : 0,
+              onComplete: () => {
+                delete path.dataset.source;
+              },
+            },
+            0,
+          );
+        }
+        return;
+      }
+      const fromProject = edge.project === choice;
+      path.dataset.source = fromProject ? "project" : "tech";
+      const curve = geometry.current.get(edge.id);
+      if (curve)
+        path.setAttribute(
+          "d",
+          fromProject ? curve.fromProject : curve.fromTech,
+        );
+      const node = root.querySelector(
+        fromProject
+          ? `[data-tech="${edge.tech}"]`
+          : `[data-project="${edge.project}"]`,
+      );
+      timeline.fromTo(
+        path,
+        { opacity: 1, strokeDashoffset: 1 },
+        {
+          strokeDashoffset: 0,
+          duration: animate ? 0.46 : 0,
+          ease: "power1.inOut",
+          onComplete: () => node?.setAttribute("data-connected", ""),
+        },
+        animate ? stagger++ * 0.032 : 0,
+      );
+    });
+    return () => {
+      timeline.kill();
+    };
+  }, [choice, edges, reduced]);
   function selectTech(t: Tech) {
     setChoice(t.id);
   }
@@ -84,24 +168,11 @@ export function Atlas({
       </div>
       <div className="atlas-desktop">
         <div className="atlas-board" ref={board}>
-          <LazyMotion features={domAnimation}>
-            <svg className="traces" aria-hidden="true">
-              {lines.map((d, i) => (
-                <m.path
-                  key={choice + d}
-                  d={d}
-                  initial={false}
-                  whileInView={reduced ? undefined : { pathLength: [0, 1] }}
-                  viewport={{ once: true }}
-                  transition={{
-                    duration: 0.55,
-                    delay: i * 0.035,
-                    ease: "easeOut",
-                  }}
-                />
-              ))}
-            </svg>
-          </LazyMotion>
+          <svg className="traces" aria-hidden="true">
+            {edges.map((edge) => (
+              <path key={edge.id} data-edge={edge.id} pathLength="1" />
+            ))}
+          </svg>
           {Object.entries(zones).map(([id, label]) => (
             <div className={`atlas-zone zone-${id}`} key={id}>
               <h3>{label}</h3>
@@ -242,20 +313,22 @@ export function Atlas({
         </div>
         <p>{project?.description ?? technology?.desc}</p>
         <p aria-live="polite">{match.length} projects</p>
-        {match.map((p) => (
-          <button
-            className="mobile-project"
-            key={p.id}
-            onClick={() => onVisitCase(p)}
-          >
-            <ProjectIcon project={p} />
-            <span>
-              <b>{p.title}</b>
-              <small>{p.category}</small>
-            </span>
-            <ArrowUpRight size={16} />
-          </button>
-        ))}
+        <div key={choice} className="filtered-projects">
+          {match.map((p) => (
+            <button
+              className="mobile-project"
+              key={p.id}
+              onClick={() => onVisitCase(p)}
+            >
+              <ProjectIcon project={p} />
+              <span>
+                <b>{p.title}</b>
+                <small>{p.category}</small>
+              </span>
+              <ArrowUpRight size={16} />
+            </button>
+          ))}
+        </div>
       </div>
     </section>
   );
