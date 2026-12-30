@@ -8,13 +8,19 @@ import "./header.css";
 export type NavItem = { href: string; label: string };
 export function Header({ links }: { links: readonly NavItem[] }) {
   const drawer = useRef<HTMLDialogElement>(null);
-  const essential = (href: string) => href === "#work" || href === "/resume";
+
   const theme = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     theme.current?.setAttribute(
       "aria-checked",
       String(document.documentElement.dataset.theme === "dark"),
     );
+    const desktop = matchMedia("(min-width: 801px)");
+    const closeOnDesktop = () => {
+      if (desktop.matches) drawer.current?.close();
+    };
+    desktop.addEventListener("change", closeOnDesktop);
+    return () => desktop.removeEventListener("change", closeOnDesktop);
   }, []);
   function toggleTheme() {
     const dark = document.documentElement.dataset.theme !== "dark";
@@ -30,7 +36,9 @@ export function Header({ links }: { links: readonly NavItem[] }) {
         <Logo />
         <nav className="primary-nav" aria-label="Main navigation">
           {links
-            .filter((link) => essential(link.href))
+            .filter((link) =>
+              ["#about", "#journey", "#work", "#contact"].includes(link.href),
+            )
             .map((link) => (
               <Link key={link.href} href={link.href}>
                 {link.label}
@@ -89,7 +97,6 @@ export function Header({ links }: { links: readonly NavItem[] }) {
           {links.map((link) => (
             <Link
               key={link.href}
-              className={essential(link.href) ? "mobile-link" : undefined}
               href={link.href}
               onClick={() => drawer.current?.close()}
             >
