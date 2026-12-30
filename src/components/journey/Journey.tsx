@@ -1,17 +1,19 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Pause, Play } from "lucide-react";
+import Image from "next/image";
+import { Icon } from "../home/Icon";
+import { Pause, Play, SkipForward } from "lucide-react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import type { Milestone } from "@/lib/content/milestones";
 import "./journey.css";
 
 // Each segment levels out at its station before climbing to the next elevation.
-const elevations = [124, 76, 106, 164, 98, 64, 136, 92];
+
 const interval = 153;
 function station(i: number) {
-  return { x: 78 + interval * i, y: elevations[i % elevations.length] };
+  return { x: 78 + interval * i, y: i % 2 === 0 ? 96 : 136 };
 }
 function sectionPath(i: number) {
   const a = station(i);
@@ -22,6 +24,7 @@ function sectionPath(i: number) {
 export function Journey({ stops }: { stops: readonly Milestone[] }) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [reduced, setReduced] = useState(false);
   const viewport = useRef<HTMLDivElement>(null);
   const marker = useRef<SVGGElement>(null);
   const controller = useRef<{
@@ -39,108 +42,138 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
       );
       const lengths = segments.map((path) => path.getTotalLength());
       const preference = matchMedia("(prefers-reduced-motion: reduce)");
-      const timeline = gsap.timeline({
-        paused: true,
-        repeat: -1,
-        repeatDelay: 0.55,
-      });
+      const samples = segments.map((segment, i) =>
+        Array.from({ length: 65 }, (_, j) =>
+          segment.getPointAtLength((lengths[i] * j) / 64),
+        ),
+      );
+      let index = 0;
       let visible = false;
       let manual = false;
-      function follow(x: number, smooth: boolean) {
-        if (!el) return;
-        const target = (x * el.scrollWidth) / width;
-        if (
-          target < el.scrollLeft + 78 ||
-          target > el.scrollLeft + el.clientWidth - 78
-        )
-          el.scrollTo({
-            left: target - el.clientWidth / 2,
-            behavior: smooth ? "smooth" : "instant",
-          });
-      }
-      function activate(i: number) {
-        setActive(i);
-      }
-      function place(x: number, y: number) {
+      let travel: gsap.core.Tween | undefined;
+      let timer: ReturnType<typeof setTimeout> | undefined;
+      let remaining = 0;
+      let started = 0;
+      let viewportWidth = el.clientWidth;
+      const resize = new ResizeObserver(() => {
+        viewportWidth = el.clientWidth;
+      });
+      resize.observe(el);
+      function place(x: number, y: number, follow: boolean) {
         marker.current?.setAttribute("transform", `translate(${x} ${y})`);
+        if (follow) el!.scrollLeft = x - viewportWidth / 2;
       }
-      segments.forEach((segment, i) => {
+      function select(i: number, follow: boolean) {
+        index = i;
+        setActive(i);
+        segments.forEach((s, j) => {
+          s.style.strokeDashoffset = j < i ? "0" : "1";
+        });
+        const p = station(i);
+        place(p.x, p.y, follow);
+      }
+      function startTravel() {
+        timer = undefined;
+        const points = samples[index];
+        if (!points) return;
+        const segment = segments[index];
         const progress = { value: 0 };
-        timeline.addLabel("stop-" + i);
-        if (i) timeline.to({}, { duration: 0.55 });
-        const samples = Array.from({ length: 65 }, (_, j) =>
-          segment.getPointAtLength((lengths[i] * j) / 64),
-        );
-
-        timeline.to(progress, {
+        travel = gsap.to(progress, {
           value: 1,
-          duration: lengths[i] / 132,
+          duration: 0.74,
           ease: "sine.inOut",
-          onStart: () => {
-            if (visible) follow(station(i + 1).x, true);
-          },
           onUpdate() {
             const position = progress.value * 64;
-            const index = Math.min(63, Math.floor(position));
-            const a = samples[index],
-              b = samples[index + 1];
-            const t = position - index;
-            place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+            const j = Math.min(63, Math.floor(position));
+            const a = points[j],
+              b = points[j + 1],
+              t = position - j;
+            place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, true);
             segment.style.strokeDashoffset = String(1 - progress.value);
           },
-          onComplete: () => activate(i + 1),
+          onComplete() {
+            travel = undefined;
+            index++;
+            setActive(index);
+            if (index === stops.length - 1) {
+              manual = true;
+              setPaused(true);
+            } else {
+              remaining = Math.min(
+                5200,
+                3000 + stops[index].description.length * 12,
+              );
+              sync();
+            }
+          },
         });
-      });
-      timeline.addLabel("stop-" + (stops.length - 1));
-      timeline.eventCallback("onRepeat", () => {
-        segments.forEach((segment) => {
-          segment.style.strokeDashoffset = "1";
-        });
-        activate(0);
-        if (visible) follow(station(0).x, false);
-        place(station(0).x, station(0).y);
-      });
-      function sync() {
-        timeline.paused(
-          manual ||
-            !visible ||
-            preference.matches ||
-            document.hidden ||
-            stops.length < 2,
-        );
       }
+      function cancelDwell() {
+        if (timer !== undefined) {
+          clearTimeout(timer);
+          timer = undefined;
+          remaining = Math.max(0, remaining - (performance.now() - started));
+        }
+      }
+      function sync() {
+        const running =
+          visible &&
+          !manual &&
+          !preference.matches &&
+          !document.hidden &&
+          stops.length > 1;
+        if (travel) travel.paused(!running);
+        else if (!running) cancelDwell();
+        else if (timer === undefined) {
+          started = performance.now();
+          timer = setTimeout(startTravel, remaining);
+        }
+      }
+      function motionPreference() {
+        setReduced(preference.matches);
+        if (preference.matches) {
+          travel?.kill();
+          travel = undefined;
+          select(index, false);
+        }
+        sync();
+      }
+      motionPreference();
       const observer = new IntersectionObserver(([entry]) => {
         visible = entry.isIntersecting;
         sync();
       });
       observer.observe(el);
-      preference.addEventListener("change", sync);
+      preference.addEventListener("change", motionPreference);
       document.addEventListener("visibilitychange", sync);
       controller.current = {
         pause(value) {
+          if (!value && index === stops.length - 1) {
+            remaining = 0;
+            select(0, true);
+          }
           manual = value;
           setPaused(value);
           sync();
         },
         select(i) {
           manual = true;
-          timeline.pause().seek("stop-" + i, true);
-          segments.forEach((s, j) => {
-            s.style.strokeDashoffset = j < i ? "0" : "1";
-          });
-          const p = station(i);
-          place(p.x, p.y);
-          activate(i);
-          follow(p.x, !preference.matches);
+          cancelDwell();
+          travel?.kill();
+          travel = undefined;
+          remaining = 0;
+          select(i, true);
           setPaused(true);
         },
       };
       return () => {
         controller.current = null;
         observer.disconnect();
-        preference.removeEventListener("change", sync);
+        preference.removeEventListener("change", motionPreference);
         document.removeEventListener("visibilitychange", sync);
-        timeline.kill();
+        travel?.kill();
+        cancelDwell();
+        resize.disconnect();
       };
     },
     { scope: viewport, dependencies: [stops, width], revertOnUpdate: true },
@@ -155,11 +188,27 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
           <button
             className="journey-toggle"
             aria-label={
-              paused ? "Resume automatic journey" : "Pause automatic journey"
+              reduced
+                ? "Next milestone"
+                : active === stops.length - 1
+                  ? "Replay journey"
+                  : paused
+                    ? "Resume automatic journey"
+                    : "Pause automatic journey"
             }
-            onClick={() => controller.current?.pause(!paused)}
+            onClick={() =>
+              reduced
+                ? controller.current?.select((active + 1) % stops.length)
+                : controller.current?.pause(!paused)
+            }
           >
-            {paused ? <Play size={14} /> : <Pause size={14} />}
+            {reduced ? (
+              <SkipForward size={14} />
+            ) : paused ? (
+              <Play size={14} />
+            ) : (
+              <Pause size={14} />
+            )}
           </button>
         )}
       </div>
@@ -168,9 +217,9 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         ref={viewport}
         onTouchStart={() => controller.current?.pause(true)}
       >
-        <div className="journey-track" style={{ minWidth: width }}>
+        <div className="journey-track" style={{ width }}>
           <svg
-            viewBox={`0 0 ${width} 230`}
+            viewBox={`0 0 ${width} 232`}
             preserveAspectRatio="none"
             aria-hidden="true"
           >
@@ -207,12 +256,29 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
                 className={`stop ${below ? "below" : "above"}`}
                 style={{
                   left: `${(100 * p.x) / width}%`,
-                  top: p.y + (below ? 14 : -60),
+                  top: below ? p.y + 12 : undefined,
+                  bottom: below ? undefined : 232 - p.y + 12,
                 }}
                 aria-label={s.year + ", " + s.title + ". " + s.description}
                 aria-pressed={active === i}
+                onFocus={() => controller.current?.pause(true)}
+                onKeyDown={(event) => {
+                  const next =
+                    event.key === "ArrowRight"
+                      ? Math.min(stops.length - 1, i + 1)
+                      : event.key === "ArrowLeft"
+                        ? Math.max(0, i - 1)
+                        : undefined;
+                  if (next === undefined) return;
+                  event.preventDefault();
+                  viewport.current
+                    ?.querySelectorAll<HTMLButtonElement>(".stop")
+                    [next]?.focus({ preventScroll: true });
+                  controller.current?.select(next);
+                }}
                 onClick={() => controller.current?.select(i)}
               >
+                <Image src={s.icon} width={36} height={36} alt="" unoptimized />
                 <small>{s.year}</small>
                 <strong>{s.title}</strong>
               </button>
@@ -221,15 +287,35 @@ export function Journey({ stops }: { stops: readonly Milestone[] }) {
         </div>
       </div>
       <div className="journey-reading" aria-live={paused ? "polite" : "off"}>
-        <p key={active} className="journey-copy">
-          {stops[active].description}
-        </p>
+        <div key={active} className="journey-copy">
+          <Image
+            src={stops[active].icon}
+            width={42}
+            height={42}
+            alt=""
+            unoptimized
+          />
+          <div>
+            <h3>{stops[active].title}</h3>
+            <small>
+              {[stops[active].year, stops[active].role, stops[active].status]
+                .filter(Boolean)
+                .join(" · ")}
+            </small>
+          </div>
+          <p>{stops[active].description}</p>
+          <div className="journey-tech">
+            {stops[active].tech.map((id) => (
+              <Icon key={id} id={id} size={22} />
+            ))}
+          </div>
+        </div>
       </div>
       <noscript>
         <ol>
           {stops.map((s) => (
             <li key={s.title}>
-              {s.year} · {s.title} — {s.description}
+              {s.year} Â· {s.title} â€” {s.description}
             </li>
           ))}
         </ol>

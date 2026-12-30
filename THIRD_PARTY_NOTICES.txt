@@ -12,3 +12,7 @@ medcity project icon, official website artwork for project identification: https
 smotpro project icon, official website artwork for project identification: https://crm.smotpro.com/favicon.ico
 srv project icon, official website artwork for project identification: https://srvinfotech.com/public/img/logo/fav-icon.png
 Medium, Instagram and X glyphs: https://github.com/simple-icons/simple-icons (CC0 collection; trademarks belong to the respective brands).
+
+Journey organisation marks (identification only; trademarks belong to their owners):
+Brototype: https://assets.brotyp.com/favicons/bro.svg
+Kerala Vigilance and Anti-Corruption Bureau: https://vigilance.kerala.gov.in/storage/header_sections/NuKW9r0mEPawoY6yEYLZZ7jDBhl10r4Wzpp9Mp6m.png

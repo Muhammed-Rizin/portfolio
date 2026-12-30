@@ -7,7 +7,7 @@
   display: none;
 }
 .journey-track {
-  height: 230px;
+  height: 232px;
   position: relative;
 }
 .journey-track svg {
@@ -76,11 +76,15 @@
   bottom: 100%;
 }
 .journey-reading {
-  min-height: 3em;
+  min-height: 155px;
 }
 .journey-copy {
   font-size: 15px;
-  animation: journey-text 0.32s ease-out;
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: center;
+  gap: 6px 12px;
+  animation: journey-text 0.18s ease-out;
 }
 .journey-toggle {
   display: grid;
@@ -91,16 +95,41 @@
 }
 @keyframes journey-text {
   from {
-    opacity: 0.35;
-    transform: translateY(4px);
+    opacity: 0.72;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .journey-toggle {
-    display: none;
+.stop img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  margin: 0 auto 2px;
+  border-radius: 5px;
+  transform: scale(0.7222);
+  transition: transform 0.18s ease-out;
+}
+.stop[aria-pressed="true"] img {
+  transform: scale(1);
+}
+.journey-copy > img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  border-radius: 5px;
+}
+.journey-copy p,
+.journey-tech {
+  grid-column: 1/-1;
+}
+.journey-tech {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+@media (max-width: 600px) {
+  .journey-reading {
+    min-height: 205px;
   }
 }
-
 @media (prefers-reduced-motion: no-preference) {
   .stop strong {
     transition: color 0.25s;
