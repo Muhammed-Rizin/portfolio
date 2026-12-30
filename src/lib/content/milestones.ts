@@ -66,7 +66,7 @@ export const milestones: readonly Milestone[] = [
     title: "KSEB PM E-Drive",
     description:
       "Led EV registration, subsidy and charging infrastructure management with multi-level verification.",
-    icon: "/projects/ev/icon.png",
+    icon: "/projects/kseb/wordmark.webp",
     tech: ["react", "node", "mongo"],
     role: "Project Lead",
   },
@@ -84,7 +84,7 @@ export const milestones: readonly Milestone[] = [
     title: "KSEB TSM",
     description:
       "Leading transmission substation management across assets, equipment and operational workflows.",
-    icon: "/projects/ev/icon.png",
+    icon: "/projects/kseb/wordmark.webp",
     tech: ["react", "node", "mongo"],
     role: "Project Lead",
     status: "Ongoing",

@@ -16,7 +16,7 @@
         "Role-based access control"
       ],
       "problem": "EV subsidy validation and charging service discovery needed secure, role-aware workflows usable by a state agency at production scale.",
-      "icon": "/projects/ev/icon.png",
+      "icon": "/projects/kseb/wordmark.webp",
       "liveUrl": "https://pmedrivekerala.kseb.in/"
     },
     {
@@ -35,7 +35,7 @@
         "Coordinate engineering, integration and QA across delivery phases."
       ],
       "problem": "Substation teams need a consistent record of their stations, assets and equipment to support operational workflows.",
-      "icon": "/projects/ev/icon.png",
+      "icon": "/projects/kseb/wordmark.webp",
       "status": "Ongoing"
     },
     {
