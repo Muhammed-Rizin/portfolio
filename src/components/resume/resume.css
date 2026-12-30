@@ -6,3 +6,4 @@
 .document-loading{display:flex;align-items:center;justify-content:center;gap:9px;min-height:80px;font-size:14px}.document-loading:before{content:"";width:16px;height:2px;background:currentColor;animation:loading-line .85s ease-in-out infinite alternate}
 @keyframes loading-line{to{transform:scaleX(.35);opacity:.45}}@keyframes paper-appear{from{opacity:.72}}
 @media(max-width:450px){.reader-tools>a>span{display:none}.reader-tools .site-logo img{width:25px;height:25px}.reader-scroll{padding:4px 0 8px;scrollbar-gutter:auto}}
+.document-error{padding:24px;text-align:center}.document-error a{text-decoration:underline}
