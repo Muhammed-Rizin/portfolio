@@ -1,26 +1,24 @@
 import "server-only";
 import { getPublishedPortfolio } from "@/lib/content/portfolio";
-import { technologyNames } from "@/components/home/Icon";
+import { technologyNames } from "@/lib/content/technologies";
 import { siteUrl } from "@/lib/site";
 
-export interface Source {
-  title: string;
-  url: string;
-}
-export interface Entry {
-  id: string;
-  title: string;
-  text: string;
-  sources: Source[];
-  detail?: string;
-  stack?: string;
-  metric?: string;
-  contribution?: string;
-}
-function source(title: string, path: string): Source {
+import type { Entry, Reference } from "./types";
+function source(
+  id: string,
+  title: string,
+  path: string,
+  icon?: string,
+): Reference {
   const url = new URL(path, siteUrl);
   if (url.protocol !== "https:") throw new Error("Invalid published source");
-  return { title, url: url.href };
+  return {
+    id,
+    title,
+    url: url.href,
+    icon,
+    path: path.startsWith("/") ? path : undefined,
+  };
 }
 export async function knowledge() {
   const { profile, systems, milestones, activity, credentials } =
@@ -30,7 +28,8 @@ export async function knowledge() {
     title: string,
     text: string,
     path: string,
-  ): Entry => ({ id, title, text, sources: [source(title, path)] });
+    icon?: string,
+  ): Entry => ({ id, title, text, sources: [source(id, title, path, icon)] });
   const about = profile.about
     .replace(/^I'm /, "Rizin is ")
     .replaceAll("I've ", "he has ");
@@ -52,9 +51,12 @@ export async function knowledge() {
         p.description +
         (p.status ? " Status: " + p.status + "." : ""),
       "/#case-" + p.id,
+      p.icon ?? undefined,
     );
     if (p.liveUrl)
-      entry.sources.push(source(p.title + " live site", p.liveUrl));
+      entry.sources.push(
+        source(p.id, p.title + " live site", p.liveUrl, p.icon ?? undefined),
+      );
     return {
       ...entry,
       detail: p.problem,
@@ -73,13 +75,15 @@ export async function knowledge() {
       "Rizin’s résumé is available in the portfolio viewer.",
       "/resume",
     ),
-    ...(["linkedin", "github", "medium", "leetcode"] as const).map((id, i) =>
-      record(
-        id,
-        ["LinkedIn", "GitHub", "Medium", "LeetCode"][i],
-        "",
-        profile[id],
-      ),
+    ...(
+      [
+        ["linkedin", "LinkedIn"],
+        ["github", "GitHub"],
+        ["medium", "Medium"],
+        ["leetcode", "LeetCode"],
+      ] as const
+    ).map(([id, title]) =>
+      record(id, title, "", profile[id], "/icons/brands/" + id + ".svg"),
     ),
   ];
   const repos = activity.repos.map((r) =>
@@ -88,6 +92,7 @@ export async function knowledge() {
       r.name,
       r.name + " — " + r.detail,
       profile.github + "/" + encodeURIComponent(r.name),
+      "/icons/brands/github.svg",
     ),
   );
   const counts = record(
@@ -103,6 +108,7 @@ export async function knowledge() {
         .join(", ") +
       ").",
     profile.leetcode,
+    "/icons/brands/leetcode.svg",
   );
   const skills = record(
     "skills",
@@ -112,6 +118,9 @@ export async function knowledge() {
       ".",
     "/#about",
   );
+  skills.sources[0].technologies = Object.keys(
+    technologyNames,
+  ) as (keyof typeof technologyNames)[];
   return {
     profileEntry,
     projects,
@@ -133,6 +142,7 @@ export async function knowledge() {
         c.title,
         c.title + " — " + c.issuer + ", " + c.date,
         c.link,
+        "/icons/issuers/" + c.icon,
       ),
     ),
   };

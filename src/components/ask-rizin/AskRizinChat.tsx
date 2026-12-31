@@ -16,11 +16,8 @@ import {
   UserRound,
   X,
 } from "lucide-react";
-import {
-  dataFrames,
-  type ChatEvent,
-  type Reference,
-} from "@/lib/ask-rizin/stream";
+import { dataFrames } from "@/lib/ask-rizin/stream";
+import type { ChatEvent, Reference } from "@/lib/ask-rizin/types";
 import { topics, descriptions, type Topic } from "./questions";
 import "./chat.css";
 type Turn = {

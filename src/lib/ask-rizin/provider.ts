@@ -1,5 +1,5 @@
 import "server-only";
-import type { Entry } from "./knowledge";
+import type { Entry } from "./types";
 import { dataFrames } from "./stream";
 
 const granite = "@cf/ibm-granite/granite-4.0-h-micro";

@@ -1,4 +1,4 @@
-import type { TechId } from "@/components/home/Icon";
+import type { TechId } from "./technologies";
 export interface Milestone {
   year: string;
   title: string;

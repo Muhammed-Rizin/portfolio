@@ -27,14 +27,3 @@ export async function* dataFrames(body: ReadableStream<Uint8Array>) {
     reader.releaseLock();
   }
 }
-export type Reference = { title: string; url: string };
-export type ChatEvent =
-  | {
-      type: "meta";
-      mode: "portfolio" | "model";
-      sources: Reference[];
-      fallback: string;
-      follow: string[];
-    }
-  | { type: "delta"; text: string }
-  | { type: "done" | "error" };

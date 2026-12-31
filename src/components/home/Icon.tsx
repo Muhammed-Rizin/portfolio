@@ -1,15 +1,6 @@
 import Image from "next/image";
-export const technologyNames = {
-  react: "React",
-  node: "Node.js",
-  express: "Express",
-  mongo: "MongoDB",
-  typescript: "TypeScript",
-  aws: "AWS",
-  docker: "Docker",
-  firebase: "Firebase",
-} as const;
-export type TechId = keyof typeof technologyNames;
+import { technologyNames, type TechId } from "@/lib/content/technologies";
+export { technologyNames, type TechId } from "@/lib/content/technologies";
 export function Icon({
   id,
   label = technologyNames[id],
