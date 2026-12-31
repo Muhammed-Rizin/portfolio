@@ -43,6 +43,7 @@ async function answer(question, prior = []) {
       .filter((f) => f.type === "delta")
       .map((f) => f.text)
       .join(""),
+    sources: frames[0].sources,
     links: frames[0].sources.map((s) => new URL(s.url)),
   };
 }
@@ -85,4 +86,87 @@ test("grounds dated activity, direct links and unsupported hiring questions", as
   assert.ok(links.some((u) => u.pathname === "/resume"));
   assert.ok(links.some((u) => u.hostname === "www.linkedin.com"));
   assert.match((await answer("What is his salary?")).text, /doesn’t provide/);
+});
+
+test("case links point to published disclosures and use the project artwork", async () => {
+  const { sources } = await answer("Explain KIAL Cargo");
+  const reference = sources.find((s) => s.path === "/#case-cargo");
+  assert.equal(reference.id, "cargo");
+  assert.equal(reference.icon, "/projects/cargo/icon.png");
+  assert.equal((await fetch(origin + reference.icon)).status, 200);
+  const html = await (await fetch(new URL(reference.path, origin))).text();
+  assert.match(html, /<details[^>]+id="case-cargo"/);
+  assert.equal(
+    sources.find((s) => !s.path).url,
+    "https://cargo.kannurairport.aero/",
+  );
+});
+test("uses published source artwork for profiles, skills and credentials", async () => {
+  const profiles = await answer("View his profiles");
+  for (const id of ["github", "linkedin", "medium", "leetcode"]) {
+    const source = profiles.sources.find((s) => s.id === id);
+    assert.equal(source.icon, "/icons/brands/" + id + ".svg");
+    assert.equal(new URL(source.url).protocol, "https:");
+  }
+  const skills = await answer("What are his technical skills?");
+  assert.ok(skills.sources[0].technologies.includes("typescript"));
+  const credentials = await answer("What certifications does he hold?");
+  for (const source of credentials.sources) {
+    assert.match(source.icon, /^\/icons\/issuers\//);
+    assert.equal((await fetch(origin + source.icon)).status, 200);
+    assert.equal(new URL(source.url).hostname, "www.coursera.org");
+  }
+});
+
+test("streams provider text separately from references and preserves fallback after interruption", async (t) => {
+  const model = "@cf/ibm-granite/granite-4.0-h-micro";
+  const endpoint =
+    "https://api.cloudflare.com/client/v4/accounts/test-account/ai/run/" +
+    model;
+  const originalAccount = process.env.CF_ACCOUNT_ID;
+  process.env.CF_ACCOUNT_ID = "test-account";
+  process.env.CF_AI_TOKEN = "local-test-only";
+  process.env.ASK_RIZIN_MODEL = model;
+  const fetchLocal = globalThis.fetch;
+  let outcome = "complete";
+  let called = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (String(url) !== endpoint) return fetchLocal(url, options);
+    called++;
+    if (outcome === "unavailable") return new Response(null, { status: 503 });
+    const text = 'data: {"response":"Published text."}\n\n';
+    return new Response(
+      text + (outcome === "complete" ? "data: [DONE]\n\n" : ""),
+      { headers: { "Content-Type": "text/event-stream" } },
+    );
+  });
+  try {
+    for (outcome of ["complete", "interrupted", "unavailable"]) {
+      const response = await post({ question: "Explain KIAL Cargo" });
+      const events = (await response.text())
+        .trim()
+        .split("\n\n")
+        .map((s) => JSON.parse(s.slice(6)));
+      assert.equal(
+        events[0].mode,
+        outcome === "unavailable" ? "portfolio" : "model",
+      );
+      assert.match(events[0].fallback, /KIAL Cargo/);
+      assert.equal(events[0].sources[0].id, "cargo");
+      assert.equal(
+        events[1].text,
+        outcome === "unavailable" ? events[0].fallback : "Published text.",
+      );
+      assert.equal(
+        events.at(-1).type,
+        outcome === "interrupted" ? "error" : "done",
+      );
+    }
+    assert.equal(called, 3);
+  } finally {
+    if (originalAccount === undefined) delete process.env.CF_ACCOUNT_ID;
+    else process.env.CF_ACCOUNT_ID = originalAccount;
+    process.env.CF_AI_TOKEN = "";
+    process.env.ASK_RIZIN_MODEL = "offline-test";
+  }
 });
