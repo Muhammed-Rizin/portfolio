@@ -1,6 +1,6 @@
 import type { Entry } from "./types";
 import { knowledge } from "./knowledge";
-import { normalize, named, rankProjects } from "./search";
+import { normalize, named, rankProjects, previousProjects } from "./search";
 function result(entries: Entry[], answer: string, generate = false) {
   const sources = Array.from(
     new Map(entries.flatMap((e) => e.sources).map((s) => [s.url, s])).values(),
@@ -65,24 +65,7 @@ export async function retrieve(question: string, history: string[]) {
     );
   if (!projects.length && milestones.length)
     return result(milestones, milestones.map((e) => e.text).join("\n"));
-  if (
-    !projects.length &&
-    /^(what (was his contribution|technologies were used)|explain (that|it) in simple terms|show me the project|what was his role|tell me more)\b/.test(
-      q,
-    )
-  ) {
-    for (const prior of history.slice().reverse()) {
-      const matches = named(normalize(prior), k.projects);
-      if (matches.length) {
-        projects = matches;
-        break;
-      }
-      if (
-        !/\b(that|it|contribution|used|the project|his role|more)\b/.test(prior)
-      )
-        break;
-    }
-  }
+  if (!projects.length) projects = previousProjects(q, history, k.projects);
   if (!projects.length) {
     if (
       /technical skills|which technologies does he use|his stack|his skills/.test(

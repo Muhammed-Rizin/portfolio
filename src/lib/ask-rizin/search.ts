@@ -19,9 +19,10 @@ const stop = new Set(
   ),
 );
 export function named(q: string, entries: Entry[]) {
+  const query = " " + q + " ";
   return entries.filter((e) =>
     [e.title, e.id, ...(aliases[e.id] ?? [])].some((s) =>
-      (" " + q + " ").includes(" " + normalize(s) + " "),
+      query.includes(" " + normalize(s) + " "),
     ),
   );
 }
@@ -40,13 +41,12 @@ export function rankProjects(q: string, projects: Entry[]) {
       const content = normalize(
         [e.title, e.text, e.detail, e.stack, e.contribution].join(" "),
       ).split(" ");
+      const title = normalize(e.title).split(" ");
       return {
         e,
         score: terms.reduce(
           (n, t) =>
-            n +
-            Number(content.includes(t)) +
-            2 * Number(normalize(e.title).split(" ").includes(t)),
+            n + Number(content.includes(t)) + 2 * Number(title.includes(t)),
           0,
         ),
       };
@@ -55,4 +55,24 @@ export function rankProjects(q: string, projects: Entry[]) {
     .sort((a, b) => b.score - a.score)
     .slice(0, 3)
     .map((r) => r.e);
+}
+
+const followUp =
+  /^(what (was his contribution|technologies were used)|explain (that|it) in simple terms|show me the project|what was his role|tell me more)\b/;
+export function previousProjects(
+  question: string,
+  history: string[],
+  projects: Entry[],
+) {
+  if (!followUp.test(question)) return [];
+  for (const prior of history.slice().reverse()) {
+    const query = normalize(prior);
+    const matches = named(query, projects);
+    if (matches.length) return matches;
+    if (
+      !/\b(that|it|contribution|used|the project|his role|more)\b/.test(query)
+    )
+      break;
+  }
+  return [];
 }
