@@ -1,7 +1,7 @@
 "use client";
 import dynamic from "next/dynamic";
 import { useRef, useState } from "react";
-import { MessageCircle, X } from "lucide-react";
+import { X } from "lucide-react";
 import "./launcher.css";
 const Chat = dynamic(() => import("./AskRizinChat"));
 export function AskRizinLauncher() {
@@ -22,7 +22,7 @@ export function AskRizinLauncher() {
         }}
       >
         <span>Ask Rizin</span>
-        {open ? <X /> : <MessageCircle />}
+        {open ? <X /> : <i className="ask-launch-mark" aria-hidden="true" />}
       </button>
       {loaded && (
         <Chat
