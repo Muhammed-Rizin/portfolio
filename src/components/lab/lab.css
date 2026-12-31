@@ -123,10 +123,7 @@
 [data-theme="dark"] .github-icon {
   filter: invert(1);
 }
-[data-theme="dark"] .lc-icon {
-  background: #eee;
-  border-radius: 4px;
-}
+
 @media (max-width: 750px) {
   .lab-grid,
   .practice-grid {

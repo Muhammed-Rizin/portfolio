@@ -1,7 +1,9 @@
+import type { AnswerBlock } from "@/lib/ask-rizin/blocks";
 import { useState, useEffect, useRef } from "react";
 import { dataFrames } from "@/lib/ask-rizin/stream";
 import type { ChatEvent, Reference } from "@/lib/ask-rizin/types";
 export type Turn = {
+  blocks: AnswerBlock[];
   question: string;
   text: string;
   fallback: string;
@@ -37,7 +39,15 @@ export function useConversation(open: boolean) {
     setBusy(true);
     setTurns([
       ...previous,
-      { question, text: "", fallback: "", sources: [], follow: [], notice: "" },
+      {
+        blocks: [],
+        question,
+        text: "",
+        fallback: "",
+        sources: [],
+        follow: [],
+        notice: "",
+      },
     ]);
     let frameId: number | undefined;
     let answer = "",
@@ -66,6 +76,7 @@ export function useConversation(open: boolean) {
         if (event.type === "meta")
           updateLast({
             sources: event.sources,
+            blocks: event.blocks,
             fallback: event.fallback,
             follow: event.follow,
           });

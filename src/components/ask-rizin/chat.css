@@ -338,7 +338,67 @@
   }
 }
 
-[data-theme="dark"] .ask-refs .leetcode-icon {
-  background: var(--text);
-  border-radius: 3px;
+.ask-chat header {
+  padding: 5px 12px;
+}
+.ask-chat form {
+  background: var(--surface);
+}
+.ask-feed {
+  scrollbar-color: var(--strong, var(--muted)) var(--surface);
+}
+.ask-follow {
+  gap: 0;
+}
+.ask-follow button {
+  border: 0;
+  padding-inline: 4px;
+  color: var(--trace);
+}
+.ask-follow button::before {
+  content: "↳";
+  color: var(--muted);
+}
+.ask-answer {
+  font-size: 14px;
+  line-height: 1.5;
+}
+.ask-answer .ask-rows {
+  list-style: none;
+  padding: 0;
+}
+.ask-rows li > a,
+.ask-rows li > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding-block: 5px;
+}
+.ask-rows a {
+  min-height: 44px;
+}
+.ask-rows a:hover strong {
+  text-decoration: underline;
+}
+.ask-rows img,
+.ask-rows svg {
+  flex: none;
+  object-fit: contain;
+  margin-top: 2px;
+}
+.ask-rows svg {
+  width: 16px;
+  height: 16px;
+}
+.ask-rows span > span {
+  display: block;
+}
+.ask-rows small {
+  font-size: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-chat[open],
+  .ask-chat::backdrop {
+    animation: none !important;
+  }
 }

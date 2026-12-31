@@ -1,6 +1,13 @@
 import Image from "next/image";
 import { memo } from "react";
-import { ArrowUpRight, FileText } from "lucide-react";
+import {
+  ArrowUpRight,
+  FileText,
+  CreditCard,
+  MessagesSquare,
+  Workflow,
+  Layers,
+} from "lucide-react";
 import { Icon } from "@/components/home/Icon";
 import type { Reference } from "@/lib/ask-rizin/types";
 import type { Turn } from "./useConversation";
@@ -48,7 +55,7 @@ function References({ sources }: { sources: Reference[] }) {
         <a
           key={s.url}
           href={s.path ?? s.url}
-          target="_blank"
+          target={s.path?.startsWith("/#") ? undefined : "_blank"}
           rel="noopener noreferrer"
         >
           {s.icon ? (
@@ -83,6 +90,58 @@ function References({ sources }: { sources: Reference[] }) {
     </nav>
   );
 }
+function EntityRows({ turn }: { turn: Turn }) {
+  return turn.blocks.map((block) => (
+    <ul className={"ask-rows " + block.kind} key={block.kind}>
+      {block.rows.map((row) => {
+        const ref = turn.sources.find((s) => s.id === row.reference);
+        const Glyph =
+          row.id === "payments"
+            ? CreditCard
+            : row.id === "leads"
+              ? MessagesSquare
+              : row.id === "personal-tools"
+                ? Workflow
+                : Layers;
+        const content = (
+          <>
+            {ref?.icon ? (
+              <Image
+                src={ref.icon}
+                alt=""
+                width={block.kind === "projects" ? 22 : 16}
+                height={block.kind === "projects" ? 22 : 16}
+                unoptimized
+              />
+            ) : (
+              <Glyph aria-hidden="true" />
+            )}
+            <span>
+              <strong>{row.title}</strong>
+              {row.subtitle && <small>{row.subtitle}</small>}
+              <span>{row.description}</span>
+            </span>
+          </>
+        );
+        return (
+          <li key={row.id}>
+            {ref ? (
+              <a
+                href={ref.path ?? ref.url}
+                target={ref.path?.startsWith("/#") ? undefined : "_blank"}
+                rel="noopener noreferrer"
+              >
+                {content}
+              </a>
+            ) : (
+              <div>{content}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  ));
+}
 export const Message = memo(function Message({
   turn,
   streaming,
@@ -90,6 +149,10 @@ export const Message = memo(function Message({
   turn: Turn;
   streaming: boolean;
 }) {
+  const used = new Set(
+    turn.blocks.flatMap((b) => b.rows.map((r) => r.reference)),
+  );
+  const references = turn.sources.filter((s) => !used.has(s.id));
   return (
     <article>
       <p className="ask-question">{turn.question}</p>
@@ -98,15 +161,18 @@ export const Message = memo(function Message({
         <div>
           {turn.text ? (
             <div className="ask-answer" data-streaming={streaming}>
-              <Answer text={turn.text} />
+              {turn.blocks[0]?.kind !== "statistics" && (
+                <Answer text={turn.text} />
+              )}
+              <EntityRows turn={turn} />
             </div>
           ) : streaming ? (
             <small className="ask-loading">
               Looking through the portfolio…
             </small>
           ) : null}
-          {!streaming && turn.sources.length > 0 && (
-            <References sources={turn.sources} />
+          {!streaming && references.length > 0 && (
+            <References sources={references} />
           )}
           {turn.notice && <small>{turn.notice}</small>}
         </div>

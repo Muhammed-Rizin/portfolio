@@ -26,6 +26,8 @@ export const topics = {
     "What payment integrations has he built?",
     "Does he have cloud deployment experience?",
     "Show his GitHub projects",
+    "How does Sulaiman route tasks?",
+    "What did the Land Value Predictor learn from?",
   ],
   Profiles: [
     "Show his LinkedIn profile",

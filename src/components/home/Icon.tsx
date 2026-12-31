@@ -1,3 +1,4 @@
+import { techIcon } from "@/lib/content/artwork";
 import Image from "next/image";
 import { technologyNames, type TechId } from "@/lib/content/technologies";
 export { technologyNames, type TechId } from "@/lib/content/technologies";
@@ -16,7 +17,7 @@ export function Icon({
       style={{ width: id === "aws" ? size * 1.35 : size, height: size }}
       title={technologyNames[id]}
     >
-      <Image src={`/icons/tech/${id}.svg`} fill sizes="40px" alt={label} />
+      <Image src={techIcon(id)} fill sizes="40px" alt={label} />
       {id === "aws" && (
         <Image
           className="aws-dark"

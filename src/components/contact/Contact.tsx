@@ -1,3 +1,4 @@
+import { brandIcon, issuerIcon } from "@/lib/content/artwork";
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import type { Credential } from "@/lib/content/credentials";
@@ -32,12 +33,7 @@ export function Contact({
             rel="noopener noreferrer"
           >
             <span className="issuer">
-              <Image
-                src={"/icons/issuers/" + c.icon}
-                alt=""
-                width={48}
-                height={48}
-              />
+              <Image src={issuerIcon(c.icon)} alt="" width={48} height={48} />
             </span>
             <span>
               <strong>{c.title}</strong>
@@ -64,7 +60,7 @@ export function Contact({
                 >
                   <Image
                     className={id + "-icon"}
-                    src={`/icons/brands/${id}.svg`}
+                    src={brandIcon(id)}
                     alt=""
                     width={22}
                     height={22}

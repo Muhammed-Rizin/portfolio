@@ -1,3 +1,4 @@
+import { brandIcon } from "@/lib/content/artwork";
 import "./lab.css";
 import Image from "next/image";
 import type { Profile } from "@/lib/content/portfolio";
@@ -20,7 +21,7 @@ export function Activity({
           <div className="practice-head">
             <h3>
               <Image
-                src="/icons/brands/github.svg"
+                src={brandIcon("github")}
                 width={24}
                 height={24}
                 alt=""
@@ -57,11 +58,11 @@ export function Activity({
           <div className="practice-head">
             <h3>
               <Image
-                src="/icons/brands/leetcode.svg"
+                src={brandIcon("leetcode")}
                 width={24}
                 height={24}
                 alt=""
-                className="lc-icon"
+                className="leetcode-icon"
               />
               LeetCode
             </h3>

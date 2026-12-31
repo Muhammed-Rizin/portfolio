@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SquarePen, X } from "lucide-react";
+import { focusPortfolio } from "./navigation";
 import { Composer } from "./Composer";
 import { Topics } from "./Topics";
 import { Message } from "./Message";
@@ -16,7 +17,13 @@ export default function AskRizinChat({
   close: () => void;
   restore: () => void;
 }) {
-  const dialog = useChatDialog(open, close, restore);
+  const destination = useRef<string | null>(null);
+  const dialog = useChatDialog(open, close, () => {
+    const path = destination.current;
+    destination.current = null;
+    if (path) focusPortfolio(path);
+    else restore();
+  });
   const { turns, busy, reset, ask, stop, updateLast } = useConversation(open);
   const last = turns.at(-1);
   const feed = useRef<HTMLDivElement>(null);
@@ -37,6 +44,23 @@ export default function AskRizinChat({
       data-open={open}
       ref={dialog}
       aria-labelledby="ask-title"
+      onClickCapture={(event) => {
+        const anchor = (event.target as Element).closest<HTMLAnchorElement>(
+          "a",
+        );
+        const path = anchor?.getAttribute("href");
+        if (
+          !path?.startsWith("/#") ||
+          event.ctrlKey ||
+          event.metaKey ||
+          event.shiftKey ||
+          event.altKey
+        )
+          return;
+        event.preventDefault();
+        destination.current = path;
+        close();
+      }}
       onCancel={(e) => {
         e.preventDefault();
         close();
@@ -99,7 +123,7 @@ export default function AskRizinChat({
           <Topics key={session} ask={submit} />
         )}
         {last && !busy && (
-          <div className="ask-options">
+          <div className="ask-options ask-follow">
             {last.notice ? (
               <>
                 {last.fallback && (

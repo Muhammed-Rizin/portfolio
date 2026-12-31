@@ -58,3 +58,30 @@
     bottom: calc(18px + env(safe-area-inset-bottom));
   }
 }
+
+.ask-launch {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--line);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ask-launch-mark {
+    animation: ask-mark-enter 640ms ease-out both;
+  }
+}
+@keyframes ask-mark-enter {
+  from {
+    opacity: 0;
+    transform: translateY(3px) rotate(-8deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ask-launch,
+  .ask-launch span {
+    transition: none;
+  }
+}

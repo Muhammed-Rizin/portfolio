@@ -232,6 +232,7 @@ export function Atlas({
                 title={t.title}
                 aria-label={t.title}
                 aria-pressed={choice === t.id}
+                data-atlas-tech={t.id}
                 onClick={() => selectTech(t)}
               >
                 <TechMark id={t.id} />
@@ -323,6 +324,7 @@ export function Atlas({
               aria-pressed={choice === t.id}
               aria-label={t.title}
               key={t.id}
+              data-atlas-tech={t.id}
               onClick={() => selectTech(t)}
             >
               <TechMark id={t.id} />
