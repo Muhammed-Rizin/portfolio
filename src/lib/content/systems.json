@@ -43,11 +43,11 @@
       "title": "ASAP CareerLink",
       "category": "Career platform",
       "zone": "education",
-      "role": "Full-stack engineer",
+      "role": "Project Lead and Full Stack Developer",
       "description": "Job and internship platform connecting students, colleges and employers.",
       "metric": "14,000+",
       "metricLabel": "Candidates served",
-      "tech": ["react", "node", "mongo", "aws", "payment"],
+      "tech": ["react", "node", "mongo", "payment"],
       "contributions": [
         "Candidate screening and assessment workflows",
         "Institution and employer CRM modules",
@@ -65,7 +65,7 @@
       "description": "Learning, training and certification platform for Kerala government programmes.",
       "metric": "₹70M+",
       "metricLabel": "In transactions",
-      "tech": ["react", "node", "mongo", "aws", "payment"],
+      "tech": ["react", "node", "mongo", "payment"],
       "contributions": [
         "Finance and payment modules",
         "Razorpay integration and webhooks",
@@ -83,7 +83,7 @@
       "description": "A paperless cargo platform for Kannur International Airport, covering booking, airline approvals, cargo operations and finance.",
       "metric": "5",
       "metricLabel": "Role-based portals across web and mobile",
-      "tech": ["react", "node", "mongo"],
+      "tech": ["react", "node", "mongo", "aws", "payment"],
       "contributions": [
         "Agent portal, booking and wallet management",
         "AWB and invoice handling with approval workflows",
@@ -153,14 +153,14 @@
       "category": "Government case management",
       "zone": "enterprise",
       "role": "Project Lead",
-      "description": "A Case and Enquiry Management System for Kerala Vigilance.",
+      "description": "Post-FIR case management and investigation workflows for Kerala Vigilance.",
       "metric": "",
       "metricLabel": "Ongoing development",
-      "tech": ["react", "node", "mongo", "docker"],
+      "tech": ["react", "node", "docker"],
       "contributions": [
-        "Leading development of the microservices-based system using the MERN stack and Docker."
+        "System design, service separation and technical reviews for Docker-based microservices backed by PostgreSQL."
       ],
-      "problem": "Kerala Vigilance needs to manage cases and enquiries across their operational workflows.",
+      "problem": "Investigation teams needed digital FIR records, General Diary entries and document workflows.",
       "icon": "/projects/vcms/icon.png",
       "status": "Ongoing"
     }
@@ -189,7 +189,7 @@
     {
       "id": "payment",
       "title": "Payments",
-      "desc": "Razorpay or PayU integrations documented in these systems."
+      "desc": "Payment workflows using Razorpay, PayU and Easebuzz."
     },
     {
       "id": "docker",

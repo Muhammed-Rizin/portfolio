@@ -33,13 +33,13 @@ export const milestones: readonly Milestone[] = [
     description:
       "Built finance modules and integrated Razorpay for audit-safe payments on a platform handling 23,000+ annual leads and ₹70M+ in transactions.",
     icon: "/projects/csp/icon.png",
-    tech: ["react", "node", "mongo", "aws"],
+    tech: ["react", "node", "mongo"],
     role: "Full-Stack Developer",
   },
   {
     year: "Jul 2024",
-    title: "ASAP SDA",
-    description: "Worked on ASAP SDA, a separate project from ASAP CareerLink.",
+    title: "ASAP CareerLink",
+    description: "Led the jobs and internship platform also known as ASAP SDA.",
     icon: "/projects/csp/icon.png",
     tech: [],
   },
@@ -93,9 +93,9 @@ export const milestones: readonly Milestone[] = [
     year: "Sep 2026",
     title: "Kerala Vigilance VCMS",
     description:
-      "Leading development of a microservices-based Case and Enquiry Management System using MERN and Docker.",
+      "Leading post-FIR case management and investigation workflows with PostgreSQL and Docker-based microservices.",
     icon: "/projects/vcms/icon.png",
-    tech: ["react", "node", "express", "mongo", "docker"],
+    tech: ["react", "node", "express", "docker"],
     role: "Project Lead",
     status: "Ongoing",
   },

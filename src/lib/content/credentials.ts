@@ -29,6 +29,6 @@ export const credentials: Credential[] = [
     date: "Dec 2026",
     icon: "queen-mary.jpg",
     link: "https://www.coursera.org/learn/research-methodologies",
-    action: "Verify",
+    action: "Course details",
   },
 ];
