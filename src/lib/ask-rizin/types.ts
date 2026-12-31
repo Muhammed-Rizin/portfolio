@@ -1,3 +1,4 @@
+import type { AnswerBlock } from "./blocks";
 import type { TechId } from "@/lib/content/technologies";
 export type Reference = {
   id: string;
@@ -12,6 +13,9 @@ export interface Entry {
   title: string;
   text: string;
   sources: Reference[];
+  aliases?: string[];
+  role?: string;
+  ml?: string;
   detail?: string;
   stack?: string;
   metric?: string;
@@ -22,6 +26,7 @@ export type ChatEvent =
       type: "meta";
       mode: "portfolio" | "model";
       sources: Reference[];
+      blocks: AnswerBlock[];
       fallback: string;
       follow: string[];
     }

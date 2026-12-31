@@ -22,22 +22,35 @@ export function streamAnswer(
           encoder.encode("data: " + JSON.stringify(event) + "\n\n"),
         );
       const project = found.entries.find((e) => e.stack);
-      const follow = project
+      const follow = found.ml
         ? [
-            "What was his contribution to " + project.title + "?",
-            "What technologies were used in " + project.title + "?",
+            project
+              ? project.title + " പദ്ധതിയിലെ പങ്ക് എന്തായിരുന്നു?"
+              : "റിസിന്റെ പ്രോജക്ടുകൾ ഏതെല്ലാം?",
+            "വിദ്യാഭ്യാസം എന്താണ്?",
           ]
-        : [
-            "What projects has he built?",
-            "View his résumé and profiles",
-          ].filter((s) => s !== q);
+        : project
+          ? [
+              "What was his contribution to " + project.title + "?",
+              "What technologies were used in " + project.title + "?",
+            ]
+          : found.entries.some((e) => e.id === "sulaiman")
+            ? [
+                "What are Sulaiman’s eight agents?",
+                "How does Sulaiman’s architecture work?",
+              ]
+            : [
+                "What projects has he built?",
+                "View his résumé and profiles",
+              ].filter((s) => s !== q);
       const meta = (mode: "portfolio" | "model") =>
         send({
           type: "meta",
           mode,
           sources: found.sources,
+          blocks: found.blocks,
           fallback: found.answer,
-          follow,
+          follow: follow.filter((f) => f.toLowerCase() !== q.toLowerCase()),
         });
       let partial = false;
       try {

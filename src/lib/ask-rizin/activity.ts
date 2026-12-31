@@ -1,0 +1,87 @@
+import "server-only";
+import { cacheLife } from "next/cache";
+import { z } from "zod";
+import { activity } from "@/lib/content/practice";
+
+async function publicJson(url: string) {
+  const response = await fetch(url, {
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(3000),
+  });
+  if (!response.ok) throw new Error("Public activity unavailable");
+  return response.json();
+}
+const today = () => new Date().toISOString().slice(0, 10);
+const count = z.number().int().nonnegative();
+export async function getCounts() {
+  "use cache";
+  try {
+    const data = z
+      .object({
+        easySolved: count,
+        mediumSolved: count,
+        hardSolved: count,
+        totalSolved: count,
+      })
+      .parse(await publicJson(activity.source));
+    if (
+      data.easySolved + data.mediumSolved + data.hardSolved !==
+      data.totalSolved
+    )
+      throw new Error("Incomplete totals");
+    cacheLife({ revalidate: 86400, expire: 604800 });
+    return {
+      observed: today(),
+      solved: [
+        { level: "Easy", count: data.easySolved },
+        { level: "Medium", count: data.mediumSolved },
+        { level: "Hard", count: data.hardSolved },
+      ],
+    };
+  } catch {
+    cacheLife({ revalidate: 900, expire: 3600 });
+    return {
+      observed: activity.observed,
+      solved: activity.solved,
+      fallback: true,
+    };
+  }
+}
+export async function getRepos() {
+  "use cache";
+  try {
+    const data = z
+      .array(
+        z.object({
+          name: z.string().regex(/^[\w.-]+$/),
+          description: z.string().nullable(),
+          private: z.literal(false),
+          fork: z.boolean(),
+        }),
+      )
+      .parse(
+        await publicJson(
+          "https://api.github.com/users/Muhammed-Rizin/repos?sort=pushed&per_page=20",
+        ),
+      );
+    cacheLife({ revalidate: 86400, expire: 604800 });
+    return {
+      observed: today(),
+      repos: data
+        .filter((r) => !r.fork)
+        .slice(0, 5)
+        .map((r) => ({
+          name: r.name,
+          detail: r.description?.slice(0, 140) || "Public repository",
+        })),
+    };
+  } catch {
+    cacheLife({ revalidate: 900, expire: 3600 });
+    return {
+      observed: activity.observed,
+      repos: activity.repos,
+      fallback: true,
+    };
+  }
+}

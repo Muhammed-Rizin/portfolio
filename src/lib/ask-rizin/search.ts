@@ -1,10 +1,10 @@
 import type { Entry } from "./types";
 export const normalize = (s: string) =>
   s
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
+    .normalize("NFC")
+    .replace(/é/g, "e")
     .toLowerCase()
-    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, " ")
     .trim();
 const aliases: Record<string, string[]> = {
   vcms: ["vcems", "vigilance"],
@@ -14,14 +14,14 @@ const aliases: Record<string, string[]> = {
   career: ["careerlink"],
 };
 const stop = new Set(
-  "the what which does that been with have from built project projects show tell rizin about experience used technologies software work his has can was how for are and did any use does".split(
+  "the what which does that been with have from built project projects show tell rizin about experience used technologies software work his has can was how for are and did any use does who like from where about please most there some also other tell give something would could".split(
     " ",
   ),
 );
 export function named(q: string, entries: Entry[]) {
   const query = " " + q + " ";
   return entries.filter((e) =>
-    [e.title, e.id, ...(aliases[e.id] ?? [])].some((s) =>
+    [e.title, e.id, ...(e.aliases ?? []), ...(aliases[e.id] ?? [])].some((s) =>
       query.includes(" " + normalize(s) + " "),
     ),
   );
@@ -64,13 +64,21 @@ export function previousProjects(
   history: string[],
   projects: Entry[],
 ) {
-  if (!followUp.test(question)) return [];
+  if (
+    !followUp.test(question) &&
+    !/\b(it|its|there|those|that project|that system|this project|their role)\b|^(and |what about |how was |which stack|go deeper|architecture$)|അതിന്റെ|അതിൽ/.test(
+      question,
+    )
+  )
+    return [];
   for (const prior of history.slice().reverse()) {
     const query = normalize(prior);
     const matches = named(query, projects);
     if (matches.length) return matches;
     if (
-      !/\b(that|it|contribution|used|the project|his role|more)\b/.test(query)
+      !/\b(that|it|its|there|contribution|used|the project|his role|more)\b/.test(
+        query,
+      )
     )
       break;
   }

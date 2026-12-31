@@ -1,6 +1,9 @@
+import { brandIcon, issuerIcon, techIcon } from "@/lib/content/artwork";
 import "server-only";
 import { getPublishedPortfolio } from "@/lib/content/portfolio";
-import { technologyNames } from "@/lib/content/technologies";
+
+import { projects as reviewed, topics } from "./facts";
+import { getCounts, getRepos } from "./activity";
 import { siteUrl } from "@/lib/site";
 
 import type { Entry, Reference } from "./types";
@@ -21,8 +24,7 @@ function source(
   };
 }
 export async function knowledge() {
-  const { profile, systems, milestones, activity, credentials } =
-    await getPublishedPortfolio();
+  const { profile, systems, credentials } = await getPublishedPortfolio();
   const record = (
     id: string,
     title: string,
@@ -30,44 +32,47 @@ export async function knowledge() {
     path: string,
     icon?: string,
   ): Entry => ({ id, title, text, sources: [source(id, title, path, icon)] });
-  const about = profile.about
-    .replace(/^I'm /, "Rizin is ")
-    .replaceAll("I've ", "he has ");
   const profileEntry = record(
     "about",
     "Professional experience",
-    about +
-      " " +
-      profile.facts.map((f) => f.label + ": " + f.value).join(". ") +
-      ".",
+    "Muhammed Rizin Azeez is a Full Stack Developer and Project Lead from Kannur, Kerala. He joined SRV Infotech on 28 November 2023. By December 2026 he had 3+ years of professional experience, following training at Brototype. The government and enterprise projects were delivered through SRV.",
     "/#about",
   );
-  const projects: Entry[] = systems.projects.map((p) => {
+  profileEntry.ml =
+    "കണ്ണൂർ സ്വദേശിയായ റിസിൻ 2023 നവംബർ 28ന് SRV Infotechൽ ചേർന്നു. ഫുൾ സ്റ്റാക്ക് ഡെവലപ്പറും പ്രോജക്ട് ലീഡുമായ അദ്ദേഹത്തിന് 2026 ഡിസംബറിൽ മൂന്ന് വർഷത്തിലധികം പ്രൊഫഷണൽ പരിചയമുണ്ടായിരുന്നു.";
+  const projects: Entry[] = reviewed.map((fact) => {
+    const p = systems.projects.find((p) => p.id === fact.id)!;
     const entry = record(
-      p.id,
-      p.title,
-      p.title +
-        " — " +
-        p.description +
-        (p.status ? " Status: " + p.status + "." : ""),
+      fact.id,
+      fact.title,
+      fact.text,
       "/#case-" + p.id,
       p.icon ?? undefined,
     );
     if (p.liveUrl)
       entry.sources.push(
-        source(p.id, p.title + " live site", p.liveUrl, p.icon ?? undefined),
+        source(
+          p.id + "-site",
+          p.title + " live site",
+          p.liveUrl,
+          p.icon ?? undefined,
+        ),
       );
-    return {
-      ...entry,
-      detail: p.problem,
-      contribution:
-        "Role: " + p.role + ". Contributions: " + p.contributions.join(" · "),
-      metric: [p.metric, p.metricLabel].filter(Boolean).join(" "),
-      stack: p.tech
-        .map((id) => systems.technologies.find((t) => t.id === id)!.title)
-        .join(", "),
-    };
+    return { ...entry, ...fact };
   });
+  const subjects: Entry[] = topics.map((t) => ({
+    ...record(
+      t.id,
+      t.title,
+      t.text,
+      t.id === "land"
+        ? profile.github + "/land-value-predictor"
+        : "/#" + (t.section === "lab" ? "activity" : t.section),
+    ),
+    ...(t.id === "sulaiman" ? { sources: [] } : {}),
+    aliases: t.aliases,
+    ml: t.ml,
+  }));
   const profiles = [
     record(
       "resume",
@@ -82,67 +87,95 @@ export async function knowledge() {
         ["medium", "Medium"],
         ["leetcode", "LeetCode"],
       ] as const
-    ).map(([id, title]) =>
-      record(id, title, "", profile[id], "/icons/brands/" + id + ".svg"),
-    ),
+    ).map(([id, title]) => record(id, title, "", profile[id], brandIcon(id))),
   ];
-  const repos = activity.repos.map((r) =>
-    record(
-      "repo-" + r.name,
-      r.name,
-      r.name + " — " + r.detail,
-      profile.github + "/" + encodeURIComponent(r.name),
-      "/icons/brands/github.svg",
-    ),
-  );
-  const counts = record(
-    "solved",
-    "LeetCode",
-    "As of " +
-      activity.observed +
-      ", Rizin had solved " +
-      activity.solved.reduce((sum, s) => sum + s.count, 0) +
-      " LeetCode problems (" +
-      activity.solved
-        .map((s) => s.count + " " + s.level.toLowerCase())
-        .join(", ") +
-      ").",
-    profile.leetcode,
-    "/icons/brands/leetcode.svg",
-  );
+  async function repositories() {
+    const activity = await getRepos();
+    return {
+      observed: activity.observed,
+      fallback: "fallback" in activity,
+      entries: activity.repos.map((r) =>
+        record(
+          "repo-" + r.name,
+          r.name,
+          r.detail,
+          profile.github + "/" + encodeURIComponent(r.name),
+          brandIcon("github"),
+        ),
+      ),
+    };
+  }
+  async function counts(ml: boolean) {
+    const activity = await getCounts();
+    const total = Array.from(activity.solved).reduce(
+      (sum, s) => sum + s.count,
+      0,
+    );
+    return record(
+      "solved",
+      "LeetCode",
+      ("fallback" in activity
+        ? ml
+          ? "പുതിയ കണക്ക് ലഭ്യമല്ല. "
+          : "Refresh unavailable. "
+        : "") +
+        (ml
+          ? activity.observed +
+            " വരെയുള്ള കണക്കനുസരിച്ച് " +
+            total +
+            " പ്രശ്നങ്ങൾ പരിഹരിച്ചു (" +
+            activity.solved.map((s) => s.level + " " + s.count).join(", ") +
+            ")."
+          : "As of " +
+            activity.observed +
+            ", Rizin had solved " +
+            total +
+            " LeetCode problems (" +
+            activity.solved
+              .map((s) => s.count + " " + s.level.toLowerCase())
+              .join(", ") +
+            ")."),
+      profile.leetcode,
+      brandIcon("leetcode"),
+    );
+  }
   const skills = record(
     "skills",
     "Core technologies",
-    "Rizin’s core technologies include " +
-      Object.values(technologyNames).join(", ") +
-      ".",
+    "His production strengths are React, Node.js, Express, MongoDB, JavaScript, TypeScript and system design. He also uses SQL, REST APIs, Docker and Next.js on selected projects.",
     "/#about",
   );
-  skills.sources[0].technologies = Object.keys(
-    technologyNames,
-  ) as (keyof typeof technologyNames)[];
+  skills.sources[0].technologies = [
+    "react",
+    "node",
+    "express",
+    "mongo",
+    "typescript",
+  ];
   return {
+    technologies: systems.technologies.map((t) =>
+      record(
+        "tech-" + t.id,
+        t.title,
+        t.desc,
+        "/#atlas-" + t.id,
+        t.id === "payment" ? undefined : techIcon(t.id),
+      ),
+    ),
     profileEntry,
     projects,
     profiles,
-    repos,
+    repositories,
+    subjects,
     counts,
     skills,
-    milestones: milestones.map((m) =>
-      record(
-        "journey-" + m.title,
-        m.title,
-        [m.year, m.role, m.description, m.status].filter(Boolean).join(" · "),
-        "/#journey",
-      ),
-    ),
     credentials: credentials.map((c) =>
       record(
         "cert-" + c.title,
         c.title,
-        c.title + " — " + c.issuer + ", " + c.date,
+        c.issuer + ", " + c.date + " · " + c.action,
         c.link,
-        "/icons/issuers/" + c.icon,
+        issuerIcon(c.icon),
       ),
     ),
   };
