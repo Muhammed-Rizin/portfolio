@@ -1,4 +1,5 @@
 import { Person } from "@/components/metadata/Person";
+import { AskRizinLauncher } from "@/components/ask-rizin/AskRizinLauncher";
 import { Header } from "@/components/navigation/Header";
 import { getPublishedPortfolio } from "@/lib/content/portfolio";
 import { Hero } from "@/components/home/Hero";
@@ -35,6 +36,7 @@ export default async function Home() {
         </ProjectNavigation>
         <Contact credentials={content.credentials} profile={content.profile} />
       </HomeMotion>
+      {process.env.ASK_RIZIN_ENABLED === "true" && <AskRizinLauncher />}
     </>
   );
 }

@@ -48,6 +48,18 @@ Store approved project media in `public/projects/`, technology and issuer artwor
 
 ## Deployment
 
+### Ask Rizin
+
+The homepage loads the chat on first open. The server retrieves public facts from the published portfolio for each question. Profile links and factual lookups work without credentials. Eligible project questions use Cloudflare Workers AI with a 16-second deadline. If generation stops after text has appeared, the visitor can select the portfolio answer. Conversation history lives in tab memory.
+
+Copy the empty keys from `.env.example` into `.env.local`. Set `ASK_RIZIN_ENABLED=true` and `ASK_RIZIN_MODEL=@cf/ibm-granite/granite-4.0-h-micro`. For generation, add `CF_ACCOUNT_ID` and a scoped Workers AI token as `CF_AI_TOKEN`. Restart the local server after changing settings. Keep the Cloudflare account on its free allocation.
+
+After `npm run build`, run `node --test tests/ask-rizin/route.test.mjs` to check request validation, source selection and deterministic fallback against the local build.
+
+In Vercel project settings, configure those variables for Preview first and store the token as a Secret. Use distinct credentials for Production after review. Rebuild after changing the flag because the homepage is prerendered. With the flag unset, the launcher is hidden and the API returns 404.
+
+In Firewall → Rules, verify the active rate limit for the exact request path `/api/ask-rizin`: five requests per IP per 60-second fixed window, returning 429 on excess requests. After an approved preview deployment, verify a sixth request is limited, then review grounded answers, source links, stop/fallback behavior and model latency before enabling production.
+
 Vercel deploys pushes to `main` to the production domain. Validate each logical feature before pushing and verify the corresponding production deployment. Production serves a canonical sitemap, robots metadata and Person structured data. Preview builds discourage indexing.
 
 Phase 2 can replace the local content provider with a Firebase published-snapshot adapter. The private editor, authentication and publishing workflow belong to that separate implementation.
