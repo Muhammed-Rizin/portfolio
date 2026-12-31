@@ -44,6 +44,7 @@ async function answer(question, prior = []) {
       .map((f) => f.text)
       .join(""),
     sources: frames[0].sources,
+    blocks: frames[0].blocks,
     links: frames[0].sources.map((s) => new URL(s.url)),
   };
 }
@@ -74,7 +75,7 @@ test("keeps follow-ups on the case study and prioritizes newly named projects", 
   assert.ok(vigilance.links.some((u) => u.hash === "#case-vcms"));
   assert.match(vigilance.text, /ongoing/i);
   assert.ok(
-    (await answer("ASAP SDA")).links.every((u) => u.hash === "#journey"),
+    (await answer("ASAP SDA")).links.some((u) => u.hash === "#case-career"),
   );
 });
 test("grounds dated activity, direct links and unsupported hiring questions", async () => {
@@ -169,4 +170,78 @@ test("streams provider text separately from references and preserves fallback af
     process.env.CF_AI_TOKEN = "";
     process.env.ASK_RIZIN_MODEL = "offline-test";
   }
+});
+
+test("matches corrected architecture, historical metrics and experience boundaries", async () => {
+  const architecture = await answer("Which database does it use?", [
+    "Explain VCEMS",
+  ]);
+  assert.match(architecture.text, /PostgreSQL/);
+  assert.doesNotMatch(architecture.text, /MongoDB/);
+  assert.match(
+    (await answer("What was the scale of Medcity?")).text,
+    /Historical résumé snapshot.*40%/,
+  );
+  assert.match(
+    (await answer("Where did Rizin learn Angular?")).text,
+    /learning history/,
+  );
+  assert.match(
+    (await answer("When did he join SRV Infotech?")).text,
+    /28 November 2023/,
+  );
+});
+test("returns trusted project rows, grouped integrations and Malayalam answers offline", async () => {
+  const list = await answer("What projects has he built?");
+  assert.equal(list.blocks[0].rows.length, 9);
+  for (const row of list.blocks[0].rows)
+    assert.ok(
+      list.sources.some(
+        (s) => s.id === row.reference && s.path.startsWith("/#case-"),
+      ),
+    );
+  const payments = await answer("Which payment integrations has he built?");
+  assert.deepEqual(
+    payments.blocks[0].rows.map((r) => r.id),
+    ["payments"],
+  );
+  assert.match((await answer("റിസിന്റെ വിദ്യാഭ്യാസം എന്താണ്?")).text, /മണിപ്പാൽ/);
+  assert.match((await answer("സുലൈമാൻ എന്താണ്?")).text, /OpenClaw/);
+  assert.match(
+    (await answer("What are its agents?", ["Tell me about Sulaiman"])).text,
+    /eight agents/,
+  );
+});
+
+test("resolves a technology across projects and caches refreshed public repositories", async (t) => {
+  const related = await answer("Which projects used Razorpay?");
+  assert.deepEqual(related.blocks[0].rows.map((r) => r.id).sort(), [
+    "career",
+    "csp",
+    "medcity",
+  ]);
+  const local = globalThis.fetch;
+  let requests = 0;
+  t.mock.method(globalThis, "fetch", async (url, options) => {
+    if (
+      !String(url).startsWith(
+        "https://api.github.com/users/Muhammed-Rizin/repos",
+      )
+    )
+      return local(url, options);
+    requests++;
+    return Response.json([
+      {
+        name: "portfolio",
+        description: "Engineering portfolio",
+        private: false,
+        fork: false,
+      },
+    ]);
+  });
+  const first = await answer("Which GitHub repositories has he published?");
+  const second = await answer("Show GitHub projects");
+  assert.deepEqual(first.blocks, second.blocks);
+  assert.equal(first.blocks[0].kind, "repositories");
+  assert.equal(requests, 1);
 });
