@@ -1,7 +1,6 @@
 "use client";
 import { useState, useRef, useLayoutEffect, useMemo } from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
-import { useReducedMotion } from "motion/react";
 import gsap from "gsap";
 import type { Project, Systems } from "@/lib/content/systems";
 import { Icon } from "../home/Icon";
@@ -32,7 +31,14 @@ export function Atlas({
 }) {
   const [choice, setChoice] = useState("react");
   const [selectionCount, setSelectionCount] = useState(0);
+  const inspector = useRef<HTMLDivElement>(null);
+  const mobileResults = useRef<HTMLDivElement>(null);
+  const previousHeight = useRef(0);
   function choose(id: string) {
+    previousHeight.current =
+      inspector.current?.offsetHeight ||
+      mobileResults.current?.offsetHeight ||
+      0;
     setSelectionCount((count) => count + 1);
     setChoice(id);
   }
@@ -51,7 +57,36 @@ export function Atlas({
   const geometry = useRef(
     new Map<string, { fromProject: string; fromTech: string }>(),
   );
-  const reduced = useReducedMotion();
+  const [reduced, setReduced] = useState(false);
+  useLayoutEffect(() => {
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(preference.matches);
+    sync();
+    preference.addEventListener("change", sync);
+    return () => preference.removeEventListener("change", sync);
+  }, []);
+  useLayoutEffect(() => {
+    const height = previousHeight.current;
+    previousHeight.current = 0;
+    if (!height || reduced) return;
+    const results = inspector.current?.offsetWidth
+      ? inspector.current
+      : mobileResults.current;
+    if (!results || results.offsetHeight === height) return;
+    const tween = gsap.fromTo(
+      results,
+      { height, overflow: "clip" },
+      {
+        height: results.offsetHeight,
+        duration: 0.36,
+        ease: "sine.inOut",
+        clearProps: "height,overflow",
+      },
+    );
+    return () => {
+      tween.revert();
+    };
+  }, [selectionCount, reduced]);
   const project = data.projects.find((p) => p.id === choice);
   const technology = data.technologies.find((t) => t.id === choice);
   const related = technology
@@ -220,7 +255,7 @@ export function Atlas({
             </button>
           </div>
         </div>
-        <div className="atlas-inspector" aria-live="polite">
+        <div ref={inspector} className="atlas-inspector" aria-live="polite">
           <div
             key={choice}
             className={
@@ -294,36 +329,38 @@ export function Atlas({
             </button>
           ))}
         </div>
-        <div className="filter-head">
-          <h3>{project?.title ?? technology?.title ?? "All systems"}</h3>
-          <div>
-            <button onClick={() => choose("all")}>All systems</button>
-            <button
-              aria-label="Reset atlas to React"
-              onClick={() => choose("react")}
-            >
-              <RotateCcw size={15} />
-              Reset
-            </button>
+        <div ref={mobileResults} className="atlas-results">
+          <div className="filter-head">
+            <h3>{project?.title ?? technology?.title ?? "All systems"}</h3>
+            <div>
+              <button onClick={() => choose("all")}>All systems</button>
+              <button
+                aria-label="Reset atlas to React"
+                onClick={() => choose("react")}
+              >
+                <RotateCcw size={15} />
+                Reset
+              </button>
+            </div>
           </div>
-        </div>
-        <p>{project?.description ?? technology?.desc}</p>
-        <p aria-live="polite">{match.length} projects</p>
-        <div key={choice} className="filtered-projects">
-          {match.map((p) => (
-            <button
-              className="mobile-project"
-              key={p.id}
-              onClick={() => onVisitCase(p)}
-            >
-              <ProjectIcon project={p} />
-              <span>
-                <b>{p.title}</b>
-                <small>{p.category}</small>
-              </span>
-              <ArrowUpRight size={16} />
-            </button>
-          ))}
+          <p>{project?.description ?? technology?.desc}</p>
+          <p aria-live="polite">{match.length} projects</p>
+          <div key={choice} className="filtered-projects">
+            {match.map((p) => (
+              <button
+                className="mobile-project"
+                key={p.id}
+                onClick={() => onVisitCase(p)}
+              >
+                <ProjectIcon project={p} />
+                <span>
+                  <b>{p.title}</b>
+                  <small>{p.category}</small>
+                </span>
+                <ArrowUpRight size={16} />
+              </button>
+            ))}
+          </div>
         </div>
       </div>
     </section>
