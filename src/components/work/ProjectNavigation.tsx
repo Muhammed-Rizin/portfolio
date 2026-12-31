@@ -39,6 +39,15 @@ export function ProjectNavigation({
   useEffect(() => {
     const container = work.current;
     if (!container) return;
+    function openLinkedCase() {
+      const id = window.location.hash.slice(1);
+      if (!id.startsWith("case-")) return;
+      const entry = document.getElementById(id);
+      if (entry instanceof HTMLDetailsElement && container?.contains(entry))
+        setRequest({ id: id.slice(5) });
+    }
+    openLinkedCase();
+    window.addEventListener("hashchange", openLinkedCase);
     async function keepHeadingVisible(event: Event) {
       const entry = event.target;
       if (!(entry instanceof HTMLDetailsElement) || !entry.open) return;
@@ -55,8 +64,10 @@ export function ProjectNavigation({
       }
     }
     container.addEventListener("toggle", keepHeadingVisible, true);
-    return () =>
+    return () => {
+      window.removeEventListener("hashchange", openLinkedCase);
       container.removeEventListener("toggle", keepHeadingVisible, true);
+    };
   }, []);
 
   return (
