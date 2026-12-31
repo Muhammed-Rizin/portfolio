@@ -1,6 +1,6 @@
 # Muhammed Rizin Azeez
 
-A static-first engineering portfolio for Muhammed Rizin Azeez, a full-stack engineer and project lead based in Kannur, Kerala. The homepage connects career milestones, coding activity and eight engineering case studies through an interactive Systems Atlas. [Visit the portfolio](https://rizin.si/)
+A static-first engineering portfolio for Muhammed Rizin Azeez, a full-stack engineer and project lead based in Kannur, Kerala. The homepage connects career milestones, coding activity and nine professional case studies through an interactive Systems Atlas. [Visit the portfolio](https://rizin.si/)
 
 ## Run locally
 
@@ -34,9 +34,9 @@ Install the Prettier extension (`esbenp.prettier-vscode`) to use the workspace�
 
 - Next.js App Router, React, strict TypeScript, Tailwind CSS 4 and feature-specific CSS. The public routes prerender their content during the build.
 - A light-first theme, locally bundled Geist and an SVG brand mark shared by the homepage and résumé navigation.
-- GSAP and ScrollTrigger animate the engineering stack and milestone route. Motion handles Atlas inspector transitions. Interactive sections respect reduced motion.
+- GSAP and ScrollTrigger animate the engineering stack and milestone route. GSAP handles Atlas inspector transitions. Interactive sections respect reduced motion.
 - The Atlas opens on React and shares project records, official local icons and documented technology relationships with the work disclosures. Only KIAL Cargo and KSEB PM E-Drive expose public live-project links. On phones the Atlas becomes a technology filter with links to individual case studies.
-- GitHub repositories and LeetCode totals are curated snapshots. Update the observation date and counts together when refreshing the dataset.
+- The static homepage uses dated activity snapshots. Ask Rizin refreshes public GitHub and LeetCode data on demand with daily revalidation. Failed lookups use dated local data and retry after a short cache interval.
 - The independent résumé viewer loads React-PDF and its worker on demand. Both original Letter pages render continuously with selectable text. The toolbar provides local zoom, fit-to-width, portfolio navigation and the approved Google Drive download. [View résumé](https://rizin.si/resume)
 
 ## Content and assets
@@ -49,7 +49,7 @@ Store approved project media in `public/projects/`, technology and issuer artwor
 
 ## Ask Rizin
 
-The homepage loads the chat on first open. The server retrieves public facts from the published portfolio for each question. Profile links and factual lookups work without credentials. Eligible project questions use Cloudflare Workers AI with a 16-second deadline. If generation stops after text has appeared, the visitor can select the portfolio answer. Conversation history lives in tab memory.
+The homepage loads the chat on first open. The server matches English and Malayalam questions against reviewed static facts in `src/lib/ask-rizin/facts.ts` and the published portfolio. The knowledge covers nine SRV projects, historical résumé metrics, independent work including Sulaiman, and learning versus production experience. Source updates are editorial changes in Git. No runtime Notion connection is required. Structured lists and navigation targets come from application records. The model can only supply display text. Profile links and factual lookups work without credentials. Eligible project questions use Cloudflare Workers AI with a 16-second deadline. If generation stops after text has appeared, the visitor can select the portfolio answer. Conversation history lives in tab memory.
 
 Copy the empty keys from `.env.example` into `.env.local`. Set `ASK_RIZIN_ENABLED=true` and `ASK_RIZIN_MODEL=@cf/ibm-granite/granite-4.0-h-micro`. For generation, add `CF_ACCOUNT_ID` and a scoped Workers AI token as `CF_AI_TOKEN`. Restart the local server after changing settings. Keep the Cloudflare account on its free allocation.
 
