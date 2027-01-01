@@ -33,6 +33,8 @@ export function useJourneyMotion(
   const clock = useRef<gsap.core.Tween | null>(null);
   const previousLayout = useRef<{
     height: number;
+    connected: boolean;
+    panels: Map<string, number>;
     x: number;
     y: number;
   } | null>(null);
@@ -57,11 +59,19 @@ export function useJourneyMotion(
       !document.hidden;
     clock.current?.paused(!running);
   }
-  function capture() {
+  function capture(connected: boolean) {
     const root = section.current!;
     const cursor = root.querySelector(".lens-cursor")!.getBoundingClientRect();
     const nav = root.querySelector(".lens-nav")!.getBoundingClientRect();
+    const panels = new Map<string, number>();
+    root.querySelectorAll<HTMLElement>(".lens-panel").forEach((panel) => {
+      if (!panel.inert || panel.offsetHeight)
+        panels.set(panel.id, panel.offsetHeight);
+    });
+    gates.current.settled = false;
     previousLayout.current = {
+      connected,
+      panels,
       height: root.querySelector(".lens-content")!.getBoundingClientRect()
         .height,
       x: cursor.left - nav.left,
@@ -204,6 +214,7 @@ export function useJourneyMotion(
       const content = root.querySelector<HTMLElement>(".lens-content")!;
       const start = previousLayout.current;
       previousLayout.current = null;
+      const switched = index !== previousIndex.current;
       const direction = index >= previousIndex.current ? 1 : -1;
       previousIndex.current = index;
       const cursor = nav.querySelector(".lens-cursor");
@@ -212,72 +223,154 @@ export function useJourneyMotion(
         gates.current.settled = true;
         sync();
       }
-      if (reduced || start === null) {
+      const target = start?.connected
+        ? (root.querySelector<HTMLElement>("#toggle-" + selected) ?? content)
+        : null;
+      target?.focus({ preventScroll: true });
+      // Measure the fully expanded path before applying any clipping or offsets.
+      const origin = window.scrollY;
+      const destination = target
+        ? Math.max(0, origin + target.getBoundingClientRect().top - 100)
+        : origin;
+      if (
+        reduced ||
+        !start ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         gsap.set(cursor, { ...position, opacity: 1 });
+        if (target) window.scrollTo({ top: destination, behavior: "instant" });
         settled();
         return;
       }
-      gates.current.settled = false;
-      const end = content.offsetHeight;
-      const sequence = gsap.timeline({ onComplete: settled });
-      sequence
-        .fromTo(
+
+      const sequence = gsap.timeline({
+        onComplete: settled,
+        defaults: { ease: "power2.out" },
+      });
+      if (
+        switched ||
+        Math.hypot(start.x - position.x, start.y - position.y) > 0.5
+      ) {
+        sequence.fromTo(
           cursor,
           { x: start.x, y: start.y, opacity: 1 },
-          { ...position, opacity: 1, duration: 0.35, ease: "power3.out" },
+          { ...position, duration: 0.4 },
           0,
-        )
-        .fromTo(
-          content,
-          { height: start.height, overflow: "clip" },
+        );
+      } else {
+        gsap.set(cursor, { ...position, opacity: 1 });
+      }
+      if (switched) {
+        sequence
+          .fromTo(
+            content,
+            { height: start.height, overflow: "clip" },
+            {
+              height: content.offsetHeight,
+              duration: 0.45,
+              clearProps: "height,overflow",
+            },
+            0,
+          )
+          .from(
+            ".lens-detail > *, .lens-local",
+            {
+              opacity: 0.35,
+              y: direction * 8,
+              duration: 0.28,
+              stagger: 0.035,
+              clearProps: "transform,opacity",
+            },
+            0,
+          );
+        const icons = content.querySelectorAll(".lens-detail .lens-tech");
+        if (icons.length)
+          sequence.from(
+            icons,
+            {
+              scale: 0.72,
+              opacity: 0.4,
+              duration: 0.22,
+              stagger: 0.035,
+              clearProps: "transform,opacity",
+            },
+            0.08,
+          );
+      }
+
+      // Only animate changed panels so open parents keep their natural height.
+      const panels = Array.from(
+        content.querySelectorAll<HTMLElement>(".lens-panel"),
+      );
+      const heights = panels.map((panel) => panel.offsetHeight);
+      panels.forEach((panel, i) => {
+        const before = start.panels.get(panel.id) ?? 0;
+        if (before === heights[i]) return;
+        sequence.fromTo(
+          panel,
           {
-            height: end,
-            duration: 0.33,
-            ease: "power3.out",
-            clearProps: "height,overflow",
+            height: before,
+            opacity: before ? 1 : 0,
+            overflow: "clip",
+            gridTemplateRows: "1fr",
           },
-          0,
-        )
-        .from(
-          ".lens-title, .lens-description, .lens-applied",
+          {
+            height: heights[i],
+            opacity: panel.inert ? 0 : 1,
+            duration: 0.34,
+            clearProps: "height,overflow,opacity,gridTemplateRows",
+          },
+          switched ? 0.1 : 0,
+        );
+        if (!panel.inert)
+          sequence.from(
+            panel.querySelector(".lens-copy"),
+            {
+              y: direction * 5,
+              duration: 0.28,
+              clearProps: "transform",
+            },
+            switched ? 0.16 : 0,
+          );
+      });
+      const links = content.querySelectorAll(".lens-links button");
+      if (links.length)
+        sequence.from(
+          links,
           {
             opacity: 0.35,
-            y: direction * 6,
-            duration: 0.27,
-            stagger: 0.04,
-            ease: "power2.out",
-            clearProps: "transform,opacity",
+            y: direction * 4,
+            duration: 0.24,
+            stagger: 0.035,
+            clearProps: "opacity,transform",
           },
           0,
-        )
-        .from(
-          ".lens-detail .lens-tech",
-          {
-            scale: 0.72,
-            opacity: 0.4,
-            duration: 0.22,
-            stagger: 0.035,
-            clearProps: "transform,opacity",
-          },
-          0.08,
         );
-    },
-    { scope: section, dependencies: [index, reduced], revertOnUpdate: true },
-  );
 
-  useGSAP(
-    () => {
-      if (reduced) return;
-      const links = section.current!.querySelectorAll(".lens-links button");
-      if (links.length)
-        gsap.from(links, {
-          opacity: 0.35,
-          y: 4,
-          duration: 0.24,
-          stagger: 0.035,
-          ease: "power2.out",
-          clearProps: "opacity,transform",
-        });
+      if (!target) return;
+      // Keep the scroll in the same timeline so a new selection cancels it.
+      const scroll = { top: origin };
+      const cancel = () => sequence.killTweensOf(scroll);
+      sequence.to(
+        scroll,
+        {
+          top: destination,
+          duration: 0.56,
+          ease: "power2.inOut",
+          onUpdate() {
+            window.scrollTo({ top: scroll.top, behavior: "instant" });
+          },
+        },
+        0,
+      );
+      window.addEventListener("wheel", cancel, { passive: true });
+      window.addEventListener("touchstart", cancel, { passive: true });
+      window.addEventListener("keydown", cancel);
+      return () => {
+        window.removeEventListener("wheel", cancel);
+        window.removeEventListener("touchstart", cancel);
+        window.removeEventListener("keydown", cancel);
+      };
     },
     { scope: section, dependencies: [selected, reduced], revertOnUpdate: true },
   );

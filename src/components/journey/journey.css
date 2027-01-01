@@ -125,9 +125,32 @@
   background: white;
   border-radius: 3px;
 }
-#journey .lens-nav-icon [data-brand="JavaScript"] {
-  width: 27px;
-  height: 27px;
+#journey
+  .lens-nav-icon:has(
+    [data-brand="Brototype"],
+    [data-brand="SRV Infotech"],
+    [data-brand="Cursor"]
+  ) {
+  border: 0;
+  overflow: hidden;
+}
+#journey
+  .lens-nav-icon
+  :is(
+    [data-brand="Brototype"],
+    [data-brand="SRV Infotech"],
+    [data-brand="Cursor"]
+  ) {
+  width: 100%;
+  height: 100%;
+}
+#journey [data-brand="SRV Infotech"] {
+  background: #fff;
+  border-radius: 50%;
+}
+#journey .lens-nav-icon [data-brand="SRV Infotech"] img {
+  width: 88%;
+  height: 88%;
 }
 #journey .lens-nav-button[aria-pressed="true"] {
   color: var(--text);
@@ -257,6 +280,10 @@
 }
 #journey .lens-applied {
   margin-top: 9px;
+}
+#journey .lens-applied .lens-techs {
+  flex-wrap: nowrap;
+  margin-top: 0;
 }
 #journey .lens-applied small,
 #journey .lens-related > small {
@@ -503,9 +530,6 @@
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition:
-    grid-template-rows 0.32s cubic-bezier(0.65, 0, 0.35, 1),
-    opacity 0.28s;
 }
 #journey .lens-panel > div {
   min-height: 0;
@@ -628,45 +652,8 @@
       transform: translateY(3px);
     }
   }
-  #journey .lens-panel:not([inert]) > div > .lens-tree > li {
-    animation: child-in 0.23s ease-out backwards;
-  }
-  #journey .lens-panel:not([inert]) > div > .lens-tree > li:nth-child(2) {
-    animation-delay: 45ms;
-  }
-  #journey .lens-panel:not([inert]) > div > .lens-tree > li:nth-child(n + 3) {
-    animation-delay: 90ms;
-  }
-  @keyframes child-in {
-    from {
-      opacity: 0.2;
-      transform: translateY(5px);
-    }
-  }
-  #journey .lens-panel:not([inert]) > div > .lens-tree > li:before {
-    animation: line-in 0.28s ease-out;
-    transform-origin: top;
-  }
-  @keyframes line-in {
-    from {
-      transform: scaleY(0);
-    }
-  }
 }
 #journey .lens-branch .jlogo img,
 #journey .lens-project .jlogo img {
   border-radius: 3px;
-}
-#journey .lens-title [data-brand="JavaScript"] img {
-  border-radius: 4px;
-}
-@media (prefers-reduced-motion: no-preference) {
-  #journey .lens-panel:not([inert]) > div > .lens-copy {
-    animation: branch-copy 0.3s ease-out;
-  }
-  @keyframes branch-copy {
-    from {
-      transform: translateY(4px);
-    }
-  }
 }

@@ -25,10 +25,13 @@ const atlas: Record<string, Systems["technologies"][number]["id"]> = {
   AWS: "aws",
   Docker: "docker",
   Razorpay: "payment",
+  PayU: "payment",
+  Easebuzz: "payment",
+  MyFatoorah: "payment",
 };
 const brands: Record<string, string> = {
-  beginning: "JavaScript",
-  production: "React",
+  beginning: "Brototype",
+  production: "SRV Infotech",
   transactions: "Razorpay",
   infrastructure: "AWS",
   agentic: "Cursor",
@@ -58,8 +61,19 @@ const concepts: Record<string, typeof FileText> = {
   connected: MessagesSquare,
   skills: Workflow,
 };
+const clientIcons: Record<string, string> = {
+  KIAL: "KIAL Cargo",
+  KSEB: "KSEB PM E-Drive",
+  Vigilance: "VCMS",
+  ASAP: "ASAP CSP",
+};
 const appliedIcons: Record<string, string> = {
   Sulaiman: "OpenClaw",
+};
+const appliedGlyphs: Record<string, typeof FileText> = {
+  Hufiko: ShoppingCart,
+  SkillLearn: MessagesSquare,
+  "AI-assisted development": SquareTerminal,
 };
 
 function Logo({ name, label }: { name: string; label?: string }) {
@@ -114,8 +128,14 @@ export function Preview({ node }: { node: JourneyNode }) {
   );
 }
 
-function Technology({ name }: { name: string }) {
-  const id = atlas[name];
+function IconButton({
+  name,
+  client = false,
+}: {
+  name: string;
+  client?: boolean;
+}) {
+  const id = client ? undefined : atlas[name];
   const hintId = useId();
   const hint = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -210,7 +230,7 @@ function Technology({ name }: { name: string }) {
         );
       }}
     >
-      <Logo name={name} />
+      <Logo name={client ? (clientIcons[name] ?? name) : name} />
       {id && (
         <span id={hintId} hidden>
           Open in Systems Atlas
@@ -233,8 +253,21 @@ export function Technologies({ names }: { names: string[] }) {
   return (
     <div className="lens-techs">
       {names.map((name) => (
-        <Technology key={name} name={name} />
+        <IconButton key={name} name={name} />
       ))}
+    </div>
+  );
+}
+
+export function Clients({ names }: { names: string[] }) {
+  return (
+    <div className="lens-applied">
+      <small>Clients</small>
+      <div className="lens-techs">
+        {names.map((name) => (
+          <IconButton key={name} name={name} client />
+        ))}
+      </div>
     </div>
   );
 }
@@ -245,18 +278,15 @@ export function Applied({ names }: { names: string[] }) {
       <small>Applied experience</small>
       <div className="lens-projects">
         {names.map((name) => {
+          const icon = appliedIcons[name] ?? name;
           const wordmark = name === "KSEB TSM";
+          const Glyph = appliedGlyphs[name];
           return (
             <span className="lens-project" key={name}>
-              {name === "Learning projects" ? (
-                <GitBranch aria-hidden="true" size={20} />
-              ) : name === "AI-assisted development" ? (
-                <SquareTerminal aria-hidden="true" size={20} />
+              {Glyph ? (
+                <Glyph aria-hidden="true" size={20} />
               ) : (
-                <Logo
-                  name={appliedIcons[name] ?? name}
-                  label={wordmark ? "KSEB" : undefined}
-                />
+                <Logo name={icon} label={wordmark ? "KSEB" : undefined} />
               )}
               {wordmark ? "TSM" : name}
             </span>

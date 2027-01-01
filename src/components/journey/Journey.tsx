@@ -1,10 +1,10 @@
 "use client";
 
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { ArrowUpRight, ChevronRight, Pause, Play } from "lucide-react";
 import type { Chapter, JourneyNode } from "@/lib/content/chapters";
 import { indexJourney } from "./graph";
-import { Applied, Mark, Technologies, Preview } from "./Marks";
+import { Applied, Clients, Mark, Technologies, Preview } from "./Marks";
 import { useJourneyMotion } from "./useJourneyMotion";
 import "./journey.css";
 
@@ -126,8 +126,6 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
   const current = chapters.findIndex((c) => c === path[0]);
   const chapter = chapters[current];
   const section = useRef<HTMLElement>(null);
-  const content = useRef<HTMLDivElement>(null);
-  const destination = useRef<string | null>(null);
   const { capture, playing, setPlaying, reduced, complete, restart } =
     useJourneyMotion(section, chapter, current, selected, () => {
       const next = chapters[current + 1];
@@ -135,9 +133,9 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
     });
   const related = graph.connected(path);
   const count = String(current + 1).padStart(2, "0");
-  function change(id: string) {
+  function change(id: string, connected = false) {
     if (id === selected) return;
-    if (graph.paths.get(id)![0] !== chapter) capture();
+    capture(connected);
     setSelected(id);
   }
   function select(id: string) {
@@ -149,20 +147,9 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
     if (chapter.id === id) restart();
   }
   function jump(id: string) {
-    destination.current = id;
-    select(id);
+    setPlaying(false);
+    change(id, true);
   }
-  useLayoutEffect(() => {
-    if (destination.current !== selected) return;
-    destination.current = null;
-    const target =
-      document.getElementById("toggle-" + selected) ?? content.current;
-    target?.focus({ preventScroll: true });
-    target?.scrollIntoView({
-      block: "start",
-      behavior: reduced ? "instant" : "smooth",
-    });
-  }, [selected, reduced]);
   return (
     <section
       className="section journey"
@@ -238,7 +225,6 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
         <div
           className="lens-content"
           tabIndex={-1}
-          ref={content}
           role="region"
           aria-labelledby="journey-title"
         >
@@ -265,7 +251,11 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
                 </div>
               )}
               {chapter.tech && <Technologies names={chapter.tech} />}
-              <Applied names={chapter.applied} />
+              {chapter.id === "production" ? (
+                <Clients names={chapter.applied} />
+              ) : (
+                <Applied names={chapter.applied} />
+              )}
             </div>
           </div>
           {chapter.children && (
