@@ -1,13 +1,8 @@
 import Image from "next/image";
 import { memo } from "react";
-import {
-  ArrowUpRight,
-  FileText,
-  CreditCard,
-  MessagesSquare,
-  Workflow,
-  Layers,
-} from "lucide-react";
+import { ArrowUpRight, FileText } from "lucide-react";
+import { InlineNames } from "./InlineNames";
+import { AnswerBlocks } from "./AnswerBlocks";
 import { Icon } from "@/components/home/Icon";
 import type { Reference } from "@/lib/ask-rizin/types";
 import type { Turn } from "./useConversation";
@@ -37,11 +32,15 @@ function Answer({ text }: { text: string }) {
   }
   return blocks.map(({ kind: Tag, lines, start }, i) =>
     Tag === "p" ? (
-      <p key={i}>{lines.join(" ")}</p>
+      <p key={i}>
+        <InlineNames text={lines.join(" ")} />
+      </p>
     ) : (
       <Tag key={i} start={start}>
         {lines.map((line, j) => (
-          <li key={j}>{line}</li>
+          <li key={j}>
+            <InlineNames text={line} />
+          </li>
         ))}
       </Tag>
     ),
@@ -90,58 +89,6 @@ function References({ sources }: { sources: Reference[] }) {
     </nav>
   );
 }
-function EntityRows({ turn }: { turn: Turn }) {
-  return turn.blocks.map((block) => (
-    <ul className={"ask-rows " + block.kind} key={block.kind}>
-      {block.rows.map((row) => {
-        const ref = turn.sources.find((s) => s.id === row.reference);
-        const Glyph =
-          row.id === "payments"
-            ? CreditCard
-            : row.id === "leads"
-              ? MessagesSquare
-              : row.id === "personal-tools"
-                ? Workflow
-                : Layers;
-        const content = (
-          <>
-            {ref?.icon ? (
-              <Image
-                src={ref.icon}
-                alt=""
-                width={block.kind === "projects" ? 22 : 16}
-                height={block.kind === "projects" ? 22 : 16}
-                unoptimized
-              />
-            ) : (
-              <Glyph aria-hidden="true" />
-            )}
-            <span>
-              <strong>{row.title}</strong>
-              {row.subtitle && <small>{row.subtitle}</small>}
-              <span>{row.description}</span>
-            </span>
-          </>
-        );
-        return (
-          <li key={row.id}>
-            {ref ? (
-              <a
-                href={ref.path ?? ref.url}
-                target={ref.path?.startsWith("/#") ? undefined : "_blank"}
-                rel="noopener noreferrer"
-              >
-                {content}
-              </a>
-            ) : (
-              <div>{content}</div>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  ));
-}
 export const Message = memo(function Message({
   turn,
   streaming,
@@ -157,18 +104,26 @@ export const Message = memo(function Message({
     <article>
       <p className="ask-question">{turn.question}</p>
       <div className="ask-reply">
-        <span className="ask-mark" aria-hidden="true" />
         <div>
-          {turn.text ? (
+          {turn.text &&
+          (turn.blocks[0]?.kind !== "statistics" || !streaming) ? (
             <div className="ask-answer" data-streaming={streaming}>
               {turn.blocks[0]?.kind !== "statistics" && (
                 <Answer text={turn.text} />
               )}
-              <EntityRows turn={turn} />
+              {!streaming && (
+                <AnswerBlocks blocks={turn.blocks} sources={turn.sources} />
+              )}
             </div>
           ) : streaming ? (
             <small className="ask-loading">
-              Looking through the portfolio…
+              <span className="ask-mark" aria-hidden="true" />
+              Looking through the portfolio
+              <span className="ask-dots" aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
             </small>
           ) : null}
           {!streaming && references.length > 0 && (
