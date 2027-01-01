@@ -12,7 +12,7 @@ export function streamAnswer(
     signal = AbortSignal.any([
       request.signal,
       cancel.signal,
-      AbortSignal.timeout(16000),
+      AbortSignal.timeout(30000),
     ]);
   const encoder = new TextEncoder();
   const body = new ReadableStream<Uint8Array>({

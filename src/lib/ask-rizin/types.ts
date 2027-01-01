@@ -16,6 +16,13 @@ export interface Entry {
   aliases?: string[];
   role?: string;
   ml?: string;
+  services?: { name: string; description: string; ml: string }[];
+  stats?: {
+    observed: string;
+    fallback: boolean;
+    levels: { level: string; count: number }[];
+  };
+  status?: "Ongoing" | "Live";
   detail?: string;
   stack?: string;
   metric?: string;

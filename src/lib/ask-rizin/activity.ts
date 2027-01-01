@@ -56,6 +56,7 @@ export async function getRepos() {
         z.object({
           name: z.string().regex(/^[\w.-]+$/),
           description: z.string().nullable(),
+          language: z.string().nullable().optional(),
           private: z.literal(false),
           fork: z.boolean(),
         }),
@@ -73,6 +74,7 @@ export async function getRepos() {
         .slice(0, 5)
         .map((r) => ({
           name: r.name,
+          language: r.language ?? undefined,
           detail: r.description?.slice(0, 140) || "Public repository",
         })),
     };

@@ -245,3 +245,39 @@ test("resolves a technology across projects and caches refreshed public reposito
   assert.equal(first.blocks[0].kind, "repositories");
   assert.equal(requests, 1);
 });
+
+test("keeps historical delivery status and retrieves scoped technical passages", async () => {
+  const ongoing = await answer("Which projects are still ongoing?");
+  assert.deepEqual(ongoing.blocks[0].rows.map((r) => r.id).sort(), [
+    "tsm",
+    "vcms",
+  ]);
+  assert.ok(ongoing.blocks[0].rows.every((r) => r.status === "Ongoing"));
+  const cloud = await answer(
+    "What infrastructure has he managed for application hosting?",
+  );
+  assert.match(cloud.text, /institution-managed/);
+  assert.match(cloud.text, /provider is unspecified/);
+  assert.match(
+    (await answer("Is Medcity hosted on AWS?")).text,
+    /provider is unspecified/,
+  );
+  const tracking = await answer(
+    "How did he coordinate inactivity across browser tabs?",
+  );
+  assert.match(tracking.text, /Heartbeats/);
+  const projects = await answer("What projects has he built?");
+  assert.doesNotMatch(projects.text, /delivered these projects/);
+});
+test("sends display-ready statistics and service-level descriptions", async () => {
+  const stats = (await answer("LeetCode statistics")).blocks[0].rows[0].stats;
+  assert.equal(stats.levels.length, 3);
+  assert.match(stats.observed, /^\d{4}-\d{2}-\d{2}$/);
+  const { services } = (await answer("What payment integrations has he built?"))
+    .blocks[0].rows[0];
+  assert.deepEqual(
+    services.map((s) => s.name),
+    ["Razorpay", "PayU", "Easebuzz", "MyFatoorah"],
+  );
+  assert.ok(services.every((s) => s.description.length));
+});

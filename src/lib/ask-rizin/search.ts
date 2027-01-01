@@ -30,7 +30,6 @@ export function rankProjects(q: string, projects: Entry[]) {
   const terms = Array.from(
     new Set(
       q
-        .replace(/cloud deployment/g, "aws")
         .replace(/backend/g, "apis")
         .split(" ")
         .filter((s) => s.length >= 3 && !stop.has(s)),

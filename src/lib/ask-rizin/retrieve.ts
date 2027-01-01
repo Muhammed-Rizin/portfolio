@@ -1,10 +1,11 @@
+import { matchPassage, passages } from "./passages";
 import { relatedProjects } from "./relationships";
 import type { Entry } from "./types";
 import { knowledge } from "./knowledge";
 import { normalize, named, rankProjects, previousProjects } from "./search";
 import { entityBlock, type AnswerBlock } from "./blocks";
 import { sulaimanDetail } from "./sulaiman";
-import { integrations } from "./integrations";
+import { matchIntegrations } from "./integrations";
 import { isMalayalam, matchText } from "./language";
 
 export async function retrieve(question: string, history: string[]) {
@@ -90,6 +91,35 @@ export async function retrieve(question: string, history: string[]) {
       "credentials",
     );
   let projects = named(q, k.projects);
+  const statusWords = new Set(q.split(" "));
+  const filterStatus = ["ongoing", "underway", "unfinished", "active"].some(
+    (t) => statusWords.has(t),
+  )
+    ? "Ongoing"
+    : ["live", "delivered", "completed", "finished"].some((t) =>
+          statusWords.has(t),
+        )
+      ? "Live"
+      : undefined;
+  if (
+    !projects.length &&
+    filterStatus &&
+    ["projects", "systems", "platforms", "ones"].some((t) => statusWords.has(t))
+  )
+    return result(
+      k.projects.filter((e) => e.status === filterStatus),
+      filterStatus === "Live"
+        ? lang(
+            "Live projects as of December 2026",
+            "2026 ഡിസംബറിൽ പ്രവർത്തിച്ചിരുന്ന പദ്ധതികൾ",
+          )
+        : lang(
+            "Ongoing projects as of December 2026",
+            "2026 ഡിസംബറിൽ പുരോഗമിച്ച പദ്ധതികൾ",
+          ),
+      false,
+      "projects",
+    );
   const related = relatedProjects(q, k.projects);
   if (
     related.length &&
@@ -106,7 +136,9 @@ export async function retrieve(question: string, history: string[]) {
       false,
       "projects",
     );
-  const subject = named(q, k.subjects)[0];
+  const scope = named(q, k.subjects)[0];
+  const match = matchPassage(q, scope ? [scope.id] : undefined);
+  const subject = scope ?? k.subjects.find((e) => e.id === match?.entity);
   if (/who.*employ|where.*work|who.*work for|when.*join|employment/.test(q))
     return result(
       [k.profileEntry],
@@ -120,21 +152,10 @@ export async function retrieve(question: string, history: string[]) {
   );
   const prior = history.map((h) => normalize(matchText(h)));
   if (!projects.length) projects = previousProjects(q, prior, k.projects);
-  if (
-    !projects.length &&
-    /integrat|payment|webhook|razorpay|easebuzz|payu|wati|justdial|twilio|myfatoorah|cloudinary|urban chat/.test(
-      q,
-    )
-  ) {
-    const related = /payment|gateway|razorpay|easebuzz|payu|myfatoorah/.test(q)
-      ? [integrations[0]]
-      : integrations.filter((e) =>
-          normalize(e.text + " " + e.title)
-            .split(" ")
-            .some((t) => t.length > 3 && q.split(" ").includes(t)),
-        );
+  const groups = matchIntegrations(q);
+  if (!projects.length && !scope && groups.length) {
     return result(
-      related.length ? related : integrations,
+      groups,
       lang("Integration experience", "ഇന്റഗ്രേഷൻ അനുഭവം"),
       false,
       "integrations",
@@ -145,7 +166,10 @@ export async function retrieve(question: string, history: string[]) {
     (!projects.length ? previousProjects(q, prior, k.subjects)[0] : undefined);
   if (!projects.length && topic) {
     const detail = topic.id === "sulaiman" ? sulaimanDetail(q, ml) : undefined;
-    return result([topic, ...tech], detail ?? (ml ? topic.ml! : topic.text));
+    return result(
+      [topic, ...tech],
+      detail ?? (ml ? topic.ml! : (match?.text ?? topic.text)),
+    );
   }
   if (!projects.length && /skills|stack|technologies does he use/.test(q))
     return result(
@@ -195,8 +219,8 @@ export async function retrieve(question: string, history: string[]) {
     return result(
       k.projects,
       lang(
-        "Rizin delivered these projects through SRV Infotech.",
-        "SRV Infotech വഴി റിസിൻ പ്രവർത്തിച്ച പദ്ധതികൾ",
+        "Rizin has worked on nine projects at SRV Infotech. KSEB TSM and Kerala Vigilance VCMS are ongoing.",
+        "SRV Infotech വഴി റിസിൻ പ്രവർത്തിച്ച ഒൻപത് പദ്ധതികൾ. KSEB TSM, VCMS എന്നിവ പുരോഗമിക്കുന്നു.",
       ),
       false,
       "projects",
@@ -212,12 +236,27 @@ export async function retrieve(question: string, history: string[]) {
     );
   if (!projects.length && tech.length)
     return result(tech, tech.map((t) => t.title + " — " + t.text).join("\n\n"));
-  if (!projects.length) projects = rankProjects(q, k.projects);
+  if (!projects.length)
+    projects = match
+      ? k.projects.filter((e) => e.id === match.entity)
+      : rankProjects(q, k.projects);
   if (!projects.length) return result([], unknown);
   const metric = /scale|how many|metric|volume|how much|stats|crore/.test(q);
   const status = /status|live|ongoing|finished|completed/.test(q);
   const stack =
     /technolog|stack|architecture|database|microservice|built with/.test(q);
+  const hosting = [
+    "hosting",
+    "hosted",
+    "runs",
+    "deploy",
+    "deployed",
+    "deployment",
+    "infrastructure",
+    "cloud",
+    "aws",
+    "ec2",
+  ].some((term) => statusWords.has(term));
   const role =
     /contribut|role|responsib|integrat|host|deploy|lead|own|payment|recharge|gateway/.test(
       q,
@@ -225,11 +264,31 @@ export async function retrieve(question: string, history: string[]) {
   const deep = /detail|deep|more|explain how/.test(q);
   const answer = projects
     .map((e) => {
-      const summary = ml ? e.ml : e.text;
+      if (hosting && !ml) {
+        const environments: Record<string, string> = {
+          cargo: "Rizin personally deployed KIAL Cargo on AWS EC2.",
+          ev: "KSEB PM E-Drive runs on KSEB-managed on-premise infrastructure.",
+          career: "CareerLink uses government-managed infrastructure.",
+          medcity:
+            "Rizin handled Medcity’s production hosting. The provider is unspecified.",
+          vcms: "Rizin coordinates government deployment planning for VCMS. The application is under development.",
+        };
+        const environment =
+          environments[e.id] ??
+          "The published record does not identify a hosting provider for " +
+            e.title +
+            ".";
+        if (!deep && !stack) return environment;
+      }
+      const focused = matchPassage(q, [e.id]);
+      const detail =
+        focused?.text ??
+        (deep ? passages.find((p) => p.entity === e.id)?.text : undefined);
+      const summary = ml ? e.ml : (detail ?? e.text);
       if (metric) return e.title + " — " + (e.metric || unknown);
       return [
         status &&
-          (["vcms", "tsm"].includes(e.id)
+          (e.status === "Ongoing"
             ? lang(
                 "Ongoing as of December 2026.",
                 "2026 ഡിസംബറിൽ നടന്നുകൊണ്ടിരുന്നു.",
@@ -248,7 +307,10 @@ export async function retrieve(question: string, history: string[]) {
     })
     .join("\n\n");
   return result(
-    projects,
+    projects.map((e) => ({
+      ...e,
+      detail: passages.find((p) => p.entity === e.id)?.text,
+    })),
     answer,
     !metric && !role && (deep || /explain|simple terms/.test(q)),
   );

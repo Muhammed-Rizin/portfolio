@@ -6,6 +6,24 @@ const row = z.object({
   subtitle: z.string().optional(),
   description: z.string(),
   reference: z.string().optional(),
+  services: z
+    .array(z.object({ name: z.string(), description: z.string() }))
+    .optional(),
+  status: z.enum(["Ongoing", "Live"]).optional(),
+  stats: z
+    .object({
+      observed: z.iso.date(),
+      fallback: z.boolean(),
+      levels: z
+        .array(
+          z.object({
+            level: z.string(),
+            count: z.number().int().nonnegative(),
+          }),
+        )
+        .length(3),
+    })
+    .optional(),
 });
 const block = z.object({
   kind: z.enum([
@@ -32,6 +50,12 @@ export function entityBlock(
       title: e.title,
       subtitle: e.role,
       description: malayalam && e.ml ? e.ml : e.text,
+      status: e.status,
+      services: e.services?.map((s) => ({
+        name: s.name,
+        description: malayalam ? s.ml : s.description,
+      })),
+      stats: e.stats,
       reference: e.sources.find((s) => known.has(s.id))?.id,
     })),
   });

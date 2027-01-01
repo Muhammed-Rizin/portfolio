@@ -58,7 +58,7 @@ export async function knowledge() {
           p.icon ?? undefined,
         ),
       );
-    return { ...entry, ...fact };
+    return { ...entry, ...fact, status: p.status ?? "Live" };
   });
   const subjects: Entry[] = topics.map((t) => ({
     ...record(
@@ -94,15 +94,19 @@ export async function knowledge() {
     return {
       observed: activity.observed,
       fallback: "fallback" in activity,
-      entries: activity.repos.map((r) =>
-        record(
+      entries: activity.repos.map((r) => ({
+        role:
+          "language" in r && typeof r.language === "string"
+            ? r.language
+            : undefined,
+        ...record(
           "repo-" + r.name,
           r.name,
           r.detail,
           profile.github + "/" + encodeURIComponent(r.name),
           brandIcon("github"),
         ),
-      ),
+      })),
     };
   }
   async function counts(ml: boolean) {
@@ -111,7 +115,7 @@ export async function knowledge() {
       (sum, s) => sum + s.count,
       0,
     );
-    return record(
+    const entry = record(
       "solved",
       "LeetCode",
       ("fallback" in activity
@@ -138,6 +142,12 @@ export async function knowledge() {
       profile.leetcode,
       brandIcon("leetcode"),
     );
+    entry.stats = {
+      observed: activity.observed,
+      fallback: "fallback" in activity,
+      levels: [...activity.solved],
+    };
+    return entry;
   }
   const skills = record(
     "skills",
@@ -169,14 +179,15 @@ export async function knowledge() {
     subjects,
     counts,
     skills,
-    credentials: credentials.map((c) =>
-      record(
+    credentials: credentials.map((c) => ({
+      role: c.action === "Verify" ? "Verify credential" : "Course details",
+      ...record(
         "cert-" + c.title,
         c.title,
-        c.issuer + ", " + c.date + " · " + c.action,
+        c.issuer + " · " + c.date,
         c.link,
         issuerIcon(c.icon),
       ),
-    ),
+    })),
   };
 }
