@@ -3,7 +3,7 @@ const relationships: readonly [RegExp, readonly string[]][] = [
   [/razorpay/, ["csp", "career", "medcity"]],
   [/aws|ec2|easebuzz/, ["cargo"]],
   [/on prem|government infrastructure/, ["ev", "career"]],
-  [/payu|justdial|tripcrafter|talkto|wati/, ["smotpro"]],
+  [/payu|justdial|tripcrafter|tawk to|wati/, ["smotpro"]],
   [/urban chat/, ["medcity"]],
   [/meta leads|meta graph/, ["smotpro", "medcity"]],
   [/postgres|docker|microservice|api gateway/, ["vcms"]],

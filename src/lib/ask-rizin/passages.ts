@@ -46,7 +46,7 @@ export const passages = [
     entity: "smotpro",
     keywords:
       "travel passport currency lead pipeline communication customer website finance hrms",
-    text: "SmotPro unifies travel, passport and documentation work across sales, operations, finance and HR. Its lead pipeline connects JustDial, TripCrafter, Meta, IVR, TalkTo and WATI. The customer website takes multi-currency payments through PayU.",
+    text: "SmotPro unifies travel, passport and documentation work across sales, operations, finance and HR. Its lead pipeline connects JustDial, Meta, IVR and WATI. TripCrafter connects an external application and tawk.to handles live chat. The customer website takes multi-currency payments through PayU.",
   },
   {
     entity: "srv",

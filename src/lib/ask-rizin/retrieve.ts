@@ -5,7 +5,7 @@ import { knowledge } from "./knowledge";
 import { normalize, named, rankProjects, previousProjects } from "./search";
 import { entityBlock, type AnswerBlock } from "./blocks";
 import { sulaimanDetail } from "./sulaiman";
-import { matchIntegrations } from "./integrations";
+import { matchIntegrations, projectIntegrations } from "./integrations";
 import { isMalayalam, matchText } from "./language";
 
 export async function retrieve(question: string, history: string[]) {
@@ -119,6 +119,17 @@ export async function retrieve(question: string, history: string[]) {
           ),
       false,
       "projects",
+    );
+  if (
+    /\b(?:tawk to|tripcrafter)\b/.test(q) &&
+    !/stack|technolog/.test(q) &&
+    !/projects|which project/.test(q)
+  )
+    return result(
+      matchIntegrations(q),
+      "Integration experience",
+      false,
+      "integrations",
     );
   const related = relatedProjects(q, k.projects);
   if (
@@ -244,7 +255,9 @@ export async function retrieve(question: string, history: string[]) {
   const metric = /scale|how many|metric|volume|how much|stats|crore/.test(q);
   const status = /status|live|ongoing|finished|completed/.test(q);
   const stack =
-    /technolog|stack|architecture|database|microservice|built with/.test(q);
+    /technolog|tech used|stack|architecture|database|microservice|built with/.test(
+      q,
+    );
   const hosting = [
     "hosting",
     "hosted",
@@ -262,6 +275,47 @@ export async function retrieve(question: string, history: string[]) {
       q,
     );
   const deep = /detail|deep|more|explain how/.test(q);
+  const project = projects[0];
+  if (
+    !ml &&
+    projects.length === 1 &&
+    project.stack &&
+    !metric &&
+    !hosting &&
+    !status &&
+    (stack || /integrations?|third party/.test(q))
+  ) {
+    const groups = projectIntegrations(project.id);
+    const technologies = project.stack
+      .replace(/\.$/, "")
+      .split(/, | and | \u2192 /);
+    const reply = result(
+      [project],
+      project.title +
+        " \u2014 " +
+        project.text +
+        "\n\n" +
+        technologies.map((name) => "- " + name).join("\n"),
+    );
+    if (groups.length)
+      reply.blocks.push(entityBlock("integrations", groups, reply.sources));
+    if (project.contribution)
+      reply.blocks.push(
+        entityBlock(
+          "responsibilities",
+          [
+            {
+              ...project,
+              title: "Responsibilities",
+              text: project.contribution,
+              sources: [],
+            },
+          ],
+          [],
+        ),
+      );
+    return reply;
+  }
   const answer = projects
     .map((e) => {
       if (hosting && !ml) {

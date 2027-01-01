@@ -20,3 +20,5 @@ Kerala Vigilance and Anti-Corruption Bureau: https://vigilance.kerala.gov.in/sto
 KSEB wordmark for PM E-Drive and TSM, supplied by the portfolio owner for project identification: https://static.wixstatic.com/media/250693_209bf8fb90234bdfa744321e62878bfb~mv2.jpg
 
 Ask Rizin inline brand icons in public/icons/ask are from Simple Icons 15.10.0 (https://github.com/simple-icons/simple-icons/tree/15.10.0), distributed under CC0-1.0. Brand names and marks belong to their respective owners.
+
+Tawk.to brand icon (public/icons/ask/tawk.png): https://www.tawk.to/icon.png - property of tawk.to. Used for identification.

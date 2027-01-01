@@ -99,7 +99,14 @@ export const Message = memo(function Message({
   const used = new Set(
     turn.blocks.flatMap((b) => b.rows.map((r) => r.reference)),
   );
-  const references = turn.sources.filter((s) => !used.has(s.id));
+  const references = turn.sources.filter(
+    (s) =>
+      !used.has(s.id) &&
+      !turn.blocks.some(
+        (b) =>
+          b.kind === "projects" && b.rows.some((r) => s.id === r.id + "-site"),
+      ),
+  );
   return (
     <article>
       <p className="ask-question">{turn.question}</p>

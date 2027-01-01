@@ -59,8 +59,8 @@ const categories = [
         ml: "WhatsApp വഴി ആശയവിനിമയം.",
       },
       {
-        name: "TalkTo",
-        description: "Customer communication in SmotPro.",
+        name: "tawk.to",
+        description: "Live chat and customer communication in SmotPro.",
         ml: "SmotProയിൽ ഉപഭോക്തൃ സമ്പർക്കം.",
       },
       {
@@ -167,4 +167,30 @@ export function matchIntegrations(question: string) {
   ].some(contains)
     ? integrations
     : [];
+}
+
+const projectServices: Record<string, string[]> = {
+  cargo: ["Easebuzz"],
+  ev: ["SMS & email"],
+  career: ["Razorpay"],
+  csp: ["Razorpay"],
+  medcity: ["Razorpay", "Meta Leads", "Urban Chat"],
+  smotpro: [
+    "PayU",
+    "JustDial",
+    "TripCrafter",
+    "IVR",
+    "Meta Leads",
+    "tawk.to",
+    "WATI",
+  ],
+};
+export function projectIntegrations(id: string) {
+  const names = projectServices[id] ?? [];
+  return integrations.flatMap((group) => {
+    const services = group.services?.filter((service) =>
+      names.includes(service.name),
+    );
+    return services?.length ? [{ ...group, services }] : [];
+  });
 }

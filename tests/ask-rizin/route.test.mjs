@@ -281,3 +281,23 @@ test("sends display-ready statistics and service-level descriptions", async () =
   );
   assert.ok(services.every((s) => s.description.length));
 });
+
+test("scopes technology groups to the named project and keeps live chat separate", async () => {
+  const reply = await answer("What technologies were used in SmotPro?");
+  assert.match(reply.text, /MongoDB/);
+  assert.deepEqual(
+    reply.blocks.map((block) => block.kind),
+    ["integrations", "responsibilities"],
+  );
+  const names = reply.blocks[0].rows.flatMap((row) =>
+    row.services.map((service) => service.name),
+  );
+  assert.ok(names.includes("TripCrafter") && names.includes("tawk.to"));
+  assert.ok(!names.includes("Razorpay"));
+  assert.deepEqual(
+    (await answer("What is tawk.to?")).blocks[0].rows[0].services.map(
+      (service) => service.name,
+    ),
+    ["tawk.to"],
+  );
+});

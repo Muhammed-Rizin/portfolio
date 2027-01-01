@@ -31,6 +31,7 @@ const block = z.object({
     "repositories",
     "credentials",
     "integrations",
+    "responsibilities",
     "statistics",
   ]),
   rows: z.array(row).min(1).max(16),

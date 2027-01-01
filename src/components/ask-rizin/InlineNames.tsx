@@ -1,19 +1,7 @@
 import Image from "next/image";
-import {
-  CreditCard,
-  Headphones,
-  Phone,
-  MessageCircle,
-  Network,
-  MapPin,
-  Tickets,
-  Mail,
-  Bot,
-  Wallet,
-  Plug,
-} from "lucide-react";
 import { brandIcon, issuerIcon, techIcon } from "@/lib/content/artwork";
 const images: Record<string, string> = {
+  "tawk.to": "/icons/ask/tawk.png",
   React: techIcon("react"),
   "Node.js": techIcon("node"),
   Express: techIcon("express"),
@@ -79,24 +67,9 @@ const marks: Record<string, string> = {
   Netlify: "netlify",
   Vite: "vite",
 };
-const glyphs = {
-  PayU: CreditCard,
-  Easebuzz: Wallet,
-  MyFatoorah: CreditCard,
-  "Urban Chat": MessageCircle,
-  JustDial: MapPin,
-  TripCrafter: Tickets,
-  IVR: Phone,
-  TalkTo: Headphones,
-  "SMS & email": Mail,
-  OpenRouter: Network,
-  Sulaiman: Bot,
-};
-const names = [
-  ...Object.keys(images),
-  ...Object.keys(marks),
-  ...Object.keys(glyphs),
-].sort((a, b) => b.length - a.length);
+const names = [...Object.keys(images), ...Object.keys(marks)].sort(
+  (a, b) => b.length - a.length,
+);
 const canonical = new Map(names.map((n) => [n.toLowerCase(), n]));
 const pattern = new RegExp(
   "(?<![a-zA-Z0-9])(" +
@@ -125,13 +98,21 @@ export function NameIcon({ name }: { name: string }) {
         unoptimized
       />
     );
-  const Glyph = glyphs[name as keyof typeof glyphs] ?? Plug;
-  return <Glyph aria-hidden="true" size={15} />;
+  return null;
 }
 export function InlineNames({ text }: { text: string }) {
   return text.split(pattern).map((part, i) => {
     const name = i % 2 ? canonical.get(part.toLowerCase()) : undefined;
-    return name ? (
+    return name === "tawk.to" ? (
+      <a
+        key={i}
+        href="https://www.tawk.to/"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <NameIcon name={name} /> tawk.to
+      </a>
+    ) : name ? (
       <span className="ask-name" key={i}>
         <NameIcon name={name} />
         {"\u00a0"}

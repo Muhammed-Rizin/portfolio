@@ -96,9 +96,23 @@ function IntegrationGroup({ row }: Item) {
       <ul>
         {row.services?.map((s) => (
           <li key={s.name}>
-            <NameIcon name={s.name} />
+            <span aria-hidden="true">
+              <NameIcon name={s.name} />
+            </span>
             <div>
-              <strong>{s.name}</strong>
+              <strong>
+                {s.name === "tawk.to" ? (
+                  <a
+                    href="https://www.tawk.to/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {s.name}
+                  </a>
+                ) : (
+                  s.name
+                )}
+              </strong>
               <p>
                 <InlineNames text={s.description} />
               </p>
@@ -152,6 +166,12 @@ const components = {
   repositories: Repository,
   credentials: Credential,
   integrations: IntegrationGroup,
+  responsibilities: ({ row }: Item) => (
+    <li className="ask-services">
+      <h3>{row.title}</h3>
+      <p>{row.description}</p>
+    </li>
+  ),
   statistics: Statistics,
 };
 export function AnswerBlocks({

@@ -113,7 +113,7 @@ export const projects: ProjectFact[] = [
     aliases: ["smot pro", "travel crm"],
     text: "Multi-division CRM for travel services, passports, sales and documentation.",
     contribution:
-      "Rizin led full-stack delivery and integrated PayU multi-currency payments, JustDial, TripCrafter, IVR, Meta leads, TalkTo and WATI/WhatsApp.",
+      "Rizin led full-stack delivery and connected the lead pipeline, customer chat and multi-currency checkout.",
     metric: "Historical résumé snapshot: 500+ leads per week.",
     ml: "യാത്രാസേവനങ്ങൾക്കും രേഖകൾക്കുമായുള്ള CRM. റിസിൻ വികസനം നയിക്കുകയും PayU ഉൾപ്പെടെയുള്ള സേവനങ്ങൾ സംയോജിപ്പിക്കുകയും ചെയ്തു.",
     role: "Project Lead and Full Stack Developer",
