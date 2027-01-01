@@ -171,7 +171,7 @@
 .ask-chat footer > small {
   text-align: center;
   margin-top: 6px;
-  font-size: 11px;
+  font-size: 12px;
 }
 .ask-question {
   width: fit-content;
@@ -209,7 +209,7 @@
   padding-inline: 0;
 }
 .ask-refs small {
-  font-size: 11px;
+  font-size: 12px;
 }
 @media (max-width: 700px) {
   .ask-chat {
@@ -324,9 +324,6 @@
   .ask-directory button:nth-child(n + 3) {
     animation-delay: 50ms;
   }
-  .ask-loading {
-    animation: ask-pulse 1s ease-in-out infinite alternate;
-  }
 }
 @keyframes ask-reveal {
   from {
@@ -334,12 +331,6 @@
     transform: translateY(5px);
   }
 }
-@keyframes ask-pulse {
-  to {
-    opacity: 0.55;
-  }
-}
-
 .ask-chat header {
   padding: 5px 12px;
 }
@@ -377,7 +368,7 @@
     0 2px 6px #0001;
 }
 .ask-chat header {
-  padding: 6px 10px 6px 16px;
+  padding: 9px 12px 9px 16px;
   gap: 9px;
   background: var(--panel);
   color: var(--text);
@@ -397,12 +388,13 @@
   width: 44px;
 }
 .ask-chat header button + button {
-  margin-left: -7px;
+  margin-left: -4px;
 }
 .ask-feed {
   padding: 18px 18px 12px;
   scrollbar-width: thin;
   scrollbar-color: var(--strong) var(--panel);
+  scrollbar-gutter: stable;
   overflow-anchor: none;
 }
 .ask-feed::-webkit-scrollbar {
@@ -532,8 +524,19 @@
   gap: 9px;
   padding-block: 5px;
 }
-.ask-services li > svg,
-.ask-services li > img {
+.ask-services li > span:first-child {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  margin-top: 3px;
+}
+.ask-services li > span:empty {
+  display: none;
+}
+.ask-services li:has(> span:empty) {
+  grid-template-columns: minmax(0, 1fr);
+}
+.ask-services li > span > img {
   width: 16px;
   height: 16px;
 }
@@ -623,11 +626,13 @@
 }
 .ask-chat form {
   padding: 3px 4px 3px 12px;
+  border-color: var(--strong);
   background: var(--surface);
   border-radius: 13px;
   gap: 5px;
 }
 .ask-chat form:focus-within {
+  border-color: var(--trace);
   outline: 2px solid var(--trace);
   outline-offset: 1px;
 }
@@ -680,6 +685,9 @@
   .ask-follow button {
     animation: ask-reveal 220ms both;
   }
+  .ask-answer > .ask-results.responsibilities > li {
+    animation-delay: 320ms;
+  }
   .ask-results > li:nth-child(2),
   .ask-services li:nth-child(2),
   .ask-follow button:nth-child(2) {
@@ -690,7 +698,7 @@
     animation-delay: 130ms;
   }
   .ask-follow {
-    animation: ask-reveal 220ms ease-out 140ms both;
+    animation: ask-reveal 220ms ease-out 200ms both;
   }
 }
 @media (max-width: 700px) {

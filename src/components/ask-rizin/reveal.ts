@@ -19,7 +19,8 @@ export function textReveal(paint: (text: string) => void, signal: AbortSignal) {
             text.length,
             visible + Math.max(16, Math.ceil((text.length - visible) / 7)),
           );
-    const boundary = text.indexOf(" ", next);
+    const gap = text.slice(next).search(/\s/);
+    const boundary = gap < 0 ? -1 : next + gap;
     visible = boundary >= 0 && boundary - next < 20 ? boundary + 1 : next;
     paint(text.slice(0, visible));
     if (visible < text.length) timer = setTimeout(tick, 38);
