@@ -48,6 +48,13 @@ export async function getCounts() {
     };
   }
 }
+function repositoryDetail(description: string | null) {
+  if (!description) return "Public repository";
+  if (description.length <= 140) return description;
+  const excerpt = description.slice(0, 139);
+  const space = excerpt.lastIndexOf(" ");
+  return (space > 100 ? excerpt.slice(0, space) : excerpt) + "…";
+}
 export async function getRepos() {
   "use cache";
   try {
@@ -75,7 +82,7 @@ export async function getRepos() {
         .map((r) => ({
           name: r.name,
           language: r.language ?? undefined,
-          detail: r.description?.slice(0, 140) || "Public repository",
+          detail: repositoryDetail(r.description),
         })),
     };
   } catch {

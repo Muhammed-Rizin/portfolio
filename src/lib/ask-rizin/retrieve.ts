@@ -299,7 +299,7 @@ export async function retrieve(question: string, history: string[]) {
               )),
         e.title + " — " + summary,
         (role || deep) && (ml ? e.role : [e.role, e.contribution].join(". ")),
-        (stack || deep) && e.stack,
+        (stack || deep) && !(e.id === "vcms" && detail && !ml) && e.stack,
         deep && e.metric,
       ]
         .filter(Boolean)

@@ -67,7 +67,9 @@ function Repository({ row, source }: Item) {
         <LinkTo source={source}>
           <strong>{row.title}</strong> <ArrowUpRight />
         </LinkTo>
-        <p>{row.description}</p>
+        <p>
+          <InlineNames text={row.description} />
+        </p>
         {row.subtitle && <small>{row.subtitle}</small>}
       </div>
     </li>

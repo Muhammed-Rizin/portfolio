@@ -747,3 +747,6 @@
 .ask-name svg {
   margin-inline-end: 0;
 }
+.ask-chat form:focus-within input:focus-visible {
+  outline: none;
+}
