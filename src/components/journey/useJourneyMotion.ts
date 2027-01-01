@@ -132,7 +132,6 @@ export function useJourneyMotion(
         root.querySelector<HTMLElement>(".lens-nav-button[aria-pressed=true]")
           ?.dataset.index,
       );
-      // Within a chapter the recursive grid owns the tree's changing height.
       const content = start.target;
       const height = content.offsetHeight;
       gsap.fromTo(
@@ -148,11 +147,20 @@ export function useJourneyMotion(
       );
       gsap.from(".lens-detail", {
         opacity: 0,
-        y: index < start.index ? -7 : 7,
+        x: Math.sign(index - start.index) * 14,
+        y: index === start.index ? 6 : 0,
         duration: 0.29,
         ease: "power2.out",
         clearProps: "opacity,transform",
       });
+      if (root.querySelector(".lens-options"))
+        gsap.from(".lens-options", {
+          y: 6,
+          opacity: 0.35,
+          duration: 0.26,
+          ease: "power2.out",
+          clearProps: "opacity,transform",
+        });
       if (root.querySelector(".lens-related"))
         gsap.from(".lens-related button", {
           x: index < start.index ? -8 : 8,
@@ -165,10 +173,9 @@ export function useJourneyMotion(
     { scope: section, dependencies: [selected, reduced], revertOnUpdate: true },
   );
 
-  function capture(index: number, sameChapter: boolean) {
-    const content = section.current?.querySelector<HTMLElement>(
-      sameChapter ? ".lens-detail-clip" : ".lens-content",
-    );
+  function capture(index: number) {
+    const content =
+      section.current?.querySelector<HTMLElement>(".lens-content");
     if (content && !reduced)
       previous.current = {
         target: content,

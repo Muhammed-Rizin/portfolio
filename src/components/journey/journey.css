@@ -85,8 +85,9 @@
 #journey .lens-nav-icon {
   width: 38px;
   height: 38px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--canvas);
   border-radius: 50%;
   border: 1px solid var(--line);
@@ -103,15 +104,17 @@
 }
 #journey .jlogo img,
 #journey .jlogo svg {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
+  object-position: center;
 }
 #journey .jlogo:is([data-brand="JavaScript"], [data-brand="TypeScript"]) img {
   border-radius: 12%;
 }
 #journey .jlogo[data-brand="AWS"] {
-  width: 1.55em;
+  width: 1.5em;
 }
 [data-theme="dark"] #journey [data-tone="ink"] img {
   filter: invert(1);
@@ -123,20 +126,20 @@
   background: white;
   border-radius: 3px;
 }
-#journey .lens-nav-button .jlogo {
+#journey .lens-nav-icon .jlogo {
   width: 22px;
   height: 22px;
-  font-size: 16px;
-  transition:
-    opacity 0.22s,
-    transform 0.22s;
+}
+#journey .lens-nav-icon [data-brand="JavaScript"] {
+  width: 21px;
+  height: 21px;
+}
+#journey .lens-nav-icon [data-brand="AWS"] {
+  width: 28px;
+  height: 20px;
 }
 #journey .lens-nav-button[aria-pressed="true"] {
   color: var(--text);
-}
-#journey .lens-nav-button[aria-pressed="true"] .jlogo {
-  opacity: 1;
-  transform: scale(1.08);
 }
 #journey .lens-nav-button b {
   font-size: 13px;
@@ -168,6 +171,8 @@
   min-width: 0;
   padding-top: 3px;
   overflow-anchor: none;
+  scroll-margin-top: 88px;
+  container-type: inline-size;
 }
 #journey .lens-detail-clip {
   overflow: hidden;
@@ -219,33 +224,50 @@
 }
 #journey .lens-techs {
   display: flex;
-  gap: 3px 15px;
   flex-wrap: wrap;
-  margin: 8px 0 2px;
+  gap: 4px;
+  margin: 10px 0 4px;
 }
 #journey .lens-tech {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 44px;
-  font-size: 13px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   padding: 0;
-  font-weight: 500;
-  color: var(--content);
+  border-radius: 8px;
+  transition: background-color 180ms;
 }
 #journey .lens-tech .jlogo {
-  font-size: 19px;
-  width: 19px;
-  height: 19px;
+  font-size: 23px;
+  width: 25px;
+  height: 25px;
+  transition: transform 180ms;
 }
-#journey button.lens-tech:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+#journey .lens-tech:focus-visible {
+  outline-offset: -2px;
+}
+#journey .lens-tech:is(:hover, :focus-visible) {
+  background: var(--surface);
+}
+#journey .lens-tech:is(:hover, :focus-visible) .jlogo {
+  transform: translateY(-2px);
+}
+#journey .lens-tip {
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--text);
+  color: var(--canvas);
+  font-size: 13px;
+  line-height: 1.4;
+  max-width: calc(100vw - 16px);
 }
 #journey .lens-applied {
   margin-top: 9px;
 }
-#journey .lens-local-label,
 #journey .lens-applied small,
 #journey .lens-related > small {
   display: block;
@@ -272,156 +294,146 @@
   height: 20px;
 }
 #journey .lens-project [data-brand="KSEB TSM"] {
-  width: 68px;
-  height: 28px;
+  width: 86px;
+  height: 36px;
 }
-#journey .lens-local {
-  margin-top: 17px;
-  min-width: 0;
-  max-width: 570px;
+#journey .lens-local,
+#journey .lens-related {
+  margin-top: 18px;
+  max-width: 680px;
 }
-#journey .lens-local:empty {
-  display: none;
-}
-#journey .lens-local-head {
+#journey .lens-trail,
+#journey .lens-trail span {
   display: flex;
-  justify-content: space-between;
   align-items: center;
-  gap: 10px;
-  min-height: 44px;
-  margin-bottom: 2px;
-}
-#journey .lens-local-head .lens-local-label {
-  margin: 0;
-}
-#journey .lens-parent {
-  min-height: 44px;
-  padding: 0;
-  color: var(--muted);
+  flex-wrap: wrap;
+  gap: 6px;
   font-size: 13px;
-  text-align: right;
+  color: var(--muted);
 }
-#journey .lens-parent[hidden] {
-  display: none;
+#journey .lens-trail b {
+  font-weight: 600;
+  color: var(--content);
 }
-#journey .lens-tree {
-  list-style: none;
+#journey .lens-trail button {
   padding: 0;
-  margin: 0;
-  min-width: 0;
+  min-height: 44px;
 }
-#journey .lens-tree .lens-tree {
-  margin-inline-start: clamp(10px, 2vw, 24px);
+#journey .lens-trail button:hover {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
-#journey .lens-tree li {
-  margin: 3px 0;
+#journey .lens-options,
+#journey .lens-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 224px), 1fr));
+  gap: 6px;
+  margin-top: 7px;
 }
 #journey .lens-branch,
-#journey .lens-related button {
-  display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 18px;
+#journey .lens-links button {
+  display: flex;
   align-items: center;
   gap: 10px;
-  width: 100%;
-  min-height: 48px;
-  padding: 7px 10px;
+  padding: 9px 12px;
+  min-width: 0;
+  min-height: 50px;
   border-radius: 8px;
   text-align: left;
   color: var(--content);
-  font-weight: 550;
   font-size: 14px;
+  font-weight: 550;
   line-height: 1.35;
+  overflow-wrap: anywhere;
   transition:
-    background-color 180ms,
-    color 180ms;
+    background-color 200ms,
+    color 200ms,
+    box-shadow 200ms;
 }
-#journey .lens-branch:hover,
-#journey .lens-related button:hover,
-#journey .lens-branch[aria-expanded="true"] {
-  background: var(--surface);
+
+#journey .lens-branch > .jlogo {
+  width: 22px;
+  height: 22px;
+}
+#journey .lens-branch > span:nth-child(2),
+#journey .lens-links button > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+#journey .lens-preview {
+  display: flex;
+  padding-left: 6px;
+}
+#journey .lens-preview .jlogo {
+  width: 23px;
+  height: 23px;
+  padding: 3px;
+  border-radius: 50%;
+  background: var(--canvas);
+  margin-left: -6px;
+  transition: transform 220ms;
+}
+#journey .lens-branch:hover .lens-preview .jlogo:first-child {
+  transform: translateX(-5px);
+}
+#journey .lens-branch:hover .lens-preview .jlogo:last-child {
+  transform: translateX(5px);
+}
+#journey .lens-branch:is(:hover, :focus-visible, [aria-pressed="true"]),
+#journey .lens-links button:is(:hover, :focus-visible) {
   color: var(--text);
+  background: var(--select);
 }
 #journey .lens-branch[aria-pressed="true"] {
-  background: var(--select);
-  font-weight: 650;
-  color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--trace);
 }
-#journey .lens-branch-name {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 2px 10px;
-  overflow-wrap: anywhere;
-}
-#journey .lens-branch-name small,
-#journey .lens-related small {
-  font-size: 12px;
-  font-weight: 500;
+#journey .lens-branch > svg,
+#journey .lens-links button > svg {
+  flex: none;
   color: var(--muted);
+  transition: transform 200ms;
 }
-#journey .lens-chevron,
-#journey .lens-leaf,
-#journey .lens-related button > svg {
+#journey .lens-branch:hover > svg {
+  transform: translateY(2px);
+}
+#journey .lens-links {
+  gap: 4px 12px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+#journey .lens-links button {
+  padding: 8px;
+  min-height: 60px;
+}
+#journey .lens-destination {
   display: grid;
   place-items: center;
-  color: var(--muted);
-  transition: transform 250ms ease;
-}
-#journey .lens-chevron svg {
-  width: 17px;
-  height: 17px;
-}
-#journey .lens-branch[aria-expanded="true"] .lens-chevron {
-  transform: rotate(90deg);
-}
-#journey .lens-children {
-  display: grid;
-  grid-template-rows: 0fr;
-  opacity: 0;
-  transition:
-    grid-template-rows 0.33s cubic-bezier(0.22, 0.75, 0.25, 1),
-    opacity 0.23s ease;
-  min-width: 0;
-}
-#journey .lens-children.expanded {
-  grid-template-rows: 1fr;
-  opacity: 1;
-}
-#journey .lens-children > div {
-  min-height: 0;
-  overflow: hidden;
-  min-width: 0;
-}
-#journey .lens-related {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
-  gap: 5px 12px;
-  margin-top: 18px;
-  max-width: 640px;
-}
-#journey .lens-related > small {
-  grid-column: 1 / -1;
-  margin: 0;
-}
-#journey .lens-related button {
+  width: 40px;
+  height: 40px;
+  flex: none;
+  border-radius: 50%;
   background: var(--surface);
-  font-size: 13px;
-  min-height: 56px;
-  overflow-wrap: anywhere;
+  font-size: 19px;
 }
-#journey .lens-related button small {
+#journey .lens-destination .jlogo {
+  width: 24px;
+  height: 24px;
+}
+#journey .lens-links small {
   display: block;
   margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 450;
+  color: var(--muted);
 }
-#journey .lens-related button:hover {
-  background: var(--select);
+#journey .lens-links button:is(:hover, :focus-visible) > svg {
+  transform: translateX(4px);
 }
-#journey .lens-related button:is(:hover, :focus-visible) > svg {
-  transform: translateX(3px);
-}
-#journey .lens-parent:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+@container (max-width: 490px) {
+  #journey .lens-links,
+  #journey .lens-options {
+    grid-template-columns: 1fr;
+  }
 }
 #journey .lens-nav-button:focus-visible,
 #journey .lens-branch:focus-visible {
@@ -489,9 +501,6 @@
   #journey .lens-local {
     margin-top: 12px;
   }
-  #journey .lens-tree {
-    min-width: 0;
-  }
 }
 @media (max-width: 350px) {
   #journey .lens-nav-button b {
@@ -507,18 +516,11 @@
 #journey .lens-title h3 {
   overflow-wrap: anywhere;
 }
-#journey .lens-branch {
-  overflow-wrap: anywhere;
-}
+
 #journey .lens-content:focus-visible {
   outline-offset: 4px;
 }
-#journey .lens-children > div {
-  padding-inline: 3px;
-}
-#journey .lens-tech:focus-visible {
-  outline-offset: 0;
-}
+
 @media (max-width: 480px) {
   #journey .section-head {
     gap: 0;

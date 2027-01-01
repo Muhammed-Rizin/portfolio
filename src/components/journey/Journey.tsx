@@ -5,6 +5,8 @@ import {
   ArrowRight,
   ArrowUpRight,
   ChevronRight,
+  Check,
+  ChevronDown,
   Pause,
   Play,
 } from "lucide-react";
@@ -14,66 +16,66 @@ import { Applied, Mark, Technologies } from "./Marks";
 import { useJourneyMotion } from "./useJourneyMotion";
 import "./journey.css";
 
-interface BranchProps {
-  nodes: JourneyNode[];
+function Branches({
+  path,
+  jump,
+}: {
   path: JourneyNode[];
-  select: (id: string) => void;
-}
-function Branches({ nodes, path, select }: BranchProps) {
+  jump: (id: string) => void;
+}) {
+  const current = path.at(-1)!;
+  const parent = current.children ? current : path.at(-2)!;
   return (
-    <ul className="lens-tree">
-      {nodes.map((node) => {
-        const open = path.includes(node);
-        const active = node === path.at(-1);
-        return (
-          <li key={node.id} className={open ? "on-path" : undefined}>
-            <button
-              className="lens-branch"
-              aria-pressed={active}
-              aria-expanded={node.children ? open : undefined}
-              onClick={() =>
-                select(
-                  active && node.children ? path[path.length - 2].id : node.id,
-                )
-              }
-            >
-              <Mark node={node} />
-              <span className="lens-branch-name">
-                {node.title}
-                {node.children && (
-                  <small>
-                    {node.children.length}{" "}
-                    {node.children.length === 1 ? "topic" : "topics"}
-                  </small>
-                )}
-              </span>
-              {!node.children && (
-                <ArrowUpRight
-                  className="lens-leaf"
-                  size={15}
-                  aria-hidden="true"
-                />
-              )}
-              {node.children && (
-                <span className="lens-chevron">
-                  <ChevronRight aria-hidden="true" />
-                </span>
-              )}
-            </button>
-            {node.children && (
-              <div
-                className={open ? "lens-children expanded" : "lens-children"}
-                inert={!open}
-              >
-                <div>
-                  <Branches nodes={node.children} path={path} select={select} />
-                </div>
-              </div>
+    <nav className="lens-local" aria-label="Chapter branches">
+      <div className="lens-trail">
+        {path.map((item, index) => (
+          <span key={item.id}>
+            {index > 0 && <ChevronRight size={14} aria-hidden="true" />}
+            {item === current ? (
+              <b aria-current="location">
+                {index ? item.title : "Chapter branches"}
+              </b>
+            ) : (
+              <button onClick={() => jump(item.id)}>
+                {index ? item.title : "Chapter branches"}
+              </button>
             )}
-          </li>
-        );
-      })}
-    </ul>
+          </span>
+        ))}
+      </div>
+      <div
+        className="lens-options"
+        key={parent.id}
+        role="group"
+        aria-label={parent.title}
+      >
+        {parent.children?.map((item) => (
+          <button
+            key={item.id}
+            className="lens-branch"
+            aria-pressed={item === current}
+            onClick={() => jump(item === current ? parent.id : item.id)}
+          >
+            <Mark node={item} />
+            <span>{item.title}</span>
+            {item.children ? (
+              <span className="lens-preview" aria-hidden="true">
+                {item.children.slice(0, 3).map((child) => (
+                  <Mark key={child.id} node={child} />
+                ))}
+              </span>
+            ) : null}
+            {item === current ? (
+              <Check size={16} aria-hidden="true" />
+            ) : item.children ? (
+              <ChevronDown size={16} aria-hidden="true" />
+            ) : (
+              <ArrowUpRight size={15} aria-hidden="true" />
+            )}
+          </button>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -164,7 +166,7 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
           ].join(" / ");
   function change(id: string) {
     if (id === selected) return;
-    capture(current, graph.paths.get(id)?.[0] === chapter);
+    capture(current);
     setSelected(id);
     if (id === chapters.at(-1)?.id) setPlaying(false);
   }
@@ -175,6 +177,12 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
   function jump(id: string) {
     select(id);
     content.current?.focus({ preventScroll: true });
+    if (content.current && content.current.getBoundingClientRect().top < 80) {
+      content.current.scrollIntoView({
+        block: "start",
+        behavior: reduced ? "instant" : "smooth",
+      });
+    }
   }
   return (
     <section
@@ -250,38 +258,29 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
               {node === chapter && <Applied names={chapter.applied} />}
             </div>
           </div>
-          {chapter.children && (
-            <div className="lens-local" key={chapter.id}>
-              <div className="lens-local-head">
-                <span className="lens-local-label">Chapter branches</span>
-                {path.length > 1 && (
-                  <button
-                    className="lens-parent"
-                    onClick={() => jump(path[path.length - 2].id)}
-                  >
-                    ← Parent chapter
-                  </button>
-                )}
-              </div>
-              <Branches nodes={chapter.children} path={path} select={select} />
-            </div>
-          )}
+          {chapter.children && <Branches path={path} jump={jump} />}
           {related.length > 0 && (
             <nav className="lens-related" aria-label="Connected to">
               <small>Connected to</small>
-              {related.map((target) => {
-                const root = graph.paths.get(target.id)![0] as Chapter;
-                return (
-                  <button key={target.id} onClick={() => jump(target.id)}>
-                    <Mark node={target} />
-                    <span>
-                      <small>{target === root ? root.date : root.title}</small>
-                      {target.title}
-                    </span>
-                    <ArrowRight aria-hidden="true" size={16} />
-                  </button>
-                );
-              })}
+              <div className="lens-links">
+                {related.map((target) => {
+                  const root = graph.paths.get(target.id)![0] as Chapter;
+                  return (
+                    <button key={target.id} onClick={() => jump(target.id)}>
+                      <span className="lens-destination">
+                        <Mark node={target} />
+                      </span>
+                      <span>
+                        <small>
+                          {target === root ? root.date : root.title}
+                        </small>
+                        {target.title}
+                      </span>
+                      <ArrowRight aria-hidden="true" size={16} />
+                    </button>
+                  );
+                })}
+              </div>
             </nav>
           )}
         </div>
