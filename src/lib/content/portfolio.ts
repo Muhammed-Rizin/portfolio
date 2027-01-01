@@ -2,7 +2,7 @@ import { resume } from "./resume";
 import { credentials } from "./credentials";
 import { systems } from "./systems";
 import { activity, lab } from "./practice";
-import { milestones } from "./milestones";
+import { chapters } from "./chapters";
 import { z } from "zod";
 
 const profileSchema = z.object({
@@ -45,7 +45,7 @@ const profile = profileSchema.parse({
 export type Profile = z.infer<typeof profileSchema>;
 export interface PortfolioSnapshot {
   readonly profile: Profile;
-  readonly milestones: typeof milestones;
+  readonly chapters: typeof chapters;
   readonly activity: typeof activity;
   readonly lab: typeof lab;
   readonly systems: typeof systems;
@@ -60,7 +60,7 @@ export interface PortfolioSnapshot {
 export async function getPublishedPortfolio(): Promise<PortfolioSnapshot> {
   return {
     profile,
-    milestones,
+    chapters,
     activity,
     lab,
     systems,

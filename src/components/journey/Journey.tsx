@@ -1,338 +1,264 @@
 "use client";
 
-import { useRef, useState } from "react";
-import Image from "next/image";
-import { Icon } from "../home/Icon";
-
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import type { Milestone } from "@/lib/content/milestones";
+import { useMemo, useRef, useState } from "react";
+import { ChevronRight, Pause, Play } from "lucide-react";
+import type { Chapter, JourneyNode } from "@/lib/content/chapters";
+import { indexJourney } from "./graph";
+import { Applied, Mark, Technologies } from "./Marks";
+import { useJourneyMotion } from "./useJourneyMotion";
 import "./journey.css";
 
-// Each segment levels out at its station before climbing to the next elevation.
-
-const interval = 153;
-function station(i: number) {
-  return { x: 78 + interval * i, y: i % 2 === 0 ? 96 : 122 };
+interface BranchProps {
+  nodes: JourneyNode[];
+  path: JourneyNode[];
+  select: (id: string) => void;
 }
-function sectionPath(i: number) {
-  const a = station(i);
-  const b = station(i + 1);
-  return `M ${a.x} ${a.y} H ${a.x + 21} C ${a.x + 67} ${a.y}, ${b.x - 64} ${b.y}, ${b.x - 22} ${b.y} H ${b.x}`;
-}
-
-export function Journey({ stops }: { stops: readonly Milestone[] }) {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const viewport = useRef<HTMLDivElement>(null);
-  const details = useRef<HTMLDivElement>(null);
-  const marker = useRef<SVGGElement>(null);
-  const controller = useRef<{
-    select(i: number): void;
-    pause(value: boolean): void;
-    touch(value: boolean): void;
-  } | null>(null);
-  const width = Math.max(1, stops.length) * interval + 3;
-
-  useGSAP(
-    () => {
-      const el = viewport.current;
-      const reading = details.current;
-      if (!el || !reading || !stops.length) return;
-      const segments = Array.from(
-        el.querySelectorAll<SVGPathElement>(".progress-segment"),
-      );
-      const lengths = segments.map((path) => path.getTotalLength());
-      const preference = matchMedia("(prefers-reduced-motion: reduce)");
-      const samples = segments.map((segment, i) =>
-        Array.from({ length: 65 }, (_, j) =>
-          segment.getPointAtLength((lengths[i] * j) / 64),
-        ),
-      );
-      let index = 0;
-      const progress = { value: 0, scroll: 0 };
-      let touching = false;
-      let manualTravel = false;
-      function draw(follow: boolean) {
-        const i = Math.min(Math.floor(progress.value), samples.length - 1);
-        if (i < 0) return;
-        const fraction = progress.value - i;
-        const position = fraction * 64;
-        const j = Math.min(63, Math.floor(position));
-        const a = samples[i][j];
-        const b = samples[i][j + 1];
-        const t = position - j;
-        place(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t, follow);
-        segments.forEach((segment, k) => {
-          segment.style.strokeDashoffset = String(
-            k < i ? 0 : k > i ? 1 : 1 - fraction,
-          );
-        });
-      }
-      let visible = false;
-      let userPaused = false;
-      let travel: gsap.core.Tween | undefined;
-      let timer: ReturnType<typeof setTimeout> | undefined;
-      let remaining = 0;
-      let started = 0;
-      let viewportWidth = el.clientWidth;
-      const resize = new ResizeObserver(() => {
-        viewportWidth = el.clientWidth;
-      });
-      resize.observe(el);
-      function place(x: number, y: number, follow: boolean) {
-        marker.current?.setAttribute("transform", `translate(${x} ${y})`);
-        if (follow) el!.scrollLeft = x - viewportWidth / 2;
-      }
-      function arrive(i: number) {
-        travel = undefined;
-        index = i;
-        setActive(i);
-        reading!.classList.remove("departing");
-        remaining = Math.min(5200, 3000 + stops[i].description.length * 12);
-        sync();
-      }
-      function move(i: number, automatic: boolean) {
-        cancelDwell();
-        travel?.kill();
-        reading!.setAttribute("aria-live", automatic ? "off" : "polite");
-        const distance = Math.abs(progress.value - i);
-        if (preference.matches || distance < 0.001) {
-          progress.value = i;
-          draw(true);
-          arrive(i);
-          return;
-        }
-        progress.scroll = el!.scrollLeft;
-        const destination = Math.max(
-          0,
-          Math.min(width - viewportWidth, station(i).x - viewportWidth / 2),
-        );
-        reading!.classList.toggle("departing", i !== index);
-        travel = gsap.to(progress, {
-          value: i,
-          scroll: destination,
-          duration:
-            automatic && distance === 1
-              ? 0.74
-              : Math.min(1.2, 0.42 + distance * 0.12),
-          ease: "sine.inOut",
-          onUpdate() {
-            draw(automatic);
-            if (!automatic) el!.scrollLeft = progress.scroll;
-          },
-          onComplete: () => arrive(i),
-        });
-        manualTravel = !automatic;
-        sync();
-      }
-      function startTravel() {
-        timer = undefined;
-        move((index + 1) % stops.length, true);
-      }
-      function cancelDwell() {
-        if (timer !== undefined) {
-          clearTimeout(timer);
-          timer = undefined;
-          remaining = Math.max(0, remaining - (performance.now() - started));
-        }
-      }
-      function sync() {
-        const running =
-          visible &&
-          !userPaused &&
-          !touching &&
-          !preference.matches &&
-          !document.hidden &&
-          stops.length > 1;
-        if (travel)
-          travel.paused(manualTravel ? !visible || document.hidden : !running);
-        else if (!running) cancelDwell();
-        else if (timer === undefined) {
-          started = performance.now();
-          timer = setTimeout(startTravel, remaining);
-        }
-      }
-      function motionPreference() {
-        setReduced(preference.matches);
-        if (preference.matches) {
-          travel?.kill();
-          travel = undefined;
-          progress.value = index;
-          draw(false);
-          reading!.classList.remove("departing");
-        }
-        sync();
-      }
-      motionPreference();
-      const observer = new IntersectionObserver(([entry]) => {
-        visible = entry.isIntersecting;
-        sync();
-      });
-      observer.observe(el);
-      preference.addEventListener("change", motionPreference);
-      document.addEventListener("visibilitychange", sync);
-      controller.current = {
-        pause(value) {
-          userPaused = value;
-          if (travel && !manualTravel)
-            reading!.classList.toggle("departing", !value);
-          setPaused(value);
-          sync();
-        },
-        touch(value) {
-          touching = value;
-          if (value) cancelDwell();
-          remaining = 4200;
-          sync();
-        },
-        select(i) {
-          move(i, false);
-        },
-      };
-      return () => {
-        controller.current = null;
-        observer.disconnect();
-        preference.removeEventListener("change", motionPreference);
-        document.removeEventListener("visibilitychange", sync);
-        travel?.kill();
-        cancelDwell();
-        reading!.classList.remove("departing");
-        resize.disconnect();
-      };
-    },
-    { scope: viewport, dependencies: [stops, width], revertOnUpdate: true },
-  );
-
-  if (!stops.length) return null;
+function Branches({ nodes, path, select }: BranchProps) {
   return (
-    <section id="journey" className="section journey">
-      <div className="section-head">
-        <h2>Engineering journey</h2>
-        {stops.length > 1 && !reduced && (
-          <button
-            className="journey-toggle"
-            aria-label={
-              paused ? "Resume automatic journey" : "Pause automatic journey"
-            }
-            onClick={() => controller.current?.pause(!paused)}
-          >
-            {paused ? "Resume" : "Pause"}
-          </button>
-        )}
-      </div>
-      <div
-        className="journey-view"
-        ref={viewport}
-        onTouchStart={() => controller.current?.touch(true)}
-        onTouchEnd={() => controller.current?.touch(false)}
-        onTouchCancel={() => controller.current?.touch(false)}
-      >
-        <div className="journey-track" style={{ width }}>
-          <svg
-            viewBox={`0 0 ${width} 232`}
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {stops.slice(1).map((s, i) => (
-              <g key={s.title}>
-                <path className="contour" d={sectionPath(i)} />
-                <path
-                  className="progress-segment"
-                  d={sectionPath(i)}
-                  pathLength="1"
-                />
-              </g>
-            ))}
-            {stops.map((s, i) => (
-              <circle
-                key={s.title}
-                cx={station(i).x}
-                cy={station(i).y}
-                r="4.5"
-                className="station-dot"
-              />
-            ))}
-            <g ref={marker} transform={`translate(78 ${station(0).y})`}>
-              <circle r="10" className="cursor-ring" />
-              <circle r="4.5" fill="var(--trace)" />
-            </g>
-          </svg>
-          {stops.map((s, i) => {
-            const p = station(i);
-            const below = p.y >= 120;
-            return (
-              <button
-                key={s.title}
-                className={`stop ${below ? "below" : "above"}`}
-                style={{
-                  left: `${(100 * p.x) / width}%`,
-                  top: below ? p.y + 12 : undefined,
-                  bottom: below ? undefined : 232 - p.y + 12,
-                }}
-                aria-label={s.year + ", " + s.title + ". " + s.description}
-                aria-pressed={active === i}
-
-                onKeyDown={(event) => {
-                  const next =
-                    event.key === "ArrowRight"
-                      ? Math.min(stops.length - 1, i + 1)
-                      : event.key === "ArrowLeft"
-                        ? Math.max(0, i - 1)
-                        : undefined;
-                  if (next === undefined) return;
-                  event.preventDefault();
-                  viewport.current
-                    ?.querySelectorAll<HTMLButtonElement>(".stop")
-                    [next]?.focus({ preventScroll: true });
-                  controller.current?.select(next);
-                }}
-                onClick={() => controller.current?.select(i)}
+    <ul className="lens-tree">
+      {nodes.map((node) => {
+        const open = path.includes(node);
+        const active = node === path.at(-1);
+        return (
+          <li key={node.id} className={open ? "on-path" : undefined}>
+            <button
+              className="lens-branch"
+              aria-pressed={active}
+              aria-expanded={node.children ? open : undefined}
+              onClick={() =>
+                select(
+                  active && node.children ? path[path.length - 2].id : node.id,
+                )
+              }
+            >
+              <Mark node={node} />
+              <span className="lens-branch-name">{node.title}</span>
+              {node.children && (
+                <span className="lens-chevron">
+                  <ChevronRight aria-hidden="true" />
+                </span>
+              )}
+            </button>
+            {node.children && (
+              <div
+                className={open ? "lens-children expanded" : "lens-children"}
+                inert={!open}
               >
-                <Image src={s.icon} width={36} height={36} alt="" unoptimized />
-                <small>{s.year}</small>
-                <strong>{s.title}</strong>
-              </button>
+                <div>
+                  <Branches nodes={node.children} path={path} select={select} />
+                </div>
+              </div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+function ChapterNavigation({
+  chapters,
+  current,
+  select,
+}: {
+  chapters: Chapter[];
+  current: number;
+  select: (id: string) => void;
+}) {
+  return (
+    <nav aria-label="Engineering chapters" className="lens-nav">
+      <span className="lens-cursor" aria-hidden="true" />
+      {chapters.map((chapter, i) => (
+        <button
+          key={chapter.id}
+          className="lens-nav-button"
+          data-index={i}
+          aria-pressed={current === i}
+          onClick={() => select(chapter.id)}
+          onKeyDown={(event) => {
+            const next: Record<string, number> = {
+              Home: 0,
+              End: chapters.length - 1,
+              ArrowUp: i - 1,
+              ArrowLeft: i - 1,
+              ArrowDown: i + 1,
+              ArrowRight: i + 1,
+            };
+            if (!(event.key in next)) return;
+            event.preventDefault();
+            const index = Math.max(
+              0,
+              Math.min(chapters.length - 1, next[event.key]),
             );
-          })}
+            event.currentTarget.parentElement
+              ?.querySelector<HTMLButtonElement>(`[data-index="${index}"]`)
+              ?.focus({ preventScroll: true });
+            select(chapters[index].id);
+          }}
+        >
+          <span className="lens-nav-icon">
+            <Mark node={chapter} />
+          </span>
+          <span>
+            <b>{chapter.title}</b>
+            <small>{chapter.date}</small>
+          </span>
+          <span className="lens-nav-arrow" aria-hidden="true">
+            →
+          </span>
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+export function Journey({ chapters }: { chapters: Chapter[] }) {
+  const graph = useMemo(() => indexJourney(chapters), [chapters]);
+  const [selected, setSelected] = useState(chapters[0].id);
+  const path = graph.paths.get(selected)!;
+  const node = path[path.length - 1];
+  const current = chapters.findIndex((c) => c === path[0]);
+  const chapter = chapters[current];
+  const section = useRef<HTMLElement>(null);
+  const content = useRef<HTMLDivElement>(null);
+  const { capture, playing, setPlaying, reduced } = useJourneyMotion(
+    section,
+    selected,
+    () => change(chapters[current + 1].id),
+  );
+  const related = graph.connected(path);
+  const count = String(current + 1).padStart(2, "0");
+  const independent = path.findIndex((n) => n.independent);
+  const meta =
+    node === chapter
+      ? count + " · " + chapter.date
+      : independent < 0
+        ? path
+            .slice(0, -1)
+            .map((n) => n.title)
+            .join(" / ")
+        : [
+            "Independent exploration",
+            ...path.slice(independent + 1, -1).map((n) => n.title),
+          ].join(" / ");
+  function change(id: string) {
+    if (id === selected) return;
+    capture(current, graph.paths.get(id)?.[0] === chapter);
+    setSelected(id);
+    if (id === chapters.at(-1)?.id) setPlaying(false);
+  }
+  function select(id: string) {
+    setPlaying(false);
+    change(id);
+  }
+  function jump(id: string) {
+    select(id);
+    content.current?.focus({ preventScroll: true });
+  }
+  return (
+    <section
+      className="section journey"
+      id="journey"
+      ref={section}
+      aria-labelledby="journey-heading"
+      onFocusCapture={(event) => {
+        if (!event.target.closest(".lens-controls")) setPlaying(false);
+      }}
+      onPointerDown={(event) => {
+        if (!(event.target as Element).closest(".lens-controls"))
+          setPlaying(false);
+      }}
+    >
+      <div className="section-head">
+        <h2 id="journey-heading">Engineering journey</h2>
+        <div className="lens-controls">
+          <span>
+            {count} / {String(chapters.length).padStart(2, "0")}
+          </span>
+          <button
+            disabled={reduced}
+            aria-label={playing ? "Pause journey" : "Play journey"}
+            onClick={() => {
+              if (!playing && current === chapters.length - 1)
+                change(chapters[0].id);
+              setPlaying(!playing);
+            }}
+          >
+            {playing ? (
+              <Pause size={15} fill="currentColor" />
+            ) : (
+              <Play size={15} fill="currentColor" />
+            )}
+          </button>
         </div>
       </div>
-      <div ref={details} className="journey-reading" aria-live="off">
-        <div key={active} className="journey-copy">
-          <Image
-            src={stops[active].icon}
-            width={42}
-            height={42}
-            alt=""
-            unoptimized
-          />
-          <div>
-            <h3>{stops[active].title}</h3>
-            <small>
-              {[stops[active].year, stops[active].role, stops[active].status]
-                .filter(Boolean)
-                .join(" · ")}
-            </small>
+      <div className="lens-layout">
+        <ChapterNavigation
+          chapters={chapters}
+          current={current}
+          select={select}
+        />
+        <div
+          className="lens-content"
+          tabIndex={-1}
+          ref={content}
+          role="region"
+          aria-labelledby="journey-title"
+        >
+          <div className="lens-detail-clip">
+            <div className="lens-detail">
+              <div className="lens-meta">{meta}</div>
+              <div className="lens-title">
+                <Mark node={node} />
+                <h3 id="journey-title" aria-live={playing ? "off" : "polite"}>
+                  {node.title}
+                </h3>
+              </div>
+              <p className="lens-description">{node.desc}</p>
+              {node === chapter && chapter.flow && (
+                <div className="lens-flow">
+                  {chapter.flow.map((step, i) => (
+                    <span key={step}>
+                      {i > 0 && <span aria-hidden="true">→ </span>}
+                      {step}
+                    </span>
+                  ))}
+                </div>
+              )}
+              {node.tech && <Technologies names={node.tech} />}
+              {node === chapter && <Applied names={chapter.applied} />}
+            </div>
           </div>
-          <p>{stops[active].description}</p>
-          <div className="journey-tech">
-            {stops[active].tech.map((id) => (
-              <Icon key={id} id={id} size={22} />
-            ))}
-          </div>
+          {chapter.children && (
+            <div className="lens-local" key={chapter.id}>
+              <div className="lens-local-head">
+                <span className="lens-local-label">Chapter branches</span>
+                {path.length > 1 && (
+                  <button
+                    className="lens-parent"
+                    onClick={() => jump(path[path.length - 2].id)}
+                  >
+                    ← Parent chapter
+                  </button>
+                )}
+              </div>
+              <Branches nodes={chapter.children} path={path} select={select} />
+            </div>
+          )}
+          {related.length > 0 && (
+            <div className="lens-related">
+              <small>Connected to</small>
+              {related.map((target) => (
+                <button key={target.id} onClick={() => jump(target.id)}>
+                  <Mark node={target} />
+                  {target.title}
+                  <span aria-hidden="true">↗</span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </div>
-      <noscript>
-        <ol>
-          {stops.map((s) => (
-            <li key={s.title}>
-              {[s.year, s.title, s.role, s.status].filter(Boolean).join(" · ")}{" "}
-              — {s.description}
-            </li>
-          ))}
-        </ol>
-      </noscript>
     </section>
   );
 }

@@ -29,7 +29,7 @@ export default async function Home() {
         <Person profile={content.profile} />
         <Hero profile={content.profile} />
         <About profile={content.profile} />
-        <Journey stops={content.milestones} />
+        <Journey chapters={content.chapters} />
         <Activity data={content.activity} profile={content.profile} />
         <ProjectNavigation systems={content.systems}>
           <Work projects={content.systems.projects} />

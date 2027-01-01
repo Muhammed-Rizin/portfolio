@@ -1,5 +1,11 @@
 "use client";
-import { useState, useRef, useLayoutEffect, useMemo } from "react";
+import {
+  useState,
+  useRef,
+  useLayoutEffect,
+  useMemo,
+  useEffectEvent,
+} from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import type { Project, Systems } from "@/lib/content/systems";
@@ -30,6 +36,32 @@ export function Atlas({
   onVisitCase: (project: Project) => void;
 }) {
   const [choice, setChoice] = useState("react");
+  const atlas = useRef<HTMLElement>(null);
+  const [origin, setOrigin] = useState<HTMLButtonElement | null>(null);
+  const visitFromJourney = useEffectEvent((event: Event) => {
+    const { id, origin } = (
+      event as CustomEvent<{ id: Tech["id"]; origin: HTMLButtonElement }>
+    ).detail;
+    choose(id);
+    setOrigin(origin);
+    atlas.current
+      ?.querySelectorAll<HTMLButtonElement>("[data-atlas-tech]")
+      .forEach((button) => {
+        if (button.dataset.atlasTech === id && button.getClientRects().length)
+          button.focus({ preventScroll: true });
+      });
+    atlas.current?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  });
+  useLayoutEffect(() => {
+    const section = atlas.current;
+    const visit = (event: Event) => visitFromJourney(event);
+    section?.addEventListener("journey-tech", visit);
+    return () => section?.removeEventListener("journey-tech", visit);
+  }, []);
   const [selectionCount, setSelectionCount] = useState(0);
   const inspector = useRef<HTMLDivElement>(null);
   const mobileResults = useRef<HTMLDivElement>(null);
@@ -190,9 +222,23 @@ export function Atlas({
   const match = project ? [project] : related;
   const count = project ? project.tech.length : related.length;
   return (
-    <section className="section atlas" id="atlas">
+    <section className="section atlas" id="atlas" ref={atlas}>
       <div className="section-head">
         <h2>Systems atlas</h2>
+        {origin && (
+          <button
+            className="muted min-h-11 text-xs"
+            onClick={() => {
+              origin.focus({ preventScroll: true });
+              document
+                .getElementById("journey")
+                ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
+              setOrigin(null);
+            }}
+          >
+            ← Return to Engineering journey
+          </button>
+        )}
       </div>
       <div className="atlas-desktop">
         <div className="atlas-board" ref={board}>
