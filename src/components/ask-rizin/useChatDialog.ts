@@ -40,18 +40,22 @@ export function useChatDialog(
       };
     }
     if (!el.open) return;
-    const timer = setTimeout(
-      () => {
-        el.close();
-        restoreFocus();
-      },
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? 0
-        : mobile.matches
-          ? 225
-          : 185,
-    );
-    return () => clearTimeout(timer);
+    let cancelled = false;
+    function finish() {
+      if (cancelled || !el.open) return;
+      cancelled = true;
+      clearTimeout(timer);
+      el.close();
+      restoreFocus();
+    }
+    const timer = setTimeout(finish, 400);
+    Promise.allSettled(
+      el.getAnimations().map((animation) => animation.finished),
+    ).then(finish);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
   }, [open]);
   useEffect(() => {
     const vp = window.visualViewport,

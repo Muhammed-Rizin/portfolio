@@ -10,6 +10,7 @@ pdfjs.GlobalWorkerOptions.workerSrc = new URL(
 export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
   const [pages, setPages] = useState(0);
   const [width, setWidth] = useState(0);
+  const papers = useRef<Array<HTMLDivElement | null>>([]);
   const viewport = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const root = viewport.current;
@@ -45,6 +46,9 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
         {pageWidth > 0 &&
           Array.from({ length: pages }, (_, index) => (
             <div
+              ref={(paper) => {
+                papers.current[index] = paper;
+              }}
               className="reader-paper"
               key={index}
               style={{ width: pageWidth }}
@@ -53,6 +57,9 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
               <Page
                 pageNumber={index + 1}
                 width={pageWidth}
+                onRenderSuccess={() =>
+                  papers.current[index]?.setAttribute("data-ready", "")
+                }
                 renderAnnotationLayer={false}
                 error={failure}
                 loading={null}

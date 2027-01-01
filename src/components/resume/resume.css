@@ -97,3 +97,20 @@
 .document-error a {
   text-decoration: underline;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .reader-paper[data-ready] canvas {
+    animation: page-ready 0.2s ease-out;
+  }
+  @keyframes page-ready {
+    from {
+      opacity: 0;
+    }
+  }
+  .reader-tools :is(button, a) {
+    transition: transform 0.13s ease-out;
+  }
+  .reader-tools :is(button, a):active {
+    transform: scale(0.93);
+  }
+}

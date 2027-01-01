@@ -20,7 +20,7 @@
   grid-area: 1/1;
   transition:
     opacity 180ms,
-    transform 220ms;
+    transform 200ms;
 }
 .ask-launch-mark {
   width: 100%;
@@ -102,5 +102,14 @@
   .ask-launch {
     right: 16px;
     bottom: calc(16px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-launch {
+    transition: transform 0.18s ease-out;
+  }
+  .ask-launch:active {
+    transform: scale(0.92);
   }
 }

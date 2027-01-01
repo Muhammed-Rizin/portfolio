@@ -106,3 +106,16 @@
   color: var(--trace);
   opacity: 0.82;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .credentials a > svg,
+  .contact-line a > * {
+    transition: transform 0.15s ease-out;
+  }
+  .credentials a:is(:hover, :focus-visible) > svg {
+    transform: translate(2px, -2px);
+  }
+  .contact-line a:is(:hover, :focus-visible) > * {
+    transform: translateY(-3px);
+  }
+}

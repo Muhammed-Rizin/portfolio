@@ -17,6 +17,15 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
           track.querySelectorAll<HTMLElement>(".stack-layer"),
         );
         const flow = gsap.timeline({ paused: true });
+        flow.from(layers, {
+          scale: 0.96,
+          y: 6,
+          opacity: 0.6,
+          duration: 0.36,
+          stagger: 0.12,
+          ease: "sine.inOut",
+          clearProps: "transform,opacity",
+        });
         const connectors = track.querySelectorAll(".connector");
         connectors.forEach((connector, i) => {
           const signal = connector.querySelector(".flow-signal");
@@ -27,17 +36,17 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
               {
                 scaleY: 1,
                 opacity: 1,
-                duration: 0.42,
+                duration: 0.49,
                 ease: "sine.inOut",
               },
-              i * 0.48,
+              i * 0.55 + 0.1,
             )
             .to(signal, { opacity: 0, duration: 0.15 })
             .fromTo(
               layers[i + 1].querySelector(".layer-light"),
               { opacity: 0.9 },
               { opacity: 0, duration: 0.32, immediateRender: false },
-              i * 0.48 + 0.42,
+              i * 0.55 + 0.59,
             );
         });
         replay.current = () => {

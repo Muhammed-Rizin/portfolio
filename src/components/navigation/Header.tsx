@@ -161,8 +161,9 @@ export function Header({ links }: { links: readonly NavItem[] }) {
           <X />
         </button>
         <nav aria-label="Portfolio sections">
-          {links.map((link) => (
+          {links.map((link, index) => (
             <Link
+              style={{ "--order": index } as React.CSSProperties}
               key={link.href}
               href={link.href}
               onClick={() => drawer.current?.close()}

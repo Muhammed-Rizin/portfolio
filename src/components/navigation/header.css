@@ -62,14 +62,18 @@
 }
 .theme-track svg {
   position: absolute;
-  transition: opacity 0.2s;
+  transition:
+    opacity 0.21s,
+    transform 0.21s;
 }
 .theme-track svg:last-child,
 [data-theme="dark"] .theme-track svg:first-child {
   opacity: 0;
+  transform: rotate(-50deg) scale(0.65);
 }
 [data-theme="dark"] .theme-track svg:last-child {
   opacity: 1;
+  transform: none;
 }
 .primary-nav {
   position: relative;
@@ -88,7 +92,7 @@
   opacity: 0;
   transform-origin: left;
   transition:
-    transform 0.2s ease-out,
+    transform 250ms cubic-bezier(0.22, 0.72, 0.22, 1),
     opacity 0.18s;
 }
 .nav-drawer nav a:active {
@@ -147,5 +151,32 @@ body:has(.nav-drawer[open]) {
   }
   .nav-actions .menu-button {
     display: grid;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-drawer {
+    transition:
+      transform 0.3s ease-out,
+      display 0.3s allow-discrete,
+      overlay 0.3s allow-discrete;
+  }
+  .nav-drawer:not([open]) {
+    transform: translateX(100%);
+  }
+  @starting-style {
+    .nav-drawer[open] {
+      transform: translateX(100%);
+    }
+  }
+  .nav-drawer[open] nav a {
+    animation: drawer-link 0.25s ease-out backwards;
+    animation-delay: calc(var(--order) * 35ms);
+  }
+  @keyframes drawer-link {
+    from {
+      opacity: 0;
+      transform: translateX(12px);
+    }
   }
 }

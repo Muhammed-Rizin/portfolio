@@ -17,10 +17,10 @@
 .ask-chat[open] {
   display: flex;
   flex-direction: column;
-  animation: ask-appear 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: ask-appear 280ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .ask-chat[open][data-open="false"] {
-  animation: ask-dismiss 185ms ease-in both;
+  animation: ask-dismiss 210ms ease-in both;
   pointer-events: none;
 }
 @keyframes ask-appear {
@@ -231,10 +231,10 @@
     flex: none;
   }
   .ask-chat[open] {
-    animation: ask-slide-in 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    animation: ask-slide-in 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
   }
   .ask-chat[open][data-open="false"] {
-    animation: ask-slide-out 225ms ease-in both;
+    animation: ask-slide-out 220ms ease-in both;
   }
   .ask-chat::backdrop {
     background: #0006;
@@ -318,11 +318,11 @@
   }
   .ask-options button:nth-child(2),
   .ask-directory button:nth-child(2) {
-    animation-delay: 25ms;
+    animation-delay: 35ms;
   }
   .ask-options button:nth-child(n + 3),
   .ask-directory button:nth-child(n + 3) {
-    animation-delay: 50ms;
+    animation-delay: 70ms;
   }
 }
 @keyframes ask-reveal {
@@ -765,4 +765,22 @@
 }
 .ask-chat form:focus-within input:focus-visible {
   outline: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-chat .ask-topics {
+    animation-duration: 200ms;
+  }
+  .ask-refs a:nth-of-type(2) {
+    animation-delay: 35ms;
+  }
+  .ask-refs a:nth-of-type(n + 3) {
+    animation-delay: 70ms;
+  }
+  .ask-refs a > svg:last-child {
+    transition: transform 0.16s ease-out;
+  }
+  .ask-refs a:is(:hover, :focus-visible) > svg:last-child {
+    transform: translate(2px, -2px);
+  }
 }
