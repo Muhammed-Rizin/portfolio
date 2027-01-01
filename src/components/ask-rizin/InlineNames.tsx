@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { lookupIcon, pattern } from "./iconRegistry";
+import { lookupIcon, pattern } from "../iconRegistry";
 export function NameIcon({ name }: { name: string }) {
   const entry = lookupIcon(name);
   if (!entry) return null;

@@ -1,28 +1,9 @@
 import Image from "next/image";
 import { FileText, GitBranch, Network, SquareTerminal } from "lucide-react";
 import type { JourneyNode } from "@/lib/content/chapters";
-import { Icon, type TechId } from "../home/Icon";
+import { lookupIcon } from "../iconRegistry";
 import type { Systems } from "@/lib/content/systems";
 
-const shared: Record<string, TechId> = {
-  React: "react",
-  "Node.js": "node",
-  Express: "express",
-  MongoDB: "mongo",
-  TypeScript: "typescript",
-  AWS: "aws",
-  Docker: "docker",
-};
-const brands: Record<string, string> = {
-  Codex: "openai.svg",
-  MCP: "modelcontextprotocol.svg",
-  PM2: "pm2.png",
-  Claude: "claude.png",
-  Cursor: "cursor.png",
-  OpenClaw: "openclaw.png",
-  OpenRouter: "openrouter.png",
-  "scikit-learn": "scikitlearn.svg",
-};
 const atlas: Record<string, Systems["technologies"][number]["id"]> = {
   React: "react",
   "Node.js": "node",
@@ -32,44 +13,50 @@ const atlas: Record<string, Systems["technologies"][number]["id"]> = {
   Docker: "docker",
   Razorpay: "payment",
 };
-const projects: Record<string, string> = {
-  Brototype: "brototype",
-  "SRV Internal CRM": "srv",
-  "ASAP CSP": "csp",
-  CareerLink: "career",
-  Medcity: "medcity",
-  SmotPro: "smotpro",
-  "KSEB PM E-Drive": "ev",
-  "KIAL Cargo": "cargo",
-  "KSEB TSM": "ev",
-  "VCMS (ongoing)": "vcms",
+const brands: Record<string, string> = {
+  beginning: "JavaScript",
+  production: "React",
+  transactions: "Razorpay",
+  infrastructure: "AWS",
+  agentic: "Cursor",
+  distributed: "Docker",
+  frontier: "OpenClaw",
+  skilllearn: "Angular",
+  tooling: "Ubuntu",
+  deploy: "Git",
+  context: "MCP",
+  cursor: "Cursor",
+  codex: "Codex",
+  claude: "Claude",
+  mcp: "MCP",
+  ml: "Python",
+  sulaiman: "OpenClaw",
+  telegram: "Telegram",
+  discord: "Discord",
+};
+const appliedIcons: Record<string, string> = {
+  "VCMS (ongoing)": "VCMS",
+  Sulaiman: "OpenClaw",
 };
 
 function Logo({ name }: { name: string }) {
-  const file = brands[name] ?? name.toLowerCase() + ".svg";
+  const entry = lookupIcon(name);
+  if (!entry || !("src" in entry)) return null;
   return (
-    <span aria-hidden="true" className="jlogo">
-      {shared[name] ? (
-        <Icon id={shared[name]} label="" />
-      ) : (
-        <Image
-          width={26}
-          height={26}
-          alt=""
-          className={
-            ["openai.svg", "modelcontextprotocol.svg"].includes(file)
-              ? "jmono"
-              : undefined
-          }
-          src={`/icons/ask/${file}`}
-        />
-      )}
+    <span
+      aria-hidden="true"
+      className="jlogo"
+      data-tone={entry.tone}
+      data-brand={name}
+    >
+      <Image width={40} height={40} alt="" src={entry.src} unoptimized />
     </span>
   );
 }
 
 export function Mark({ node }: { node: JourneyNode }) {
-  if (!node.symbol && node.tech?.length) return <Logo name={node.tech[0]} />;
+  const brand = brands[node.id];
+  if (brand) return <Logo name={brand} />;
   const Glyph =
     node.symbol === "network"
       ? Network
@@ -93,7 +80,7 @@ export function Technologies({ names }: { names: string[] }) {
         const label = (
           <>
             <Logo name={name} />
-            {name}
+            {name !== "AWS" && name}
           </>
         );
         return id ? (
@@ -128,16 +115,14 @@ export function Applied({ names }: { names: string[] }) {
       <small>Applied experience</small>
       <div className="lens-projects">
         {names.map((name) => {
-          const key = projects[name];
           return (
             <span className="lens-project" key={name}>
-              {key && (
-                <Image
-                  src={`/projects/${key}/icon.${key === "brototype" ? "svg" : "png"}`}
-                  width={20}
-                  height={20}
-                  alt=""
-                />
+              {name === "Learning projects" ? (
+                <GitBranch aria-hidden="true" size={20} />
+              ) : name === "AI-assisted development" ? (
+                <SquareTerminal aria-hidden="true" size={20} />
+              ) : (
+                <Logo name={appliedIcons[name] ?? name} />
               )}
               {name}
             </span>

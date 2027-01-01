@@ -101,25 +101,32 @@
   width: 26px;
   height: 26px;
 }
-#journey .jlogo .technology-icon {
-  position: absolute;
-  inset: 0;
-  width: 100% !important;
-  height: 100% !important;
-}
 #journey .jlogo img,
 #journey .jlogo svg {
   width: 100%;
   height: 100%;
   object-fit: contain;
 }
-[data-theme="dark"] #journey .jlogo .jmono {
+#journey .jlogo:is([data-brand="JavaScript"], [data-brand="TypeScript"]) img {
+  border-radius: 12%;
+}
+#journey .jlogo[data-brand="AWS"] {
+  width: 1.55em;
+}
+[data-theme="dark"] #journey [data-tone="ink"] img {
   filter: invert(1);
+}
+[data-theme="dark"] #journey [data-tone="aws"] img {
+  content: url(/icons/tech/aws-dark.svg);
+}
+[data-theme="dark"] #journey [data-tone="paper"] img {
+  background: white;
+  border-radius: 3px;
 }
 #journey .lens-nav-button .jlogo {
   width: 22px;
   height: 22px;
-  opacity: 0.72;
+  font-size: 16px;
   transition:
     opacity 0.22s,
     transform 0.22s;
@@ -183,6 +190,7 @@
 #journey .lens-title .jlogo {
   width: 38px;
   height: 38px;
+  font-size: 32px;
 }
 #journey .lens-title h3 {
   font-size: clamp(25px, 3vw, 34px);
@@ -226,6 +234,7 @@
   color: var(--content);
 }
 #journey .lens-tech .jlogo {
+  font-size: 19px;
   width: 19px;
   height: 19px;
 }
@@ -258,10 +267,13 @@
   font-size: 12px;
   min-height: 30px;
 }
-#journey .lens-project img {
+#journey .lens-project .jlogo {
   width: 20px;
   height: 20px;
-  border-radius: 3px;
+}
+#journey .lens-project [data-brand="KSEB TSM"] {
+  width: 68px;
+  height: 28px;
 }
 #journey .lens-local {
   margin-top: 17px;
@@ -504,6 +516,7 @@
     font-size: 24px;
   }
   #journey .lens-title .jlogo {
+    font-size: 26px;
     width: 33px;
     height: 33px;
   }

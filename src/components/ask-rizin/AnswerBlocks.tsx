@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import type { AnswerBlock } from "@/lib/ask-rizin/blocks";
 import type { Reference } from "@/lib/ask-rizin/types";
 import { NameIcon, InlineNames } from "./InlineNames";
-import { lookupIcon } from "./iconRegistry";
+import { lookupIcon } from "../iconRegistry";
 type Item = { row: AnswerBlock["rows"][number]; source?: Reference };
 function LinkTo({
   source,

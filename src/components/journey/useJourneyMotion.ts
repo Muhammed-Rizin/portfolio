@@ -11,6 +11,14 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
+function activePosition(nav: HTMLElement) {
+  const station = nav
+    .querySelector(".lens-nav-button[aria-pressed=true] .lens-nav-icon")!
+    .getBoundingClientRect();
+  const origin = nav.getBoundingClientRect();
+  return { x: station.left - origin.left, y: station.top - origin.top };
+}
+
 export function useJourneyMotion(
   section: RefObject<HTMLElement | null>,
   selected: string,
@@ -37,12 +45,9 @@ export function useJourneyMotion(
       media.addEventListener("change", preference);
       const nav = root.querySelector<HTMLElement>(".lens-nav")!;
       const resize = new ResizeObserver(() => {
-        const icon = nav.querySelector<HTMLElement>(
-          "[aria-pressed=true] .lens-nav-icon",
-        )!;
+        const icon = activePosition(nav);
         gsap.set(nav.querySelector(".lens-cursor"), {
-          x: icon.offsetLeft + icon.parentElement!.offsetLeft,
-          y: icon.offsetTop + icon.parentElement!.offsetTop,
+          ...icon,
           opacity: 1,
           overwrite: true,
         });
@@ -105,14 +110,9 @@ export function useJourneyMotion(
   useGSAP(
     () => {
       const root = section.current!;
-      const icon = root.querySelector<HTMLElement>(
-        ".lens-nav-button[aria-pressed=true] .lens-nav-icon",
-      )!;
-      const button = icon.parentElement!;
       const start = previous.current;
       gsap.to(".lens-cursor", {
-        x: icon.offsetLeft + button.offsetLeft,
-        y: icon.offsetTop + button.offsetTop,
+        ...activePosition(root.querySelector<HTMLElement>(".lens-nav")!),
         opacity: 1,
         duration: !start || reduced ? 0 : 0.44,
         ease: "power3.out",

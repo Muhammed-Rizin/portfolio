@@ -21,6 +21,17 @@ const images: Record<string, string> = {
   postman: "/icons/ask/postman.png",
   "VS Code": "/icons/ask/vscode.png",
   "Oracle Cloud": "/icons/ask/oracle.png",
+  Razorpay: "/icons/tech/razorpay.png",
+  Discord: "/icons/tech/discord-icon.svg",
+  Telegram: "/icons/tech/telegram.svg",
+  PostgreSQL: "/icons/tech/postgresql.svg",
+  Python: "/icons/tech/python.svg",
+  JavaScript: "/icons/tech/javascript.svg",
+  Nginx: "/icons/tech/nginx.svg",
+  Git: "/icons/tech/git-icon.svg",
+  Angular: "/icons/tech/angular-icon.svg",
+  NestJS: "/icons/tech/nestjs.svg",
+  Ubuntu: "/icons/tech/ubuntu.svg",
   React: techIcon("react"),
   "Node.js": techIcon("node"),
   Express: techIcon("express"),
@@ -55,11 +66,8 @@ const images: Record<string, string> = {
   "Queen Mary University of London": issuerIcon("queen-mary.jpg"),
 };
 const marks: Record<string, string> = {
-  Razorpay: "razorpay",
   Twilio: "twilio",
   Cloudinary: "cloudinary",
-  Discord: "discord",
-  Telegram: "telegram",
   MCP: "modelcontextprotocol",
   TMDB: "themoviedatabase",
   "Clerk / OAuth": "clerk",
@@ -67,20 +75,13 @@ const marks: Record<string, string> = {
 
   WhatsApp: "whatsapp",
   Supabase: "supabase",
-  PostgreSQL: "postgresql",
-  Python: "python",
   FastAPI: "fastapi",
-  JavaScript: "javascript",
   "Next.js": "nextdotjs",
   "scikit-learn": "scikitlearn",
   Pandas: "pandas",
   Linux: "linux",
-  Nginx: "nginx",
-  Git: "git",
   OpenAI: "openai",
-  Angular: "angular",
   Redis: "redis",
-  NestJS: "nestjs",
   "Socket.IO": "socketdotio",
   MySQL: "mysql",
   Vercel: "vercel",
@@ -92,7 +93,6 @@ const marks: Record<string, string> = {
   Cloudflare: "cloudflare",
   NgRx: "ngrx",
   "Three.js": "threedotjs",
-  Ubuntu: "ubuntu",
   GSAP: "greensock",
   Vite: "vite",
 };
@@ -134,7 +134,7 @@ type IconEntry =
   { src: string; tone?: "ink" | "aws" | "paper" } | { glyph: LucideIcon };
 const registry = new Map<string, IconEntry>();
 for (const [name, src] of Object.entries(images)) {
-  const tone = ["GitHub", "Instagram", "Medium", "X"].includes(name)
+  const tone = ["Express", "GitHub", "Instagram", "Medium", "X"].includes(name)
     ? "ink"
     : name === "AWS"
       ? "aws"

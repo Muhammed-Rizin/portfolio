@@ -38,3 +38,5 @@ pm2.png - https://pm2.keymetrics.io/favicon-96x96.png
 postman.png - https://www.postman.com/_mk-www-next/icons/android-chrome-192x192.png
 vscode.png - https://code.visualstudio.com/assets/favicon.ico
 wati.svg - https://www.wati.io/_astro/images/wati-icon.svg?v=2
+
+Journey technology SVGs: gilbarbara/logos (CC0). Razorpay mark: https://razorpay.com/favicon.png (Razorpay trademark).
