@@ -95,7 +95,9 @@
   }
 }
 
-.credentials a,
+.credentials a {
+  transition: color 0.16s ease-out;
+}
 .contact-line a {
   transition:
     color 0.16s ease-out,

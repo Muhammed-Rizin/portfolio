@@ -236,12 +236,15 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .technology-icon {
-    transition: transform 0.16s ease;
+    transition:
+      translate 0.16s ease,
+      scale 0.16s ease;
   }
   .core-tech .technology-icon:hover,
   .tech-layer button:is(:hover, :focus-visible) .technology-icon,
   .filters button:is(:hover, :focus-visible) .technology-icon {
-    transform: translateY(-2px) scale(1.08);
+    translate: 0 -2px;
+    scale: 1.08;
   }
 }
 
@@ -265,5 +268,43 @@
 
 .facts strong,
 .solved b {
+  display: inline-block;
   font-variant-numeric: tabular-nums;
+}
+
+/* The server markup stays readable if hydration stalls. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  [data-home-intro]
+    :is(
+      .hero-identity,
+      .hero .intro,
+      .hero-actions > *,
+      .hero-meta,
+      .about-grid > p,
+      .repo-row,
+      .credentials > *,
+      .contact-line
+    ) {
+    opacity: 0.55;
+    transform: translateY(7px);
+  }
+  [data-home-intro] .line-text {
+    opacity: 0.55;
+    transform: translateY(95%);
+  }
+  [data-home-intro] .stack-layer {
+    opacity: 0.6;
+    transform: translateY(6px) scale(0.96);
+  }
+  [data-home-intro] .core-tech > div > * {
+    opacity: 0.55;
+    transform: translateY(7px) scale(0.8);
+  }
+  [data-home-intro] :is(.facts > div:first-child strong, .solved b) {
+    opacity: 0;
+  }
+  [data-home-intro] .difficulty-bar {
+    transform-origin: left;
+    transform: scaleX(0);
+  }
 }

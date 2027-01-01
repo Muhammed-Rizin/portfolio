@@ -14,6 +14,15 @@ export default async function Home() {
   const content = await getPublishedPortfolio();
   return (
     <>
+      <script
+        dangerouslySetInnerHTML={{
+          __html: `if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+            const root = document.documentElement;
+            root.dataset.homeIntro = "";
+            setTimeout(() => delete root.dataset.homeIntro, 1200);
+          }`,
+        }}
+      />
       <Header
         links={[
           { href: "#about", label: "About" },
