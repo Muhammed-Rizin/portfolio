@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import type { Chapter, JourneyNode } from "@/lib/content/chapters";
 import { indexJourney } from "./graph";
 import { Applied, Mark, Technologies } from "./Marks";
@@ -32,7 +38,22 @@ function Branches({ nodes, path, select }: BranchProps) {
               }
             >
               <Mark node={node} />
-              <span className="lens-branch-name">{node.title}</span>
+              <span className="lens-branch-name">
+                {node.title}
+                {node.children && (
+                  <small>
+                    {node.children.length}{" "}
+                    {node.children.length === 1 ? "topic" : "topics"}
+                  </small>
+                )}
+              </span>
+              {!node.children && (
+                <ArrowUpRight
+                  className="lens-leaf"
+                  size={15}
+                  aria-hidden="true"
+                />
+              )}
               {node.children && (
                 <span className="lens-chevron">
                   <ChevronRight aria-hidden="true" />
@@ -246,16 +267,22 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
             </div>
           )}
           {related.length > 0 && (
-            <div className="lens-related">
+            <nav className="lens-related" aria-label="Connected to">
               <small>Connected to</small>
-              {related.map((target) => (
-                <button key={target.id} onClick={() => jump(target.id)}>
-                  <Mark node={target} />
-                  {target.title}
-                  <span aria-hidden="true">↗</span>
-                </button>
-              ))}
-            </div>
+              {related.map((target) => {
+                const root = graph.paths.get(target.id)![0] as Chapter;
+                return (
+                  <button key={target.id} onClick={() => jump(target.id)}>
+                    <Mark node={target} />
+                    <span>
+                      <small>{target === root ? root.date : root.title}</small>
+                      {target.title}
+                    </span>
+                    <ArrowRight aria-hidden="true" size={16} />
+                  </button>
+                );
+              })}
+            </nav>
           )}
         </div>
       </div>

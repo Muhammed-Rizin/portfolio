@@ -9,7 +9,7 @@
   align-items: center;
   flex: none;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-variant-numeric: tabular-nums;
 }
 #journey .lens-controls button {
@@ -174,7 +174,7 @@
   min-width: 0;
 }
 #journey .lens-meta {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   line-height: 1.4;
@@ -199,10 +199,10 @@
   font-weight: 650;
 }
 #journey .lens-description {
-  font-size: 14px;
-  line-height: 1.65;
+  font-size: clamp(14px, 1.4vw, 15px);
+  line-height: 1.6;
   color: var(--content);
-  max-width: 630px;
+  max-width: 66ch;
 }
 #journey .lens-flow {
   display: flex;
@@ -211,7 +211,7 @@
   gap: 6px;
   margin: 13px 0 2px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 #journey .lens-flow span:nth-child(odd) {
   font-weight: 550;
@@ -228,7 +228,7 @@
   align-items: center;
   gap: 6px;
   min-height: 44px;
-  font-size: 12px;
+  font-size: 13px;
   padding: 0;
   font-weight: 500;
   color: var(--content);
@@ -247,10 +247,10 @@
 }
 #journey .lens-local-label,
 #journey .lens-applied small,
-#journey .lens-related small {
+#journey .lens-related > small {
   display: block;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   font-weight: 550;
   margin-bottom: 5px;
 }
@@ -264,7 +264,7 @@
   display: flex;
   align-items: center;
   gap: 6px;
-  font-size: 12px;
+  font-size: 13px;
   min-height: 30px;
 }
 #journey .lens-project .jlogo {
@@ -298,7 +298,7 @@
   min-height: 44px;
   padding: 0;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
   text-align: right;
 }
 #journey .lens-parent[hidden] {
@@ -310,99 +310,66 @@
   margin: 0;
   min-width: 0;
 }
-#journey .lens-tree li {
-  position: relative;
-  margin: 0;
-  padding: 0 0 0 16px;
-  min-width: 0;
-}
-#journey .lens-tree li:before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 23px;
-  width: 13px;
-  height: 1px;
-  background: var(--line);
-  transition: background 0.25s;
-}
-#journey .lens-tree li:after {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: var(--line);
-  transition: background 0.25s;
-}
-#journey .lens-tree li:last-child:after {
-  bottom: auto;
-  height: 23px;
-}
-#journey .lens-tree li.on-path:before,
-#journey .lens-tree li.on-path:after {
-  background: var(--text);
-}
 #journey .lens-tree .lens-tree {
-  margin-left: 11px;
-  padding-left: 9px;
+  margin-inline-start: clamp(10px, 2vw, 24px);
 }
-#journey .lens-branch {
-  width: 100%;
-  min-height: 46px;
-  display: flex;
+#journey .lens-tree li {
+  margin: 3px 0;
+}
+#journey .lens-branch,
+#journey .lens-related button {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 18px;
   align-items: center;
-  gap: 9px;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 10px;
+  border-radius: 8px;
   text-align: left;
-  padding: 0 5px;
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--muted);
-  line-height: 1.3;
-  transition: color 0.22s;
-}
-#journey .lens-branch .jlogo {
-  width: 22px;
-  height: 22px;
+  color: var(--content);
+  font-weight: 550;
+  font-size: 14px;
+  line-height: 1.35;
   transition:
-    transform 0.22s,
-    opacity 0.22s;
-  opacity: 0.84;
+    background-color 180ms,
+    color 180ms;
+}
+#journey .lens-branch:hover,
+#journey .lens-related button:hover,
+#journey .lens-branch[aria-expanded="true"] {
+  background: var(--surface);
+  color: var(--text);
 }
 #journey .lens-branch[aria-pressed="true"] {
-  color: var(--text);
+  background: var(--select);
   font-weight: 650;
-}
-#journey .lens-branch[aria-pressed="true"] .jlogo {
-  transform: scale(1.12);
-  opacity: 1;
-}
-#journey .lens-branch[aria-pressed="true"] .lens-branch-name {
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 5px;
+  color: var(--text);
 }
 #journey .lens-branch-name {
-  flex: 1;
-  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px 10px;
   overflow-wrap: anywhere;
 }
-#journey .lens-chevron {
-  display: grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  flex: none;
-  transition: transform 0.3s cubic-bezier(0.22, 0.8, 0.22, 1);
+#journey .lens-branch-name small,
+#journey .lens-related small {
+  font-size: 12px;
+  font-weight: 500;
   color: var(--muted);
 }
+#journey .lens-chevron,
+#journey .lens-leaf,
+#journey .lens-related button > svg {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  transition: transform 250ms ease;
+}
 #journey .lens-chevron svg {
-  width: 14px;
-  height: 14px;
-  stroke: currentColor;
-  stroke-width: 1.7;
-  fill: none;
+  width: 17px;
+  height: 17px;
 }
 #journey .lens-branch[aria-expanded="true"] .lens-chevron {
   transform: rotate(90deg);
@@ -426,43 +393,39 @@
   min-width: 0;
 }
 #journey .lens-related {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0 13px;
-  margin-top: 12px;
-  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 228px), 1fr));
+  gap: 5px 12px;
+  margin-top: 18px;
+  max-width: 640px;
 }
-#journey .lens-related:empty {
-  display: none;
-}
-#journey .lens-related small {
-  flex-basis: 100%;
-  margin-bottom: 0;
+#journey .lens-related > small {
+  grid-column: 1 / -1;
+  margin: 0;
 }
 #journey .lens-related button {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  text-align: left;
-  padding: 0;
-  min-height: 44px;
-  font-size: 12px;
-  line-height: 1.3;
-  color: var(--content);
+  background: var(--surface);
+  font-size: 13px;
+  min-height: 56px;
+  overflow-wrap: anywhere;
 }
-#journey .lens-related button .jlogo {
-  width: 19px;
-  height: 19px;
+#journey .lens-related button small {
+  display: block;
+  margin-bottom: 2px;
 }
-#journey .lens-related button:hover,
+#journey .lens-related button:hover {
+  background: var(--select);
+}
+#journey .lens-related button:is(:hover, :focus-visible) > svg {
+  transform: translateX(3px);
+}
 #journey .lens-parent:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
 #journey .lens-nav-button:focus-visible,
 #journey .lens-branch:focus-visible {
-  outline-offset: 2px;
+  outline-offset: -2px;
 }
 @media (max-width: 760px) {
   #journey .section-head {
@@ -534,16 +497,6 @@
   #journey .lens-nav-button b {
     font-size: 10.5px;
   }
-  #journey .lens-tree li {
-    padding-left: 12px;
-  }
-  #journey .lens-tree li:before {
-    width: 9px;
-  }
-  #journey .lens-tree .lens-tree {
-    margin-left: 6px;
-    padding-left: 4px;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   #journey * {
@@ -561,7 +514,7 @@
   outline-offset: 4px;
 }
 #journey .lens-children > div {
-  padding-inline: 4px;
+  padding-inline: 3px;
 }
 #journey .lens-tech:focus-visible {
   outline-offset: 0;

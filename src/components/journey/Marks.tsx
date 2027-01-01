@@ -1,5 +1,17 @@
 import Image from "next/image";
-import { FileText, GitBranch, Network, SquareTerminal } from "lucide-react";
+import {
+  BrainCircuit,
+  ChartNoAxesCombined,
+  Database,
+  FolderOpen,
+  MessagesSquare,
+  ShoppingCart,
+  Workflow,
+  FileText,
+  GitBranch,
+  Network,
+  SquareTerminal,
+} from "lucide-react";
 import type { JourneyNode } from "@/lib/content/chapters";
 import { lookupIcon } from "../iconRegistry";
 import type { Systems } from "@/lib/content/systems";
@@ -34,6 +46,17 @@ const brands: Record<string, string> = {
   telegram: "Telegram",
   discord: "Discord",
 };
+const concepts: Record<string, typeof FileText> = {
+  hufiko: ShoppingCart,
+  "learning-ml": BrainCircuit,
+  land: ChartNoAxesCombined,
+  prep: Database,
+  model: ChartNoAxesCombined,
+  multi: Network,
+  persistent: FolderOpen,
+  connected: MessagesSquare,
+  skills: Workflow,
+};
 const appliedIcons: Record<string, string> = {
   "VCMS (ongoing)": "VCMS",
   Sulaiman: "OpenClaw",
@@ -58,13 +81,14 @@ export function Mark({ node }: { node: JourneyNode }) {
   const brand = brands[node.id];
   if (brand) return <Logo name={brand} />;
   const Glyph =
-    node.symbol === "network"
+    concepts[node.id] ??
+    (node.symbol === "network"
       ? Network
       : node.symbol === "terminal"
         ? SquareTerminal
         : node.children
           ? GitBranch
-          : FileText;
+          : FileText);
   return (
     <span className="jlogo" aria-hidden="true">
       <Glyph strokeWidth={1.6} />

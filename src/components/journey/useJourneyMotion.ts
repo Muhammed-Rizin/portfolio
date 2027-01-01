@@ -154,10 +154,12 @@ export function useJourneyMotion(
         clearProps: "opacity,transform",
       });
       if (root.querySelector(".lens-related"))
-        gsap.from(".lens-related", {
+        gsap.from(".lens-related button", {
+          x: index < start.index ? -8 : 8,
+          stagger: 0.035,
           opacity: 0.2,
           duration: 0.24,
-          clearProps: "opacity",
+          clearProps: "opacity,transform",
         });
     },
     { scope: section, dependencies: [selected, reduced], revertOnUpdate: true },
