@@ -1,9 +1,10 @@
 import Image from "next/image";
-import { ArrowUpRight, BookMarked, Folder, Award } from "lucide-react";
+import { ArrowUpRight, Folder, Award } from "lucide-react";
 import type { ReactNode } from "react";
 import type { AnswerBlock } from "@/lib/ask-rizin/blocks";
 import type { Reference } from "@/lib/ask-rizin/types";
 import { NameIcon, InlineNames } from "./InlineNames";
+import { lookupIcon } from "./iconRegistry";
 type Item = { row: AnswerBlock["rows"][number]; source?: Reference };
 function LinkTo({
   source,
@@ -62,7 +63,7 @@ function Project({ row, source }: Item) {
 function Repository({ row, source }: Item) {
   return (
     <li className="ask-repository">
-      <BookMarked aria-hidden="true" />
+      <NameIcon name="GitHub" />
       <div>
         <LinkTo source={source}>
           <strong>{row.title}</strong> <ArrowUpRight />
@@ -70,7 +71,11 @@ function Repository({ row, source }: Item) {
         <p>
           <InlineNames text={row.description} />
         </p>
-        {row.subtitle && <small>{row.subtitle}</small>}
+        {row.subtitle && (
+          <small>
+            <InlineNames text={row.subtitle} />
+          </small>
+        )}
       </div>
     </li>
   );
@@ -96,9 +101,11 @@ function IntegrationGroup({ row }: Item) {
       <ul>
         {row.services?.map((s) => (
           <li key={s.name}>
-            <span aria-hidden="true">
-              <NameIcon name={s.name} />
-            </span>
+            {lookupIcon(s.name) && (
+              <span aria-hidden="true">
+                <NameIcon name={s.name} />
+              </span>
+            )}
             <div>
               <strong>
                 {s.name === "tawk.to" ? (
@@ -169,7 +176,9 @@ const components = {
   responsibilities: ({ row }: Item) => (
     <li className="ask-services">
       <h3>{row.title}</h3>
-      <p>{row.description}</p>
+      <p>
+        <InlineNames text={row.description} />
+      </p>
     </li>
   ),
   statistics: Statistics,

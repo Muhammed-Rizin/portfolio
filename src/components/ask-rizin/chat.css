@@ -481,6 +481,16 @@
   gap: 10px;
   align-items: start;
 }
+.ask-repository > img {
+  width: 18px;
+  height: 18px;
+  justify-self: center;
+}
+[data-theme="dark"] .ask-paper-icon {
+  background: white;
+  padding: 1px;
+  border-radius: 3px;
+}
 .ask-results img {
   object-fit: contain;
 }
@@ -530,12 +540,10 @@
   place-items: center;
   margin-top: 3px;
 }
-.ask-services li > span:empty {
-  display: none;
+.ask-services li:has(> div:only-child) {
+  display: block;
 }
-.ask-services li:has(> span:empty) {
-  grid-template-columns: minmax(0, 1fr);
-}
+.ask-services li > span > svg,
 .ask-services li > span > img {
   width: 16px;
   height: 16px;

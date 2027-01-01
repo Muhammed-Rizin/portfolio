@@ -22,3 +22,19 @@ KSEB wordmark for PM E-Drive and TSM, supplied by the portfolio owner for projec
 Ask Rizin inline brand icons in public/icons/ask are from Simple Icons 15.10.0 (https://github.com/simple-icons/simple-icons/tree/15.10.0), distributed under CC0-1.0. Brand names and marks belong to their respective owners.
 
 Tawk.to brand icon (public/icons/ask/tawk.png): https://www.tawk.to/icon.png - property of tawk.to. Used for identification.
+
+Additional Ask Rizin site icons in public/icons/ask belong to their respective owners. Used for identification.
+antigravity.svg - https://antigravity.google/favicon.svg
+claude.png - https://claude.com/icon.png
+cursor.png - https://cursor.com/marketing-static/icon-192x192-light.png
+easebuzz.png - https://easebuzz.in/static/base/assets_aug_2021/img/easebuzz/home/favicon.ico
+manipal.png - https://jaipur.manipal.edu/favicon.ico
+myfatoorah.png - https://www.myfatoorah.com/wp-content/uploads/2024/10/Artboard-1@MF-32x32.png
+openclaw.png - https://openclaw.ai/favicon-32.png
+openrouter.png - https://openrouter.ai/favicon/glyph.png
+oracle.png - https://cloud.oracle.com/favicon.ico
+payu.png - https://payu.in/favicon.ico
+pm2.png - https://pm2.keymetrics.io/favicon-96x96.png
+postman.png - https://www.postman.com/_mk-www-next/icons/android-chrome-192x192.png
+vscode.png - https://code.visualstudio.com/assets/favicon.ico
+wati.svg - https://www.wati.io/_astro/images/wati-icon.svg?v=2
