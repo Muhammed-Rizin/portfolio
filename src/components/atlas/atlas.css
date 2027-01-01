@@ -118,7 +118,7 @@
   text-align: left;
 }
 .inspector-content.changed {
-  animation: inspector-in 0.32s ease-out;
+  animation: inspector-in 0.25s ease-out;
 }
 @keyframes inspector-in {
   from {
@@ -242,10 +242,16 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .traces path {
-    transition: opacity 0.2s ease-out;
+    transition: opacity 0.14s ease-out;
   }
-  .filtered-projects {
-    animation: filter-in 0.34s ease-out;
+  .filtered-projects > * {
+    animation: filter-in 0.25s ease-out backwards;
+  }
+  .filtered-projects > :nth-child(2) {
+    animation-delay: 45ms;
+  }
+  .filtered-projects > :nth-child(n + 3) {
+    animation-delay: 90ms;
   }
   @keyframes filter-in {
     from {

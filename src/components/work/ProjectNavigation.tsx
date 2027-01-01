@@ -28,12 +28,32 @@ export function ProjectNavigation({
     if (!entry) return;
     entry.open = true;
     entry.querySelector("summary")?.focus({ preventScroll: true });
+    const title = entry.querySelector("strong");
+    let frame = 0;
+    const started = performance.now();
+    let last = window.scrollY;
+    let stable = 0;
+    function settle() {
+      if (!entry?.open || !entry.querySelector("summary:focus")) return;
+      stable = last === window.scrollY ? stable + 1 : 0;
+      last = window.scrollY;
+      if (performance.now() - started > 2500) return;
+      if (stable >= 5 && !entry.getAnimations().length)
+        title?.setAttribute("data-arrived", "");
+      else frame = requestAnimationFrame(settle);
+    }
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      frame = requestAnimationFrame(settle);
     entry.scrollIntoView({
       block: "start",
       behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
         ? "instant"
         : "smooth",
     });
+    return () => {
+      cancelAnimationFrame(frame);
+      title?.removeAttribute("data-arrived");
+    };
   }, [request]);
 
   useEffect(() => {

@@ -8,10 +8,12 @@ import {
 } from "react";
 import { RotateCcw, CreditCard, ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import type { Project, Systems } from "@/lib/content/systems";
 import { Icon } from "../home/Icon";
 import { ProjectIcon } from "../work/ProjectIcon";
 import "./atlas.css";
+gsap.registerPlugin(ScrollTrigger);
 const zones = {
   energy: "Energy & infrastructure",
   education: "Education & careers",
@@ -110,7 +112,7 @@ export function Atlas({
       { height, overflow: "clip" },
       {
         height: results.offsetHeight,
-        duration: 0.36,
+        duration: 0.25,
         ease: "sine.inOut",
         clearProps: "height,overflow",
       },
@@ -173,20 +175,28 @@ export function Atlas({
   useLayoutEffect(() => {
     const root = board.current;
     if (!root) return;
-    const timeline = gsap.timeline();
+    const initial =
+      selectionCount === 0 &&
+      !reduced &&
+      root.clientWidth > 0 &&
+      !root.dataset.entered;
+    const timeline = gsap.timeline({ paused: initial });
     root
       .querySelectorAll("[data-connected]")
       .forEach((node) => node.removeAttribute("data-connected"));
     let stagger = 0;
-    const animate = selectionCount > 0 && !reduced && root.clientWidth > 0;
+    const animate = !reduced && root.clientWidth > 0;
     edges.forEach((edge) => {
       const path = root.querySelector<SVGPathElement>(
         `[data-edge="${edge.id}"]`,
       )!;
       if (edge.project !== choice && edge.tech !== choice) {
-        delete path.dataset.source;
+        if (path.dataset.source) {
+          delete path.dataset.source;
+        }
         return;
       }
+      const shared = !!path.dataset.source;
       const fromProject = edge.project === choice;
       path.dataset.source = fromProject ? "project" : "tech";
       const curve = geometry.current.get(edge.id);
@@ -200,19 +210,36 @@ export function Atlas({
           ? `[data-tech="${edge.tech}"]`
           : `[data-project="${edge.project}"]`,
       );
+      if (shared && !initial) {
+        path.setAttribute("stroke-dashoffset", "0");
+        node?.setAttribute("data-connected", "");
+        return;
+      }
       timeline.fromTo(
         path,
         { attr: { "stroke-dashoffset": 1 } },
         {
           attr: { "stroke-dashoffset": 0 },
-          duration: animate ? 0.78 : 0,
+          duration: animate ? (initial ? 0.65 : 0.52) : 0,
           ease: "sine.inOut",
           onComplete: () => node?.setAttribute("data-connected", ""),
         },
-        animate ? stagger++ * 0.065 : 0,
+        animate ? stagger++ * 0.05 : 0,
       );
     });
+    const trigger = initial
+      ? ScrollTrigger.create({
+          trigger: root,
+          start: "top 88%",
+          once: true,
+          onEnter: () => {
+            root.dataset.entered = "true";
+            timeline.play();
+          },
+        })
+      : null;
     return () => {
+      trigger?.kill();
       timeline.kill();
     };
   }, [choice, edges, reduced, selectionCount]);

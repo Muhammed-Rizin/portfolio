@@ -101,3 +101,30 @@
     }
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .case[open] .case-body > :is(p, ul, h3) {
+    animation: case-copy 0.2s ease-out backwards;
+  }
+  .case[open] .case-body :is(ul, h3:first-of-type) {
+    animation-delay: 40ms;
+  }
+  .case[open] .case-body :is(p:last-of-type, h3:last-of-type) {
+    animation-delay: 80ms;
+  }
+  @keyframes case-copy {
+    from {
+      opacity: 0.25;
+      transform: translateY(5px);
+    }
+  }
+  .case summary strong[data-arrived] {
+    animation: arrival 0.65s ease-out;
+  }
+  @keyframes arrival {
+    0%,
+    42% {
+      color: var(--trace);
+    }
+  }
+}
