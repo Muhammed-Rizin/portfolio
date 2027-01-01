@@ -181,7 +181,7 @@ export const chapters: Chapter[] = [
     title: "Enterprise & Distributed Systems",
     desc: "I led system design and phased infrastructure delivery. For VCMS, I designed a microservices architecture using Docker and PostgreSQL.",
     tech: ["Docker", "PostgreSQL", "React", "Node.js"],
-    applied: ["KIAL Cargo", "KSEB TSM", "VCMS (ongoing)"],
+    applied: ["KIAL Cargo", "KSEB TSM", "VCMS"],
     related: ["ownership", "infrastructure", "frontier"],
     children: [
       {
