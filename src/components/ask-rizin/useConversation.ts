@@ -1,3 +1,4 @@
+import { textReveal } from "./reveal";
 import type { AnswerBlock } from "@/lib/ask-rizin/blocks";
 import { useState, useEffect, useRef } from "react";
 import { dataFrames } from "@/lib/ask-rizin/stream";
@@ -49,7 +50,9 @@ export function useConversation(open: boolean) {
         notice: "",
       },
     ]);
-    let frameId: number | undefined;
+    const reveal = textReveal((text) => {
+      if (request.current === ac) updateLast({ text });
+    }, ac.signal);
     let answer = "",
       completed = false;
     try {
@@ -82,16 +85,14 @@ export function useConversation(open: boolean) {
           });
         if (event.type === "delta") {
           answer += event.text;
-          if (frameId === undefined)
-            frameId = requestAnimationFrame(() => {
-              frameId = undefined;
-              if (request.current === ac) updateLast({ text: answer });
-            });
+          reveal.append(event.text);
         }
         if (event.type === "done") completed = true;
         if (event.type === "error") throw new Error();
       }
       if (!completed) throw new Error();
+      await reveal.flush();
+      ac.signal.throwIfAborted();
     } catch {
       if (request.current === ac)
         updateLast({
@@ -102,9 +103,9 @@ export function useConversation(open: boolean) {
               : "Couldn’t retrieve an answer.",
         });
     } finally {
-      if (frameId !== undefined) cancelAnimationFrame(frameId);
+      reveal.dispose();
       if (request.current === ac) {
-        updateLast({ text: answer });
+        updateLast({ text: ac.signal.aborted ? reveal.visibleText : answer });
         request.current = null;
         setBusy(false);
       }

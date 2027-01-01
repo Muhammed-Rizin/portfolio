@@ -21,8 +21,19 @@ export function AskRizinLauncher() {
           setOpen(!open);
         }}
       >
-        <span>Ask Rizin</span>
-        {open ? <X /> : <i className="ask-launch-mark" aria-hidden="true" />}
+        {open ? (
+          <X aria-hidden="true" />
+        ) : (
+          <>
+            <i className="ask-launch-mark" aria-hidden="true" />
+            <span>Ask Rizin</span>
+            <i className="ask-signal" aria-hidden="true">
+              <b />
+              <b />
+              <b />
+            </i>
+          </>
+        )}
       </button>
       {loaded && (
         <Chat

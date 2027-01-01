@@ -27,15 +27,38 @@ export default function AskRizinChat({
   const { turns, busy, reset, ask, stop, updateLast } = useConversation(open);
   const last = turns.at(-1);
   const feed = useRef<HTMLDivElement>(null);
-  const pinned = useRef(true);
   const [session, setSession] = useState(0);
   useEffect(() => {
     const el = feed.current;
-    if (open && turns.length && pinned.current && el)
-      el.scrollTop = el.scrollHeight;
-  }, [turns, busy, open]);
+    const article = el?.querySelector<HTMLElement>("article:last-of-type");
+    if (!el || !article) return;
+    // Keep a newly submitted question in view as its reply grows. A reader's
+    // first scroll gesture takes ownership until another question is submitted.
+    function align() {
+      if (!el || !article) return;
+      const offset =
+        article.getBoundingClientRect().top -
+        el.getBoundingClientRect().top -
+        14;
+      if (offset > 1) el.scrollTop += offset;
+    }
+    align();
+    const resize = new ResizeObserver(align);
+    resize.observe(article);
+    const release = () => resize.disconnect();
+    el.addEventListener("wheel", release, { passive: true });
+    el.addEventListener("touchstart", release, { passive: true });
+    el.addEventListener("pointerdown", release);
+    el.addEventListener("keydown", release);
+    return () => {
+      resize.disconnect();
+      el.removeEventListener("wheel", release);
+      el.removeEventListener("touchstart", release);
+      el.removeEventListener("pointerdown", release);
+      el.removeEventListener("keydown", release);
+    };
+  }, [turns.length]);
   function submit(value: string, retry = false) {
-    pinned.current = true;
     void ask(value, retry);
   }
   return (
@@ -90,7 +113,6 @@ export default function AskRizinChat({
           title="New conversation"
           onClick={() => {
             reset();
-            pinned.current = true;
             setSession((n) => n + 1);
           }}
         >
@@ -100,17 +122,7 @@ export default function AskRizinChat({
           <X />
         </button>
       </header>
-      <div
-        className="ask-feed"
-        ref={feed}
-        aria-live="polite"
-        aria-busy={busy}
-        onScroll={(e) => {
-          const el = e.currentTarget;
-          pinned.current =
-            el.scrollHeight - el.scrollTop - el.clientHeight < 48;
-        }}
-      >
+      <div className="ask-feed" ref={feed} aria-live="polite" aria-busy={busy}>
         {turns.length ? (
           turns.map((turn, i) => (
             <Message
