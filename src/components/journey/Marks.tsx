@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect, useId } from "react";
+import { useId, useRef, useState, useEffect } from "react";
 import Image from "next/image";
 import {
   BrainCircuit,
@@ -98,14 +98,30 @@ export function Mark({ node }: { node: JourneyNode }) {
   );
 }
 
+export function Preview({ node }: { node: JourneyNode }) {
+  if (!node.children) return null;
+  const names =
+    node.preview ??
+    Array.from(
+      new Set(node.children.flatMap((item) => item.tech?.slice(0, 1) ?? [])),
+    ).slice(0, 3);
+  return (
+    <span className="lens-preview" aria-hidden="true">
+      {names.length
+        ? names.map((name) => <Logo key={name} name={name} />)
+        : node.children.length}
+    </span>
+  );
+}
+
 function Technology({ name }: { name: string }) {
   const id = atlas[name];
+  const hintId = useId();
   const hint = useRef<HTMLSpanElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const firstTouch = useRef(false);
-  const tooltipId = useId();
+
   const [visible, setVisible] = useState(false);
-  const [touchHint, setTouchHint] = useState(false);
 
   useEffect(() => {
     if (!visible) return;
@@ -159,10 +175,9 @@ function Technology({ name }: { name: string }) {
       ref={trigger}
       className="lens-tech"
       aria-label={name}
-      aria-describedby={id ? tooltipId : undefined}
+      aria-describedby={id ? hintId : undefined}
       onPointerEnter={(event) => {
         if (event.pointerType === "mouse") {
-          setTouchHint(false);
           setVisible(true);
         }
       }}
@@ -174,14 +189,12 @@ function Technology({ name }: { name: string }) {
           setVisible(false);
       }}
       onPointerDown={(event) => {
-        setTouchHint(event.pointerType !== "mouse");
         firstTouch.current = event.pointerType !== "mouse" && !visible;
       }}
       onFocus={() => setVisible(true)}
       onBlur={() => setVisible(false)}
       onKeyDown={() => {
         firstTouch.current = false;
-        setTouchHint(false);
       }}
       onClick={(event) => {
         if (firstTouch.current || !id) {
@@ -198,18 +211,19 @@ function Technology({ name }: { name: string }) {
       }}
     >
       <Logo name={name} />
+      {id && (
+        <span id={hintId} hidden>
+          Open in Systems Atlas
+        </span>
+      )}
       <span
         ref={hint}
-        id={tooltipId}
+
         role="tooltip"
         className="lens-tip"
         popover="manual"
       >
         {name}
-        {id &&
-          (touchHint
-            ? " - Tap again for Systems Atlas"
-            : " - Open in Systems Atlas")}
       </span>
     </button>
   );
@@ -231,6 +245,7 @@ export function Applied({ names }: { names: string[] }) {
       <small>Applied experience</small>
       <div className="lens-projects">
         {names.map((name) => {
+          const wordmark = name === "KSEB TSM";
           return (
             <span className="lens-project" key={name}>
               {name === "Learning projects" ? (
@@ -240,10 +255,10 @@ export function Applied({ names }: { names: string[] }) {
               ) : (
                 <Logo
                   name={appliedIcons[name] ?? name}
-                  label={name === "KSEB TSM" ? name : undefined}
+                  label={wordmark ? "KSEB" : undefined}
                 />
               )}
-              {name !== "KSEB TSM" && name}
+              {wordmark ? "TSM" : name}
             </span>
           );
         })}

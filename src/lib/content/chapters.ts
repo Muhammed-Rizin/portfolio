@@ -4,6 +4,7 @@ export interface JourneyNode {
   desc: string;
   symbol?: "network" | "terminal" | "file";
   tech?: string[];
+  preview?: string[];
   children?: JourneyNode[];
   independent?: boolean;
 }
@@ -25,6 +26,7 @@ export const chapters: Chapter[] = [
     children: [
       {
         id: "learning",
+        preview: ["Node.js", "Angular", "MongoDB"],
         title: "Learning projects",
         desc: "I built full-stack applications to learn how a request travels from the interface through the server to the database.",
         tech: ["JavaScript", "Node.js", "MongoDB"],
@@ -84,6 +86,7 @@ export const chapters: Chapter[] = [
     children: [
       {
         id: "cloud",
+        preview: ["AWS", "Ubuntu", "Git"],
         title: "Cloud & automation",
         desc: "I worked on both sides of a release, preparing the application for deployment and maintaining the servers that ran it.",
         tech: ["AWS", "Nginx", "Git"],
@@ -116,6 +119,7 @@ export const chapters: Chapter[] = [
     children: [
       {
         id: "agents",
+        preview: ["Cursor", "Codex", "Claude"],
         title: "Agentic development",
         desc: "I used coding agents to plan and implement changes, refactor code and review the results.",
         tech: ["OpenAI", "Git"],
@@ -234,6 +238,7 @@ export const chapters: Chapter[] = [
     children: [
       {
         id: "sulaiman",
+        preview: ["OpenClaw", "Telegram", "Discord"],
         title: "Sulaiman / OpenClaw",
         desc: "I used OpenClaw to coordinate specialist agents, keep their workspaces separate and connect them to a central assistant.",
         tech: ["OpenClaw", "OpenRouter", "MCP"],
@@ -274,11 +279,59 @@ export const chapters: Chapter[] = [
   },
 ];
 export const connections = [
-  ["agents", "sulaiman"],
-  ["context", "persistent"],
-  ["mcp", "sulaiman"],
-  ["skills", "sulaiman"],
-  ["cloud", "connected"],
-  ["ownership", "multi"],
-  ["infrastructure", "distributed"],
+  [
+    "agents",
+    "sulaiman",
+    "Agent workflows extend into multi-agent orchestration",
+  ],
+  [
+    "context",
+    "persistent",
+    "Context engineering informs persistent agent memory",
+  ],
+  ["mcp", "sulaiman", "MCP connects the assistant to external tools"],
+  [
+    "skills",
+    "sulaiman",
+    "Reusable skills guide the assistant\u2019s workflows",
+  ],
+  ["cloud", "connected", "Deployment automation supports connected services"],
+  [
+    "ownership",
+    "multi",
+    "System design extends to coordinating multiple agents",
+  ],
+  [
+    "infrastructure",
+    "distributed",
+    "Cloud infrastructure supports distributed services",
+  ],
+  [
+    "beginning",
+    "production",
+    "Learning projects led to production development",
+  ],
+  [
+    "production",
+    "ownership",
+    "CRM ownership shaped later architecture decisions",
+  ],
+  [
+    "transactions",
+    "ownership",
+    "Payment workflows required clear service boundaries",
+  ],
+  [
+    "transactions",
+    "distributed",
+    "Transaction verification across service boundaries",
+  ],
+  ["ownership", "distributed", "System design across distributed services"],
+  ["infrastructure", "agentic", "Automation for agent-assisted development"],
+  ["agentic", "frontier", "From coding agents to personal orchestration"],
+  [
+    "distributed",
+    "frontier",
+    "Distributed coordination across autonomous agents",
+  ],
 ] as const;
