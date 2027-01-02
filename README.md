@@ -33,9 +33,11 @@ Install the Prettier extension (`esbenp.prettier-vscode`) to use the workspace�
 ## Application
 
 - Next.js App Router, React, strict TypeScript, Tailwind CSS 4 and feature-specific CSS. The public routes prerender their content during the build.
-- A light-first theme, locally bundled Geist and an SVG brand mark shared by the homepage and résumé navigation.
-- GSAP and ScrollTrigger animate the engineering stack and milestone route. GSAP handles Atlas inspector transitions. Interactive sections respect reduced motion.
-- The Atlas opens on React and shares project records, official local icons and documented technology relationships with the work disclosures. Only KIAL Cargo and KSEB PM E-Drive expose public live-project links. On phones the Atlas becomes a technology filter with links to individual case studies.
+- Both themes use locally hosted Instrument Sans and the same SVG identity in the hero, contact area and résumé viewer. The Atlas keeps its dark canvas in either theme.
+- The hero renders its signal field as server-generated SVG. Desktop wheel smoothing uses Lenis on the GSAP ticker. ScrollTrigger coordinates section entrances, Journey playback and Atlas connections. [Motion guidelines](PORTFOLIO_MOTION_GUIDELINES.md)
+- Selected work opens with three featured projects. Use All to browse the complete catalog or filter by sector. Share a case study with `/#case-<project-id>`. Each case links its documented technologies to the Atlas.
+- Engineering Journey supports chapter selection, nested branches and connections between chapters. Use the arrow keys to move along the rail, or swipe it on touchscreens. Visitors who prefer reduced motion can select chapters manually.
+- The Atlas opens on React and shares project records, official local icons and documented technology relationships with Selected work. Only KIAL Cargo and KSEB PM E-Drive expose public live-project links. On phones the Atlas becomes a technology filter with links to individual case studies.
 - The static homepage uses dated activity snapshots. Ask Rizin refreshes public GitHub and LeetCode data on demand with daily revalidation. Failed lookups use dated local data and retry after a short cache interval.
 - The independent résumé viewer loads React-PDF and its worker on demand. Both original Letter pages render continuously with selectable text. The toolbar provides local zoom, fit-to-width, portfolio navigation and the approved Google Drive download. [View résumé](https://rizin.si/resume)
 
@@ -43,13 +45,13 @@ Install the Prettier extension (`esbenp.prettier-vscode`) to use the workspace�
 
 `src/lib/content/` contains the typed portfolio snapshot, milestones, projects, credentials, activity and résumé settings. The async `getPublishedPortfolio()` boundary is the integration point for a future published-content provider. Section components consume the snapshot through props.
 
-The Independent Lab component and records are retained for later publication. The footer lists credentials, issuer verification links and configured social profiles. Instagram and X appear when their optional profile fields are populated.
+The Independent Lab component and records are retained for later publication. The practice section groups GitHub and LeetCode activity with credentials and issuer verification links. The footer uses the configured social profiles. Instagram and X appear when their optional profile fields are populated.
 
 Store approved project media in `public/projects/`, technology and issuer artwork in `public/icons/`, and the portfolio mark in `public/brand/`. App Router metadata files supply favicons and social artwork. When replacing the résumé, update the same-origin PDF and the matching Drive links together. [Asset notices](THIRD_PARTY_NOTICES.txt)
 
 ## Ask Rizin
 
-The homepage loads the chat on first open. The server matches English and Malayalam questions against reviewed static facts in `src/lib/ask-rizin/facts.ts` and the published portfolio. The knowledge covers nine SRV projects, historical résumé metrics, independent work including Sulaiman, and learning versus production experience. Source updates are editorial changes in Git. No runtime Notion connection is required. Structured lists and navigation targets come from application records. The model can only supply display text. Profile links and factual lookups work without credentials. Eligible project questions use Cloudflare Workers AI with a 30-second deadline. If generation stops after text has appeared, the visitor can select the portfolio answer. Conversation history lives in tab memory.
+The Signal Guide launcher suggests topics based on the current section and loads the chat on first open. Selecting a question sends it through the existing Ask Rizin endpoint. The server matches English and Malayalam questions against reviewed static facts in `src/lib/ask-rizin/facts.ts` and the published portfolio. The knowledge covers nine SRV projects, historical résumé metrics, independent work including Sulaiman, and learning versus production experience. Source updates are editorial changes in Git. No runtime Notion connection is required. Structured lists and navigation targets come from application records. The model can only supply display text. Profile links and factual lookups work without credentials. Eligible project questions use Cloudflare Workers AI with a 30-second deadline. If generation stops after text has appeared, the visitor can select the portfolio answer. Conversation history lives in tab memory.
 
 Copy the empty keys from `.env.example` into `.env.local`. Set `ASK_RIZIN_ENABLED=true` and `ASK_RIZIN_MODEL=@cf/ibm-granite/granite-4.0-h-micro`. For generation, add `CF_ACCOUNT_ID` and a scoped Workers AI token as `CF_AI_TOKEN`. Restart the local server after changing settings. Keep the Cloudflare account on its free allocation.
 
