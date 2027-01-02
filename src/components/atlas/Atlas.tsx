@@ -40,30 +40,6 @@ export function Atlas({
   const [choice, setChoice] = useState("react");
   const atlas = useRef<HTMLElement>(null);
   const [origin, setOrigin] = useState<HTMLButtonElement | null>(null);
-  const visitFromJourney = useEffectEvent((event: Event) => {
-    const { id, origin } = (
-      event as CustomEvent<{ id: Tech["id"]; origin: HTMLButtonElement }>
-    ).detail;
-    choose(id);
-    setOrigin(origin);
-    atlas.current
-      ?.querySelectorAll<HTMLButtonElement>("[data-atlas-tech]")
-      .forEach((button) => {
-        if (button.dataset.atlasTech === id && button.getClientRects().length)
-          button.focus({ preventScroll: true });
-      });
-    atlas.current?.scrollIntoView({
-      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
-        ? "instant"
-        : "smooth",
-    });
-  });
-  useLayoutEffect(() => {
-    const section = atlas.current;
-    const visit = (event: Event) => visitFromJourney(event);
-    section?.addEventListener("journey-tech", visit);
-    return () => section?.removeEventListener("journey-tech", visit);
-  }, []);
   const [selectionCount, setSelectionCount] = useState(0);
   const inspector = useRef<HTMLDivElement>(null);
   const mobileResults = useRef<HTMLDivElement>(null);
@@ -101,6 +77,30 @@ export function Atlas({
     new Map<string, { fromProject: string; fromTech: string }>(),
   );
   const [reduced, setReduced] = useState(false);
+  const visitFromJourney = useEffectEvent((event: Event) => {
+    const { id, origin } = (
+      event as CustomEvent<{ id: Tech["id"]; origin: HTMLButtonElement }>
+    ).detail;
+    choose(id);
+    setOrigin(origin);
+    atlas.current
+      ?.querySelectorAll<HTMLButtonElement>("[data-atlas-tech]")
+      .forEach((button) => {
+        if (button.dataset.atlasTech === id && button.getClientRects().length)
+          button.focus({ preventScroll: true });
+      });
+    atlas.current?.scrollIntoView({
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  });
+  useLayoutEffect(() => {
+    const section = atlas.current;
+    const visit = (event: Event) => visitFromJourney(event);
+    section?.addEventListener("journey-tech", visit);
+    return () => section?.removeEventListener("journey-tech", visit);
+  }, []);
   useLayoutEffect(() => {
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(preference.matches);
@@ -208,14 +208,15 @@ export function Atlas({
       selectionCount === 0 &&
       !reduced &&
       root.clientWidth > 0 &&
-      !root.dataset.entered;
+      !root.dataset.entered &&
+      root.getBoundingClientRect().top >= innerHeight;
     const timeline = gsap.timeline({ paused: initial });
     const nodes = root.querySelectorAll(".atlas-node, .tech-layer button");
     if (initial) {
       timeline.from(nodes, {
-        opacity: 0.62,
-        duration: 0.24,
-        stagger: { amount: 0.18 },
+        opacity: 0.18,
+        duration: 0.45,
+        stagger: { amount: 0.24 },
         clearProps: "opacity",
       });
     }
@@ -269,7 +270,7 @@ export function Atlas({
     const trigger = initial
       ? ScrollTrigger.create({
           trigger: root,
-          start: "top bottom+=32",
+          start: "top 88%",
           once: true,
           onEnter: () => {
             root.dataset.entered = "true";
