@@ -25,7 +25,8 @@ export function Work({ projects }: { projects: Project[] }) {
               <small>{p.role}</small>
             </span>
             <span className="case-metric">
-              {p.metric} {p.metricLabel}
+              {p.metric && <strong>{p.metric}</strong>}
+              <small>{p.metricLabel}</small>
             </span>
             <Plus size={18} />
           </summary>
