@@ -8,7 +8,7 @@ import { About } from "@/components/home/About";
 import { Journey } from "@/components/journey/Journey";
 import { Activity } from "@/components/lab/Activity";
 import { ProjectNavigation } from "@/components/work/ProjectNavigation";
-import { Work } from "@/components/work/Work";
+
 import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
@@ -17,11 +17,11 @@ export default async function Home() {
     <>
       <Header
         links={[
+          { href: "#work", label: "Work" },
           { href: "#about", label: "About" },
           { href: "#journey", label: "Journey" },
           { href: "#activity", label: "Code" },
           { href: "#atlas", label: "Atlas" },
-          { href: "#work", label: "Work" },
           { href: "#contact", label: "Contact" },
           { href: "/resume", label: "Résumé" },
         ]}
@@ -29,12 +29,11 @@ export default async function Home() {
       <HomeMotion>
         <Person profile={content.profile} />
         <Hero profile={content.profile} ask={ask} />
-        <About profile={content.profile} />
-        <Journey chapters={content.chapters} />
-        <Activity data={content.activity} profile={content.profile} />
         <ProjectNavigation systems={content.systems}>
-          <Work projects={content.systems.projects} />
+          <About profile={content.profile} />
+          <Journey chapters={content.chapters} />
         </ProjectNavigation>
+        <Activity data={content.activity} profile={content.profile} />
         <Contact credentials={content.credentials} profile={content.profile} />
       </HomeMotion>
       {ask && <AskRizinLauncher />}

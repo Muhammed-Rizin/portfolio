@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SquarePen, X } from "lucide-react";
-import { focusPortfolio } from "./navigation";
+import { focusPortfolio } from "../navigation/focusPortfolio";
 import { Composer } from "./Composer";
 import { Topics } from "./Topics";
 import { Message } from "./Message";
@@ -10,9 +10,11 @@ import { useConversation } from "./useConversation";
 import "./chat.css";
 export default function AskRizinChat({
   open,
+  context,
   close,
   restore,
 }: {
+  context: string;
   open: boolean;
   close: () => void;
   restore: () => void;
@@ -63,6 +65,7 @@ export default function AskRizinChat({
   }
   return (
     <dialog
+      id="ask-dialog"
       className="ask-chat"
       data-open={open}
       ref={dialog}
@@ -106,7 +109,7 @@ export default function AskRizinChat({
         <span className="ask-mark" aria-hidden="true" />
         <div>
           <strong id="ask-title">Ask Rizin</strong>
-          <small>Portfolio assistant</small>
+          <small>Signal Guide</small>
         </div>
         <button
           aria-label="New conversation"
@@ -122,7 +125,13 @@ export default function AskRizinChat({
           <X />
         </button>
       </header>
-      <div className="ask-feed" ref={feed} aria-live="polite" aria-busy={busy}>
+      <div
+        className="ask-feed"
+        data-lenis-prevent=""
+        ref={feed}
+        aria-live="polite"
+        aria-busy={busy}
+      >
         {turns.length ? (
           turns.map((turn, i) => (
             <Message
@@ -132,7 +141,7 @@ export default function AskRizinChat({
             />
           ))
         ) : (
-          <Topics key={session} ask={submit} />
+          <Topics context={context} key={session} ask={submit} />
         )}
         {last && !busy && (
           <div className="ask-options ask-follow">
