@@ -1,11 +1,5 @@
 import type { Chapter } from "@/lib/content/chapters";
-import {
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type RefObject,
-} from "react";
+import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -20,11 +14,40 @@ function activePosition(nav: HTMLElement) {
   return { x: station.left - origin.left, y: station.top - origin.top };
 }
 
+export type SelectionSource =
+  "playback" | "chapter" | "expand" | "collapse" | "connected";
+
+function scrollToDetail(target: HTMLElement, instant: boolean) {
+  const header = document.querySelector(".masthead")!.getBoundingClientRect();
+  const origin = window.scrollY;
+  const destination = Math.max(
+    0,
+    Math.min(
+      origin + target.getBoundingClientRect().top - header.bottom - 12,
+      document.documentElement.scrollHeight - innerHeight,
+    ),
+  );
+  if (Math.abs(destination - origin) < 1) return;
+  if (instant) {
+    window.scrollTo({ top: destination, behavior: "instant" });
+    return;
+  }
+  const scroll = { top: origin };
+  return gsap.to(scroll, {
+    top: destination,
+    duration: 0.48,
+    ease: "power2.inOut",
+    onUpdate() {
+      window.scrollTo({ top: scroll.top, behavior: "instant" });
+    },
+  });
+}
+
 export function useJourneyMotion(
   section: RefObject<HTMLElement | null>,
   chapter: Chapter,
   index: number,
-  selected: string,
+  selection: { id: string; source: SelectionSource },
   advance: () => void,
 ) {
   const [playing, setPlaying] = useState(true);
@@ -33,12 +56,14 @@ export function useJourneyMotion(
   const clock = useRef<gsap.core.Tween | null>(null);
   const previousLayout = useRef<{
     height: number;
-    connected: boolean;
+    interrupted: boolean;
     panels: Map<string, number>;
+    links: string;
     x: number;
     y: number;
   } | null>(null);
   const previousIndex = useRef(index);
+  const measuredHeight = useRef(0);
   const gates = useRef({
     visible: false,
     hover: false,
@@ -59,7 +84,14 @@ export function useJourneyMotion(
       !document.hidden;
     clock.current?.paused(!running);
   }
-  function capture(connected: boolean) {
+  function refreshLayout() {
+    if (!gates.current.settled) return;
+    const height = section.current!.offsetHeight;
+    if (height === measuredHeight.current) return;
+    measuredHeight.current = height;
+    ScrollTrigger.refresh();
+  }
+  function capture() {
     const root = section.current!;
     const cursor = root.querySelector(".lens-cursor")!.getBoundingClientRect();
     const nav = root.querySelector(".lens-nav")!.getBoundingClientRect();
@@ -68,15 +100,16 @@ export function useJourneyMotion(
       if (!panel.inert || panel.offsetHeight)
         panels.set(panel.id, panel.offsetHeight);
     });
-    gates.current.settled = false;
     previousLayout.current = {
-      connected,
+      interrupted: !gates.current.settled,
       panels,
+      links: root.querySelector(".lens-links")?.textContent ?? "",
       height: root.querySelector(".lens-content")!.getBoundingClientRect()
         .height,
       x: cursor.left - nav.left,
       y: cursor.top - nav.top,
     };
+    gates.current.settled = false;
     clock.current?.pause();
   }
   function restart() {
@@ -95,15 +128,11 @@ export function useJourneyMotion(
         }
       }
       update();
-      const nav = root.querySelector<HTMLElement>(".lens-nav")!;
-      const resize = new ResizeObserver(() => {
-        gsap.set(nav.querySelector(".lens-cursor"), {
-          ...activePosition(nav),
-          opacity: 1,
-          overwrite: true,
-        });
-      });
-      resize.observe(nav);
+      // A panel tween changes the section on every frame. Refresh downstream
+      // triggers only when the final document geometry actually changes.
+      measuredHeight.current = root.offsetHeight;
+      const resize = new ResizeObserver(refreshLayout);
+      resize.observe(root);
       const visibility = ScrollTrigger.create({
         trigger: root,
         start: () =>
@@ -217,30 +246,70 @@ export function useJourneyMotion(
       const switched = index !== previousIndex.current;
       const direction = index >= previousIndex.current ? 1 : -1;
       previousIndex.current = index;
-      const cursor = nav.querySelector(".lens-cursor");
+      const cursor = nav.querySelector<HTMLElement>(".lens-cursor")!;
       const position = activePosition(nav);
+      const instant =
+        reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const { id, source } = selection;
+      const branch = root.querySelector<HTMLElement>("#toggle-" + id);
+      const connected = start && source === "connected";
+      const manual = start && (source === "chapter" || source === "expand");
+      const target =
+        connected || (manual && matchMedia("(max-width: 760px)").matches)
+          ? (branch ?? content)
+          : null;
+      if (connected) target?.focus({ preventScroll: true });
+
+      let scroll: gsap.core.Tween | undefined;
+      let cancelled = false;
+      function cancel() {
+        cancelled = true;
+        scroll?.kill();
+      }
       function settled() {
         gates.current.settled = true;
+        refreshLayout();
         sync();
+        if (target && !cancelled) scroll = scrollToDetail(target, instant);
       }
-      const target = start?.connected
-        ? (root.querySelector<HTMLElement>("#toggle-" + selected) ?? content)
-        : null;
-      target?.focus({ preventScroll: true });
-      // Measure the fully expanded path before applying any clipping or offsets.
-      const origin = window.scrollY;
-      const destination = target
-        ? Math.max(0, origin + target.getBoundingClientRect().top - 100)
-        : origin;
-      if (
-        reduced ||
-        !start ||
-        matchMedia("(prefers-reduced-motion: reduce)").matches
-      ) {
-        gsap.set(cursor, { ...position, opacity: 1 });
-        if (target) window.scrollTo({ top: destination, behavior: "instant" });
+
+      // Resize updates the destination, never the tween's current position.
+      cursor.style.opacity = "1";
+      const travel = { progress: 0 };
+      function draw() {
+        const t = travel.progress;
+        const x = start ? start.x + (position.x - start.x) * t : position.x;
+        const y = start ? start.y + (position.y - start.y) * t : position.y;
+        cursor.style.transform = `translate(${x}px, ${y}px)`;
+      }
+      const resize = new ResizeObserver(() => {
+        const next = activePosition(nav);
+        if (scroll && (next.x !== position.x || next.y !== position.y))
+          cancel();
+        Object.assign(position, next);
+        draw();
+      });
+      resize.observe(nav);
+      nav
+        .querySelectorAll(".lens-nav-button")
+        .forEach((button) => resize.observe(button));
+      if (target && !instant) {
+        window.addEventListener("wheel", cancel, { passive: true });
+        window.addEventListener("touchstart", cancel, { passive: true });
+        window.addEventListener("keydown", cancel);
+      }
+      function cleanup() {
+        resize.disconnect();
+        cancel();
+        window.removeEventListener("wheel", cancel);
+        window.removeEventListener("touchstart", cancel);
+        window.removeEventListener("keydown", cancel);
+      }
+      if (instant || !start) {
+        travel.progress = 1;
+        draw();
         settled();
-        return;
+        return cleanup;
       }
 
       const sequence = gsap.timeline({
@@ -251,38 +320,36 @@ export function useJourneyMotion(
         switched ||
         Math.hypot(start.x - position.x, start.y - position.y) > 0.5
       ) {
+        draw();
+        sequence.to(travel, { progress: 1, duration: 0.4, onUpdate: draw }, 0);
+      } else {
+        travel.progress = 1;
+        draw();
+      }
+      if (switched || start.interrupted) {
         sequence.fromTo(
-          cursor,
-          { x: start.x, y: start.y, opacity: 1 },
-          { ...position, duration: 0.4 },
+          content,
+          { height: start.height, overflow: "clip" },
+          {
+            height: content.offsetHeight,
+            duration: 0.45,
+            clearProps: "height,overflow",
+          },
           0,
         );
-      } else {
-        gsap.set(cursor, { ...position, opacity: 1 });
       }
       if (switched) {
-        sequence
-          .fromTo(
-            content,
-            { height: start.height, overflow: "clip" },
-            {
-              height: content.offsetHeight,
-              duration: 0.45,
-              clearProps: "height,overflow",
-            },
-            0,
-          )
-          .from(
-            ".lens-detail > *, .lens-local",
-            {
-              opacity: 0.35,
-              y: direction * 8,
-              duration: 0.28,
-              stagger: 0.035,
-              clearProps: "transform,opacity",
-            },
-            0,
-          );
+        sequence.from(
+          ".lens-detail > *, .lens-local",
+          {
+            opacity: 0.35,
+            y: direction * 8,
+            duration: 0.28,
+            stagger: 0.035,
+            clearProps: "transform,opacity",
+          },
+          0,
+        );
         const icons = content.querySelectorAll(".lens-detail .lens-tech");
         if (icons.length)
           sequence.from(
@@ -298,43 +365,55 @@ export function useJourneyMotion(
           );
       }
 
-      // Only animate changed panels so open parents keep their natural height.
-      const panels = Array.from(
-        content.querySelectorAll<HTMLElement>(".lens-panel"),
-      );
-      const heights = panels.map((panel) => panel.offsetHeight);
-      panels.forEach((panel, i) => {
-        const before = start.panels.get(panel.id) ?? 0;
-        if (before === heights[i]) return;
-        sequence.fromTo(
-          panel,
-          {
-            height: before,
-            opacity: before ? 1 : 0,
-            overflow: "clip",
-            gridTemplateRows: "1fr",
-          },
-          {
-            height: heights[i],
-            opacity: panel.inert ? 0 : 1,
-            duration: 0.34,
-            clearProps: "height,overflow,opacity,gridTemplateRows",
-          },
-          switched ? 0.1 : 0,
+      // The outer chapter owns height on switches. Within a chapter, animate
+      // the outermost changed branch and let its descendants size naturally.
+      if (!switched && !start.interrupted) {
+        const changing = new Set<HTMLElement>();
+        const panels = Array.from(
+          content.querySelectorAll<HTMLElement>(".lens-panel"),
         );
-        if (!panel.inert)
-          sequence.from(
-            panel.querySelector(".lens-copy"),
+        const heights = panels.map((panel) => panel.offsetHeight);
+        panels.forEach((panel, i) => {
+          const before = start.panels.get(panel.id) ?? 0;
+          const parent =
+            panel.parentElement!.closest<HTMLElement>(".lens-panel");
+          if (parent && (changing.has(parent) || parent.inert)) return;
+          if (before === heights[i]) return;
+          if (before && !panel.inert) return;
+          changing.add(panel);
+          sequence.fromTo(
+            panel,
             {
-              y: direction * 5,
-              duration: 0.28,
-              clearProps: "transform",
+              height: before,
+              opacity: before ? 1 : 0,
+              overflow: "clip",
+              gridTemplateRows: "1fr",
             },
-            switched ? 0.16 : 0,
+            {
+              height: heights[i],
+              opacity: panel.inert ? 0 : 1,
+              duration: 0.34,
+              clearProps: "height,overflow,opacity,gridTemplateRows",
+            },
+            0,
           );
-      });
+          if (!panel.inert)
+            sequence.from(
+              panel.querySelector(".lens-copy"),
+              {
+                y: direction * 5,
+                duration: 0.28,
+                clearProps: "transform",
+              },
+              0,
+            );
+        });
+      }
       const links = content.querySelectorAll(".lens-links button");
-      if (links.length)
+      if (
+        links.length &&
+        start.links !== content.querySelector(".lens-links")?.textContent
+      )
         sequence.from(
           links,
           {
@@ -347,46 +426,15 @@ export function useJourneyMotion(
           0,
         );
 
-      if (!target) return;
-      // Keep the scroll in the same timeline so a new selection cancels it.
-      const scroll = { top: origin };
-      const cancel = () => sequence.killTweensOf(scroll);
-      sequence.to(
-        scroll,
-        {
-          top: destination,
-          duration: 0.56,
-          ease: "power2.inOut",
-          onUpdate() {
-            window.scrollTo({ top: scroll.top, behavior: "instant" });
-          },
-        },
-        0,
-      );
-      window.addEventListener("wheel", cancel, { passive: true });
-      window.addEventListener("touchstart", cancel, { passive: true });
-      window.addEventListener("keydown", cancel);
-      return () => {
-        window.removeEventListener("wheel", cancel);
-        window.removeEventListener("touchstart", cancel);
-        window.removeEventListener("keydown", cancel);
-      };
+      if (!sequence.duration()) settled();
+      return cleanup;
     },
-    { scope: section, dependencies: [selected, reduced], revertOnUpdate: true },
+    {
+      scope: section,
+      dependencies: [selection, reduced],
+      revertOnUpdate: true,
+    },
   );
 
-  useEffect(() => {
-    const content = section.current!.querySelector(".lens-content")!;
-    let timer: number;
-    const observer = new ResizeObserver(() => {
-      clearTimeout(timer);
-      timer = window.setTimeout(() => ScrollTrigger.refresh(), 140);
-    });
-    observer.observe(content);
-    return () => {
-      observer.disconnect();
-      clearTimeout(timer);
-    };
-  }, [section]);
   return { capture, restart, playing, setPlaying, reduced, complete };
 }

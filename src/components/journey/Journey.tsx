@@ -5,7 +5,7 @@ import { ArrowUpRight, ChevronRight, Pause, Play } from "lucide-react";
 import type { Chapter, JourneyNode } from "@/lib/content/chapters";
 import { indexJourney } from "./graph";
 import { Applied, Clients, Mark, Technologies, Preview } from "./Marks";
-import { useJourneyMotion } from "./useJourneyMotion";
+import { useJourneyMotion, type SelectionSource } from "./useJourneyMotion";
 import "./journey.css";
 
 function Branches({
@@ -15,7 +15,7 @@ function Branches({
 }: {
   parent: JourneyNode;
   path: JourneyNode[];
-  select: (id: string) => void;
+  select: (id: string, opening: boolean) => void;
 }) {
   return (
     <ul className="lens-tree">
@@ -29,7 +29,7 @@ function Branches({
               id={"toggle-" + item.id}
               aria-controls={panel}
               aria-expanded={open}
-              onClick={() => select(open ? parent.id : item.id)}
+              onClick={() => select(open ? parent.id : item.id, !open)}
             >
               <Mark node={item} />
               <span>
@@ -120,35 +120,37 @@ function ChapterNavigation({
 
 export function Journey({ chapters }: { chapters: Chapter[] }) {
   const graph = useMemo(() => indexJourney(chapters), [chapters]);
-  const [selected, setSelected] = useState(chapters[0].id);
+  const [selection, setSelection] = useState<{
+    id: string;
+    source: SelectionSource;
+  }>({ id: chapters[0].id, source: "playback" });
+  const selected = selection.id;
   const path = graph.paths.get(selected)!;
 
   const current = chapters.findIndex((c) => c === path[0]);
   const chapter = chapters[current];
   const section = useRef<HTMLElement>(null);
   const { capture, playing, setPlaying, reduced, complete, restart } =
-    useJourneyMotion(section, chapter, current, selected, () => {
+    useJourneyMotion(section, chapter, current, selection, () => {
       const next = chapters[current + 1];
       if (next) change(next.id);
     });
   const related = graph.connected(path);
   const count = String(current + 1).padStart(2, "0");
-  function change(id: string, connected = false) {
-    if (id === selected) return;
-    capture(connected);
-    setSelected(id);
+  function change(id: string, source: SelectionSource = "playback") {
+    if (source !== "playback") setPlaying(false);
+    capture();
+    setSelection({ id, source });
   }
-  function select(id: string) {
-    setPlaying(false);
-    change(id);
+  function select(id: string, opening: boolean) {
+    change(id, opening ? "expand" : "collapse");
   }
   function chooseChapter(id: string) {
-    select(id);
+    change(id, "chapter");
     if (chapter.id === id) restart();
   }
   function jump(id: string) {
-    setPlaying(false);
-    change(id, true);
+    change(id, "connected");
   }
   return (
     <section
