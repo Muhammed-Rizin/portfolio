@@ -11,7 +11,16 @@ function activePosition(nav: HTMLElement) {
     .querySelector(".lens-nav-button[aria-pressed=true] .lens-nav-icon")!
     .getBoundingClientRect();
   const origin = nav.getBoundingClientRect();
-  return { x: station.left - origin.left, y: station.top - origin.top };
+  const stops = nav.querySelectorAll(".lens-nav-button");
+  const first = stops[0]
+    .querySelector(".lens-nav-icon")!
+    .getBoundingClientRect();
+  return {
+    spacing: Math.max(1, nav.scrollWidth / stops.length),
+    base: first.top - origin.top,
+    x: station.left - origin.left + nav.scrollLeft,
+    y: station.top - origin.top,
+  };
 }
 
 export type SelectionSource =
@@ -108,7 +117,7 @@ export function useJourneyMotion(
       links: root.querySelector(".lens-links")?.textContent ?? "",
       height: root.querySelector(".lens-content")!.getBoundingClientRect()
         .height,
-      x: cursor.left - nav.left,
+      x: cursor.left - nav.left + root.querySelector(".lens-nav")!.scrollLeft,
       y: cursor.top - nav.top,
     };
     gates.current.settled = false;
@@ -154,7 +163,7 @@ export function useJourneyMotion(
           })
           .fromTo(".lens-cursor", { opacity: 0 }, { opacity: 1 }, 0.14)
           .from(
-            ".lens-detail-clip",
+            ".lens-detail-clip, .lens-evidence",
             {
               x: 10,
               opacity: 0.85,
@@ -296,14 +305,26 @@ export function useJourneyMotion(
       const instant =
         reduced || matchMedia("(prefers-reduced-motion: reduce)").matches;
       const { id, source } = selection;
-      const branch = root.querySelector<HTMLElement>("#toggle-" + id);
+      if (
+        (switched || source === "chapter") &&
+        nav.scrollWidth > nav.clientWidth
+      ) {
+        nav.scrollTo({
+          left: position.x + 20 - nav.clientWidth / 2,
+          behavior: instant ? "instant" : "smooth",
+        });
+      }
+      const branch = root.querySelector<HTMLElement>(
+        "#toggle-" + CSS.escape(id),
+      );
       const connected = start && source === "connected";
       const manual = start && (source === "chapter" || source === "expand");
       const target =
         connected || (manual && matchMedia("(max-width: 760px)").matches)
           ? (branch ?? content)
           : null;
-      if (connected || (target && source === "chapter")) target?.focus({ preventScroll: true });
+      if (connected || (target && source === "chapter"))
+        target?.focus({ preventScroll: true });
 
       let scroll: gsap.core.Tween | undefined;
       let cancelled = false;
@@ -324,7 +345,13 @@ export function useJourneyMotion(
       function draw() {
         const t = travel.progress;
         const x = start ? start.x + (position.x - start.x) * t : position.x;
-        const y = start ? start.y + (position.y - start.y) * t : position.y;
+        // The rail has one alternating half-wave per chapter. Read geometry
+        // on resize only, then evaluate the same curve during marker travel.
+        const step = (x + 20) / position.spacing - 0.5;
+        const portion = step - Math.floor(step);
+        const distance = portion * portion * (3 - 2 * portion);
+        const offset = Math.floor(step) % 2 === 0 ? distance : 1 - distance;
+        const y = start && t < 1 ? position.base + 36 * offset : position.y;
         cursor.style.transform = `translate(${x}px, ${y}px)`;
       }
       const resize = new ResizeObserver(() => {
@@ -366,7 +393,11 @@ export function useJourneyMotion(
         Math.hypot(start.x - position.x, start.y - position.y) > 0.5
       ) {
         draw();
-        sequence.to(travel, { progress: 1, duration: 0.34, onUpdate: draw }, 0);
+        sequence.to(
+          travel,
+          { progress: 1, duration: 0.44, ease: "power2.out", onUpdate: draw },
+          0,
+        );
       } else {
         travel.progress = 1;
         draw();
@@ -385,7 +416,7 @@ export function useJourneyMotion(
       }
       if (switched) {
         sequence.from(
-          ".lens-detail > *, .lens-local",
+          ".lens-detail > *, .lens-evidence, .lens-local",
           {
             opacity: 0.35,
             y: direction * 5,
@@ -395,7 +426,7 @@ export function useJourneyMotion(
           },
           0,
         );
-        const icons = content.querySelectorAll(".lens-detail .lens-tech");
+        const icons = content.querySelectorAll(".lens-evidence .lens-tech");
         if (icons.length)
           sequence.from(
             icons,

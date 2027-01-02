@@ -16,7 +16,14 @@ export function indexJourney(chapters: Chapter[]) {
   function connected(path: JourneyNode[]) {
     const chapter = path[0] as Chapter;
     const targets = new Map<string, string>();
-    for (const [a, b, description] of connections) {
+    // Traverse the active path from leaf to root before considering sibling evidence.
+    const priority = (id: string) =>
+      path.findLastIndex((node) => node.id === id);
+    const rank = ([a, b]: readonly string[]) =>
+      Math.max(priority(a), priority(b));
+    for (const [a, b, description] of [...connections].sort(
+      (left, right) => rank(right) - rank(left),
+    )) {
       for (const [source, target] of [
         [a, b],
         [b, a],
@@ -26,11 +33,9 @@ export function indexJourney(chapters: Chapter[]) {
           paths.get(target)?.[0] === chapter
         )
           continue;
-        if (path.length > 1 && !path.some((node) => node.id === source))
-          continue;
+
         // A selected branch can share a destination with its parent.
-        if (!targets.has(target) || path.at(-1)?.id === source)
-          targets.set(target, description);
+        if (!targets.has(target)) targets.set(target, description);
       }
     }
     for (const id of chapter.related) {

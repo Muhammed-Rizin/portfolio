@@ -1,7 +1,13 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, Pause, Play } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Pause,
+  Play,
+} from "lucide-react";
 import type { Chapter, JourneyNode } from "@/lib/content/chapters";
 import { indexJourney } from "./graph";
 import { Applied, Clients, Mark, Technologies, Preview } from "./Marks";
@@ -20,6 +26,24 @@ function Branches({
   return (
     <ul className="lens-tree">
       {parent.children?.map((item) => {
+        if (path[0] === parent && item.children?.length)
+          return (
+            <li key={item.id} className="branch-group">
+              <div
+                id={"toggle-" + item.id}
+                className="branch-root"
+                tabIndex={-1}
+              >
+                <Mark node={item} />
+                <div>
+                  <h4>{item.title}</h4>
+                  <p>{item.desc}</p>
+                  {item.tech && <Technologies names={item.tech} />}
+                </div>
+              </div>
+              <Branches parent={item} path={path} select={select} />
+            </li>
+          );
         const open = path.includes(item);
         const panel = "branch-" + item.id;
         return (
@@ -72,7 +96,35 @@ function ChapterNavigation({
   select: (id: string) => void;
 }) {
   return (
-    <nav aria-label="Engineering chapters" className="lens-nav">
+    <nav
+      aria-label="Engineering chapters"
+      className="lens-nav"
+      data-lenis-prevent=""
+    >
+      <svg
+        className="contour"
+        style={{ minWidth: chapters.length * 110 }}
+        aria-hidden="true"
+        viewBox={"0 0 " + chapters.length * 100 + " 80"}
+        preserveAspectRatio="none"
+      >
+        <path
+          d={
+            "M50 18 " +
+            chapters
+              .slice(1)
+              .map((_, i) => {
+                const x = i * 100 + 50,
+                  down = i % 2 === 0;
+                return `C${x + 100 / 3} ${down ? 18 : 54} ${x + 200 / 3} ${down ? 54 : 18} ${x + 100} ${down ? 54 : 18}`;
+              })
+              .join(" ")
+          }
+          fill="none"
+          stroke="var(--line)"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
       <span className="lens-cursor" aria-hidden="true" />
       {chapters.map((chapter, i) => (
         <button
@@ -124,6 +176,7 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
     id: string;
     source: SelectionSource;
   }>({ id: chapters[0].id, source: "playback" });
+  const [expanded, showAll] = useState(false);
   const selected = selection.id;
   const path = graph.paths.get(selected)!;
 
@@ -139,6 +192,7 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
   const count = String(current + 1).padStart(2, "0");
   function change(id: string, source: SelectionSource = "playback") {
     if (source !== "playback") setPlaying(false);
+    showAll(false);
     capture();
     setSelection({ id, source });
   }
@@ -154,7 +208,7 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
   }
   return (
     <section
-      className="section journey"
+      className="section journey wrap"
       id="journey"
       ref={section}
       aria-labelledby="journey-heading"
@@ -169,11 +223,30 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
         if (!(event.target as Element).closest(".lens-play")) setPlaying(false);
       }}
     >
+      <div className="section-intro">
+        <div>
+          <p className="eyebrow">Engineering journey</p>
+          <h2 id="journey-heading">
+            How I became
+            <br />
+            an engineer<span className="hero-accent">.</span>
+          </h2>
+        </div>
+        <p>
+          Explore {chapters.length} chapters, from learning JavaScript to
+          production architecture and agent-assisted engineering. Select a
+          chapter or follow its connections.
+        </p>
+      </div>
       <div className="section-head">
-        <h2 id="journey-heading" className="heading-primary">
-          Engineering journey
-        </h2>
         <div className="lens-controls">
+          <button
+            aria-label="Previous chapter"
+            disabled={current === 0}
+            onClick={() => chooseChapter(chapters[current - 1].id)}
+          >
+            <ChevronLeft size={17} />
+          </button>
           <span>
             {count} / {String(chapters.length).padStart(2, "0")}
           </span>
@@ -194,6 +267,13 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
               </button>
             ))}
           </div>
+          <button
+            aria-label="Next chapter"
+            disabled={current === chapters.length - 1}
+            onClick={() => chooseChapter(chapters[current + 1].id)}
+          >
+            <ChevronRight size={17} />
+          </button>
           <button
             className="lens-play"
             disabled={reduced}
@@ -254,14 +334,21 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
                   ))}
                 </div>
               )}
-              {chapter.tech && <Technologies names={chapter.tech} />}
-              {chapter.id === "production" ? (
-                <Clients names={chapter.applied} />
-              ) : (
-                <Applied names={chapter.applied} />
-              )}
             </div>
           </div>
+          <aside className="lens-evidence">
+            {chapter.tech && (
+              <>
+                <small>Technologies</small>{" "}
+                <Technologies names={chapter.tech} />
+              </>
+            )}
+            {chapter.id === "production" ? (
+              <Clients names={chapter.applied} />
+            ) : (
+              <Applied names={chapter.applied} />
+            )}
+          </aside>
           {chapter.children && (
             <nav
               className="lens-local"
@@ -274,19 +361,32 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
           )}
           {related.length > 0 && (
             <nav className="lens-related" aria-label="Connected chapters">
-              <small>Connected chapters</small>
+              <small>Connected to</small>
               <div className="lens-links">
-                {related.map(({ target, description }) => (
-                  <button key={target.id} onClick={() => jump(target.id)}>
-                    <Mark node={target} />
-                    <span>
-                      <b>{target.title}</b>
-                      <small>{description}</small>
-                    </span>
-                    <ArrowUpRight aria-hidden="true" size={16} />
-                  </button>
-                ))}
+                {related
+                  .slice(0, expanded ? related.length : 2)
+                  .map(({ target, description }) => (
+                    <button key={target.id} onClick={() => jump(target.id)}>
+                      <Mark node={target} />
+                      <span>
+                        <b>{target.title}</b>
+                        <small>{description}</small>
+                      </span>
+                      <ArrowUpRight aria-hidden="true" size={16} />
+                    </button>
+                  ))}
               </div>
+              {related.length > 2 && (
+                <button
+                  className="more-links"
+                  aria-expanded={expanded}
+                  onClick={() => showAll(!expanded)}
+                >
+                  {expanded
+                    ? "Show less"
+                    : "Show more (" + (related.length - 2) + ")"}
+                </button>
+              )}
             </nav>
           )}
         </div>

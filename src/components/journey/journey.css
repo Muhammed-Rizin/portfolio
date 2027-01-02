@@ -30,30 +30,6 @@
   opacity: 0.35;
   cursor: default;
 }
-#journey .lens-layout {
-  display: grid;
-  grid-template-columns: 245px minmax(0, 1fr);
-  gap: 42px;
-  align-items: start;
-}
-#journey .lens-nav {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  padding: 0;
-  isolation: isolate;
-  min-width: 0;
-}
-#journey .lens-nav:before {
-  content: "";
-  position: absolute;
-  left: 19px;
-  top: 26px;
-  bottom: 26px;
-  width: 1px;
-  background: var(--line);
-}
 #journey .lens-cursor {
   position: absolute;
   left: 0;
@@ -67,20 +43,6 @@
   pointer-events: none;
   transform: translate(0, 0);
   opacity: 0;
-}
-#journey .lens-nav-button {
-  position: relative;
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) 16px;
-  align-items: center;
-  gap: 9px;
-  min-height: 53px;
-  padding: 3px 0;
-  text-align: left;
-  color: var(--muted);
-  width: 100%;
-  line-height: 1.24;
-  z-index: 1;
 }
 #journey .lens-nav-icon {
   width: 40px;
@@ -327,47 +289,6 @@
   #journey .section-head {
     margin-bottom: 12px;
   }
-  #journey .lens-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 19px;
-  }
-  #journey .lens-nav {
-    width: 100%;
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 9px 5px;
-    align-items: start;
-  }
-  #journey .lens-nav:before {
-    display: none;
-  }
-  #journey .lens-cursor {
-    width: 38px;
-    height: 38px;
-  }
-  #journey .lens-nav-button {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 5px;
-    text-align: center;
-    min-height: 80px;
-    min-width: 0;
-  }
-  #journey .lens-nav-icon {
-    width: 38px;
-    height: 38px;
-  }
-  #journey .lens-nav-button b {
-    font-size: 11px;
-    line-height: 1.25;
-    overflow-wrap: anywhere;
-  }
-  #journey .lens-nav-button small,
-  #journey .lens-nav-arrow {
-    display: none;
-  }
   #journey .lens-content {
     width: 100%;
   }
@@ -383,11 +304,6 @@
   }
   #journey .lens-local {
     margin-top: 12px;
-  }
-}
-@media (max-width: 350px) {
-  #journey .lens-nav-button b {
-    font-size: 10.5px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -660,4 +576,269 @@
 
 #journey .lens-tech .jlogo[data-wordmark] {
   width: 40px;
+}
+
+#journey .lens-controls {
+  width: 100%;
+}
+#journey .lens-progress {
+  flex: 1;
+}
+#journey .lens-nav {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+  padding-block: 6px 22px;
+  margin-bottom: 24px;
+}
+#journey .contour {
+  position: absolute;
+  top: 8px;
+  width: 100%;
+  height: 80px;
+}
+#journey .lens-nav-button {
+  flex: 1 0 110px;
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 7px;
+  flex-direction: column;
+  text-align: center;
+  line-height: 1.25;
+  color: var(--muted);
+}
+#journey .lens-nav-button:nth-of-type(even) {
+  padding-top: 36px;
+}
+#journey .lens-nav-button b {
+  font-size: 13px;
+  display: block;
+  font-weight: 500;
+}
+#journey .lens-nav-arrow {
+  display: none;
+}
+#journey .lens-nav-icon {
+  width: 40px;
+  height: 40px;
+}
+#journey .lens-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 24px clamp(23px, 5vw, 80px);
+  align-items: start;
+}
+#journey .lens-local {
+  grid-column: 1/-1;
+  margin: 0;
+  max-width: none;
+}
+#journey .lens-related {
+  grid-column: 1/-1;
+  margin: 0;
+}
+#journey .lens-title h3 {
+  font-size: clamp(31px, 3.6vw, 44px);
+  font-weight: 450;
+}
+#journey .lens-description {
+  font-size: 16px;
+}
+#journey .lens-local > .lens-tree {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 8px 24px;
+}
+#journey .lens-local > .lens-tree > li {
+  padding: 0;
+}
+#journey .lens-local > .lens-tree > li:before,
+#journey .lens-local > .lens-tree > li:after {
+  display: none;
+}
+#journey .lens-local > .lens-tree > li > .lens-branch b {
+  font-size: 16px;
+  font-weight: 500;
+}
+#journey .lens-branch {
+  min-height: 44px;
+}
+#journey .lens-panel,
+#journey .lens-copy {
+  background: none;
+}
+#journey .lens-copy p {
+  font-size: 13px;
+  line-height: 1.48;
+}
+#journey .more-links {
+  font-size: 13px;
+  min-height: 44px;
+  color: var(--muted);
+}
+@media (max-width: 760px) {
+  #journey .lens-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20px;
+  }
+  #journey .lens-nav {
+    margin-bottom: 9px;
+  }
+  #journey .lens-title h3 {
+    font-size: 31px;
+  }
+}
+
+#journey .lens-controls .lens-segment {
+  flex: 1;
+}
+#journey .lens-controls .lens-play {
+  margin-left: auto;
+}
+#journey .lens-evidence {
+  min-width: 0;
+}
+#journey .lens-evidence > small,
+#journey .lens-applied > small,
+#journey .lens-local > small,
+#journey .lens-related > small {
+  color: var(--muted);
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+#journey .lens-local,
+#journey .lens-related {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  max-width: none;
+}
+#journey .lens-links {
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 38px;
+}
+#journey .lens-links button {
+  background: none;
+  border: 0;
+}
+#journey .lens-links button:is(:focus-visible, :hover) {
+  background: var(--panel);
+}
+#journey .lens-tech {
+  width: 40px;
+  height: 40px;
+}
+#journey .lens-branch[aria-expanded="true"] {
+  background: var(--panel);
+}
+#journey .lens-nav-button[aria-pressed="true"] {
+  color: var(--ink);
+}
+#journey .lens-nav-button small {
+  display: block;
+  font-size: 11px;
+}
+@media (max-width: 760px) {
+  #journey .lens-links {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+  #journey .lens-controls {
+    gap: 2px;
+  }
+  #journey .lens-nav-button b {
+    font-size: 12px;
+  }
+}
+
+#journey .lens-nav-icon {
+  background: var(--bg);
+}
+#journey .lens-nav-button b {
+  font-weight: 490;
+}
+#journey .lens-nav-button[aria-pressed="true"] b {
+  font-weight: 560;
+}
+#journey .lens-content {
+  row-gap: 24px;
+}
+#journey .lens-tree > li > .lens-branch {
+  font-size: 15px;
+  color: var(--ink);
+}
+#journey .lens-tree .lens-tree .lens-branch {
+  font-size: 13px;
+}
+#journey .lens-related .lens-links button {
+  min-height: 54px;
+  padding: 4px;
+}
+#journey .lens-related .lens-links b {
+  font-weight: 500;
+}
+#journey .lens-related .lens-links small {
+  font-size: 12px;
+  line-height: 1.45;
+}
+#journey .lens-controls .lens-segment {
+  width: auto;
+}
+#journey .lens-controls .lens-play {
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+#journey .lens-nav {
+  touch-action: pan-x pan-y;
+}
+#journey .lens-nav-button:focus-visible {
+  outline: 2px solid var(--accent);
+}
+
+#journey .branch-root {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding-block: 5px 8px;
+}
+#journey .branch-root h4 {
+  font-size: 16px;
+  font-weight: 510;
+  letter-spacing: -0.02em;
+}
+#journey .branch-root p {
+  font-size: 13px;
+  line-height: 1.48;
+  margin-top: 5px;
+  color: var(--muted);
+}
+#journey .branch-group > .lens-tree {
+  margin-left: 14px;
+}
+#journey .branch-root .jlogo {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+#journey .lens-local > .lens-tree > li + li {
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+@media (max-width: 760px) {
+  #journey .lens-local > .lens-tree {
+    grid-template-columns: 1fr;
+  }
+  #journey .lens-local > .lens-tree > li + li {
+    border-left: 0;
+    padding: 9px 0 0;
+    border-top: 1px solid var(--line);
+  }
 }
