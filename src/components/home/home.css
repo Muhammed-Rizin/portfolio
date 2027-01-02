@@ -286,14 +286,6 @@
   content: attr(data-count);
 }
 
-/* The server markup stays readable if hydration stalls. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  [data-home-intro] .difficulty-bar {
-    transform-origin: left;
-    transform: scaleX(0);
-  }
-}
-
 @media (min-width: 751px) {
   .hero {
     min-height: 80svh;

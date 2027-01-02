@@ -3,171 +3,109 @@
 import { useRef, type ReactNode } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import Lenis from "lenis";
+
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function HomeMotion({ children }: { children: ReactNode }) {
   const root = useRef<HTMLElement>(null);
   useGSAP(
     () => {
-      // Transfer the pre-paint styles to GSAP in one layout effect. Once the
-      // fallback has expired, never rewind content the visitor can already see.
-      const html = document.documentElement;
-      let early = html.hasAttribute("data-home-intro");
-      delete html.dataset.homeIntro;
       const media = gsap.matchMedia(root);
+      media.add(
+        "(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 751px)",
+        () => {
+          const lenis = new Lenis({
+            autoRaf: false,
+            smoothWheel: true,
+            syncTouch: false,
+            lerp: 0.12,
+            allowNestedScroll: true,
+            prevent: (node) => !!node.closest("dialog,[data-lenis-prevent]"),
+          });
+          const tick = (time: number) => lenis.raf(time * 1000);
+          lenis.on("scroll", ScrollTrigger.update);
+          gsap.ticker.add(tick);
+          return () => {
+            gsap.ticker.remove(tick);
+            lenis.destroy();
+          };
+        },
+      );
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const main = root.current!;
-
         const reveal = {
-          duration: 0.28,
-          ease: "power2.out",
-          opacity: 0.8,
-          y: 4,
+          duration: 0.58,
+          ease: "power3.out",
+          opacity: 0.1,
+          y: 18,
           clearProps: "transform,opacity",
         };
-        function entry(
-          selector: string | Element,
-          timeline: gsap.core.Timeline,
-        ) {
-          const trigger =
-            typeof selector === "string"
-              ? main.querySelector(selector)!
-              : selector;
-          const top = trigger.getBoundingClientRect().top;
-          if (top < 0 || (!early && top < innerHeight)) {
-            timeline.progress(1);
-          } else if (top < innerHeight) {
-            timeline.play();
-          } else {
-            ScrollTrigger.create({
-              trigger,
-              start: "top bottom+=32",
-              once: true,
-              onEnter: () => timeline.play(),
-            });
-          }
-        }
-        function count(
-          selector: string,
-          duration: number,
-          timeline: gsap.core.Timeline,
-        ) {
-          const element = main.querySelector<HTMLElement>(selector);
-          const display = element?.querySelector<HTMLElement>(
-            '[aria-hidden="true"]',
-          );
-          const original = element?.textContent;
-          if (!element || !display || !original) return;
-          const amount = parseInt(original, 10);
-          if (!Number.isFinite(amount)) return;
-          const value = { count: 0 };
-          function restore() {
-            display?.removeAttribute("data-count");
-          }
-          const suffix = original.replace(/^\d+/, "");
-          timeline.to(
-            value,
-            {
-              count: amount,
-              duration,
-              ease: "power2.out",
-              snap: { count: 1 },
-              onUpdate() {
-                display.dataset.count = value.count + suffix;
-              },
-              onComplete: restore,
-            },
-            0,
-          );
-
-          return restore;
-        }
-
-        const capabilities = gsap
-          .timeline({ paused: true })
-          .from(".about-grid > p", { ...reveal, y: 0, x: -6 })
-          .from(
-            ".facts > div:not(.core-tech)",
-            {
-              opacity: 0.75,
-              duration: 0.32,
-              stagger: 0.06,
-              clearProps: "opacity",
-            },
-            0.08,
+        const entries: { element: Element; timeline: gsap.core.Timeline }[] =
+          [];
+        function entry(element: Element, create: () => gsap.core.Timeline) {
+          // Never rewind SSR content already visible when hydration completes.
+          if (
+            !element.getClientRects().length ||
+            element.getBoundingClientRect().top < innerHeight
           )
-          .from(
-            ".core-tech > div > *",
-            {
-              scale: 0.9,
-              duration: 0.32,
-              stagger: 0.035,
-              clearProps: "transform",
-            },
-            0.2,
-          );
-        const experience = count(".facts strong", 0.55, capabilities);
-        entry(".about-grid", capabilities);
-        const filters = main.querySelector<HTMLElement>(
-          ".atlas-mobile .filters",
-        )!;
-        if (filters.offsetWidth) {
-          entry(
-            filters,
-            gsap.timeline({ paused: true }).from(filters.children, {
-              opacity: 0.62,
-              duration: 0.24,
-              stagger: { amount: 0.18 },
-              clearProps: "opacity",
+            return;
+          const timeline = create();
+          entries.push({ element, timeline });
+          ScrollTrigger.create({
+            trigger: element,
+            start: "top 88%",
+            once: true,
+            onEnter: () => timeline.play(),
+          });
+        }
+        function group(selector: string, children?: string, fadeOnly = false) {
+          main.querySelectorAll(selector).forEach((element) => {
+            entry(element, () => {
+              const targets = children
+                ? element.querySelectorAll(children)
+                : element;
+              return gsap.timeline({ paused: true }).from(targets, {
+                ...reveal,
+                ...(fadeOnly ? { y: 0, clearProps: "opacity" } : {}),
+                stagger: { amount: 0.2 },
+              });
+            });
+          });
+        }
+        group(".section-head");
+        group(".about-grid", ":scope > p, .facts > div");
+        // Journey and Atlas own their internal geometry and selection animation.
+        group(".lens-layout", undefined, true);
+        group(".practice-grid > *");
+        group(".repo-row");
+        group(".atlas-mobile .filters", "button", true);
+        group(".atlas-inspector, .atlas-results", undefined, true);
+        group(".case summary");
+        group(".credentials", ":scope > *");
+        group(".contact-line", ":scope > *");
+
+        const bar = main.querySelector(".difficulty-bar");
+        if (bar)
+          entry(bar, () =>
+            gsap.timeline({ paused: true }).from(bar, {
+              scaleX: 0,
+              transformOrigin: "left",
+              duration: 0.7,
+              ease: "power2.out",
+              clearProps: "transform,transformOrigin",
             }),
           );
-        }
-        const bar = gsap
-          .timeline({ paused: true })
-          .from(".difficulty-bar", {
-            scaleX: 0,
-            transformOrigin: "left",
-            clearProps: "transform,transformOrigin",
-            duration: 0.48,
-            ease: "power2.out",
-          })
-          .from(
-            ".difficulty-key > span",
-            {
-              opacity: 0.65,
-              stagger: 0.05,
-              duration: 0.24,
-              clearProps: "opacity",
-            },
-            0.1,
-          );
-        const solved = count(".solved b", 0.6, bar);
-        entry(".solved", bar);
-        entry(
-          ".credentials",
-          gsap.timeline({ paused: true }).from(".credentials > *", {
-            opacity: 0.78,
-            stagger: { amount: 0.16 },
-            duration: 0.3,
-            clearProps: "opacity",
-          }),
-        );
-        entry(
-          ".contact-line > div",
-          gsap.timeline({ paused: true }).from(".contact-line a", {
-            scale: 0.9,
-            duration: 0.22,
-            stagger: 0.045,
-            clearProps: "transform",
-          }),
-        );
-        early = false;
-        return () => {
-          experience?.();
-          solved?.();
+        // Keyboard and programmatic navigation must never focus faded content.
+        const showFocused = (event: FocusEvent) => {
+          if (!(event.target instanceof Element)) return;
+          for (const { element, timeline } of entries) {
+            if (element.contains(event.target)) timeline.progress(1);
+          }
         };
+        main.addEventListener("focusin", showFocused);
+        return () => main.removeEventListener("focusin", showFocused);
       });
       return () => media.revert();
     },
