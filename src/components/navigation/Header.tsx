@@ -113,6 +113,9 @@ export function Header({ links }: { links: readonly NavItem[] }) {
           <span aria-hidden="true" ref={indicator} className="nav-indicator" />
         </nav>
         <div className="nav-actions">
+          <Link href="/resume" className="resume-top" target="_blank">
+            Résumé ↗
+          </Link>
           <button
             className="theme-button"
             role="switch"

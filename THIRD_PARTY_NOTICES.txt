@@ -1,6 +1,7 @@
-Geist Sans, by Vercel. SIL Open Font License 1.1.
-Source: https://github.com/vercel/geist-font
-The Latin variable font is distributed with Next.js. License included beside the font.
+Instrument Sans, copyright 2022 The Instrument Sans Project Authors. SIL Open Font License 1.1.
+Source: https://github.com/Instrument/instrument-sans
+Local variable fonts (regular and italic): src/app/fonts/instrument*.woff. See src/app/fonts/Instrument-OFL.txt.
+
 Technology, social and Meta marks: https://github.com/gilbarbara/logos/tree/main/logos (collection under CC0; marks belong to their respective owners). AWS dark variant changes lettering for contrast.
 Link Vault dashboard preview and app icon: Muhammed-Rizin/link-vault, public/vault_dashboard_mockup.png and public/icons/icon-v2-192.png. Owner portfolio artwork. LeetCode mark from owner-approved design, trademark of LeetCode.
 ASAP CareerLink and CSP favicons: https://careerlink.asapkerala.gov.in/favicon.ico and https://csp.asapkerala.gov.in/favicon.ico. Issuer artwork retained for project identification.

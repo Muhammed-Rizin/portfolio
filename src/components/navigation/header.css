@@ -162,7 +162,10 @@ body:has(.nav-drawer[open]) {
       overlay 0.3s allow-discrete;
   }
   .nav-drawer::backdrop {
-    transition: opacity 180ms ease-out, overlay 300ms allow-discrete, display 300ms allow-discrete;
+    transition:
+      opacity 180ms ease-out,
+      overlay 300ms allow-discrete,
+      display 300ms allow-discrete;
   }
   .nav-drawer:not([open])::backdrop {
     opacity: 0;
@@ -189,5 +192,41 @@ body:has(.nav-drawer[open]) {
       opacity: 0.7;
       transform: translateX(6px);
     }
+  }
+}
+
+.masthead {
+  background: var(--nav);
+  backdrop-filter: blur(14px);
+}
+.nav-inner {
+  min-height: var(--header);
+  gap: 24px;
+}
+.site-logo {
+  font-size: 20px;
+  letter-spacing: -0.06em;
+}
+.nav-inner nav {
+  gap: 31px;
+  color: var(--muted);
+  margin-inline: auto;
+}
+.nav-inner nav a:hover,
+.nav-inner nav a[aria-current] {
+  color: var(--ink);
+}
+.resume-top {
+  font-size: 14px;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+@media (max-width: 800px) {
+  .resume-top {
+    display: none;
+  }
+  .nav-inner {
+    gap: 6px;
   }
 }

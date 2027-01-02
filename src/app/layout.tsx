@@ -3,9 +3,15 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
-const geist = localFont({
-  src: "./fonts/geist-latin.woff2",
-  weight: "100 900",
+const instrument = localFont({
+  src: [
+    { path: "./fonts/instrument.woff", weight: "400 700", style: "normal" },
+    {
+      path: "./fonts/instrument-italic.woff",
+      weight: "400 700",
+      style: "italic",
+    },
+  ],
   display: "swap",
 });
 export const metadata: Metadata = {
@@ -31,8 +37,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: dark)", color: "#0d0d0e" },
   ],
 };
 
@@ -46,7 +52,7 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: restoreTheme }} />
       </head>
-      <body className={geist.className}>
+      <body className={instrument.className}>
         <a className="skip" href="#main">
           Skip to content
         </a>
