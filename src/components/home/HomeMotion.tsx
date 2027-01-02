@@ -45,12 +45,17 @@ export function HomeMotion({ children }: { children: ReactNode }) {
         }
         function count(selector: string, duration: number) {
           const element = main.querySelector<HTMLElement>(selector);
+          const display = element?.querySelector<HTMLElement>(
+            '[aria-hidden="true"]',
+          );
           const original = element?.textContent;
-          if (!element || !original) return;
+          if (!element || !display || !original) return;
           const amount = parseInt(original, 10);
           if (!Number.isFinite(amount)) return;
           const value = { count: 0 };
-          element.style.minWidth = element.getBoundingClientRect().width + "px";
+          function restore() {
+            display?.removeAttribute("data-count");
+          }
           const suffix = original.replace(/^\d+/, "");
           const timeline = gsap.timeline({ paused: true });
           timeline
@@ -67,17 +72,14 @@ export function HomeMotion({ children }: { children: ReactNode }) {
                 ease: "power2.out",
                 snap: { count: 1 },
                 onUpdate() {
-                  element.textContent = value.count + suffix;
+                  display.dataset.count = value.count + suffix;
                 },
+                onComplete: restore,
               },
               0,
             );
-          element.textContent = "0" + suffix;
           entry(selector, timeline);
-          return () => {
-            element.style.removeProperty("min-width");
-            element.textContent = original;
-          };
+          return restore;
         }
 
         if (early && window.scrollY === 0) {
@@ -130,6 +132,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
         const bar = gsap.timeline({ paused: true }).from(".difficulty-bar", {
           scaleX: 0,
           transformOrigin: "left",
+          clearProps: "transform,transformOrigin",
           duration: 0.6,
           ease: "power2.out",
         });

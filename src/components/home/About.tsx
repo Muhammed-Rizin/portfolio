@@ -11,7 +11,10 @@ export function About({ profile }: { profile: Profile }) {
         <div className="facts">
           {profile.facts.map((fact) => (
             <div key={fact.label}>
-              <strong>{fact.value}</strong>
+              <strong>
+                <span>{fact.value}</span>
+                {fact === profile.facts[0] && <span aria-hidden="true" />}
+              </strong>
               <small>{fact.label}</small>
             </div>
           ))}

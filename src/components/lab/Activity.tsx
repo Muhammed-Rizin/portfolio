@@ -76,7 +76,11 @@ export function Activity({
             </a>
           </div>
           <p className="solved">
-            <b>{total}</b> Problems solved
+            <b>
+              <span>{total}</span>
+              <span aria-hidden="true" />
+            </b>{" "}
+            Problems solved
           </p>
           <div className="difficulty-bar" aria-hidden="true">
             {data.solved.map((s) => (

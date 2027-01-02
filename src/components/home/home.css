@@ -268,8 +268,19 @@
 
 .facts strong,
 .solved b {
-  display: inline-block;
+  display: inline-grid;
   font-variant-numeric: tabular-nums;
+}
+
+/* Keep the published number in the grid for sizing and screen readers. */
+:is(.facts strong, .solved b) > span {
+  grid-area: 1 / 1;
+}
+:is(.facts strong, .solved b) > span:has(+ [data-count]) {
+  opacity: 0;
+}
+:is(.facts strong, .solved b) > [data-count]::before {
+  content: attr(data-count);
 }
 
 /* The server markup stays readable if hydration stalls. */
