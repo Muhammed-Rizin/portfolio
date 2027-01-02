@@ -181,6 +181,16 @@ export function Atlas({
       root.clientWidth > 0 &&
       !root.dataset.entered;
     const timeline = gsap.timeline({ paused: initial });
+    const nodes = root.querySelectorAll(".atlas-node, .tech-layer button");
+    if (initial) {
+      timeline.from(nodes, {
+        opacity: 0.62,
+        duration: 0.24,
+        stagger: { amount: 0.18 },
+        clearProps: "opacity",
+      });
+    }
+    const traceStart = timeline.duration();
     root
       .querySelectorAll("[data-connected]")
       .forEach((node) => node.removeAttribute("data-connected"));
@@ -224,13 +234,13 @@ export function Atlas({
           ease: "sine.inOut",
           onComplete: () => node?.setAttribute("data-connected", ""),
         },
-        animate ? stagger++ * 0.05 : 0,
+        animate ? traceStart + stagger++ * 0.05 : 0,
       );
     });
     const trigger = initial
       ? ScrollTrigger.create({
           trigger: root,
-          start: "top 88%",
+          start: "top bottom+=32",
           once: true,
           onEnter: () => {
             root.dataset.entered = "true";
@@ -241,6 +251,7 @@ export function Atlas({
     return () => {
       trigger?.kill();
       timeline.kill();
+      if (initial) gsap.set(nodes, { clearProps: "opacity" });
     };
   }, [choice, edges, reduced, selectionCount]);
   function selectTech(t: Tech) {

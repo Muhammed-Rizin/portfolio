@@ -65,6 +65,7 @@ export function useJourneyMotion(
   const previousIndex = useRef(index);
   const measuredHeight = useRef(0);
   const gates = useRef({
+    entered: false,
     visible: false,
     hover: false,
     settled: false,
@@ -78,6 +79,7 @@ export function useJourneyMotion(
     const state = gates.current;
     const running =
       state.intent &&
+      state.entered &&
       state.visible &&
       !state.hover &&
       state.settled &&
@@ -123,16 +125,51 @@ export function useJourneyMotion(
       function update() {
         setReduced(preference.matches);
         if (preference.matches) {
+          finishIntro();
           clock.current?.pause();
           setPlaying(false);
         }
       }
-      update();
       // A panel tween changes the section on every frame. Refresh downstream
       // triggers only when the final document geometry actually changes.
       measuredHeight.current = root.offsetHeight;
       const resize = new ResizeObserver(refreshLayout);
       resize.observe(root);
+      const intro = gsap.timeline({
+        paused: true,
+        defaults: { duration: 0.26, ease: "power2.out" },
+        onComplete() {
+          gates.current.entered = true;
+          sync();
+        },
+      });
+      if (preference.matches || root.getBoundingClientRect().top < 0) {
+        gates.current.entered = true;
+      } else {
+        intro
+          .from(".lens-nav-button", {
+            opacity: 0.68,
+            clearProps: "opacity",
+            stagger: { amount: 0.18 },
+          })
+          .fromTo(".lens-cursor", { opacity: 0 }, { opacity: 1 }, 0.14)
+          .from(
+            ".lens-detail-clip",
+            { opacity: 0.8, clearProps: "opacity" },
+            0.18,
+          );
+        ScrollTrigger.create({
+          trigger: root,
+          start: "top bottom+=32",
+          once: true,
+          onEnter: () => intro.play(),
+        });
+      }
+      function finishIntro() {
+        if (!gates.current.entered) intro.progress(1);
+      }
+      root.addEventListener("pointerdown", finishIntro);
+      root.addEventListener("focusin", finishIntro);
       const visibility = ScrollTrigger.create({
         trigger: root,
         start: () =>
@@ -159,10 +196,13 @@ export function useJourneyMotion(
         matchMedia("(hover:hover)").matches && root.matches(":hover");
       root.addEventListener("pointerenter", enter);
       root.addEventListener("pointerleave", leave);
+      update();
       preference.addEventListener("change", update);
       document.addEventListener("visibilitychange", sync);
       return () => {
         resize.disconnect();
+        root.removeEventListener("pointerdown", finishIntro);
+        root.removeEventListener("focusin", finishIntro);
         root.removeEventListener("pointerenter", enter);
         root.removeEventListener("pointerleave", leave);
         preference.removeEventListener("change", update);
@@ -274,7 +314,7 @@ export function useJourneyMotion(
       }
 
       // Resize updates the destination, never the tween's current position.
-      cursor.style.opacity = "1";
+      if (gates.current.entered) cursor.style.opacity = "1";
       const travel = { progress: 0 };
       function draw() {
         const t = travel.progress;

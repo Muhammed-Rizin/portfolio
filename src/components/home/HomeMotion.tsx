@@ -16,19 +16,25 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       const html = document.documentElement;
       let early = html.hasAttribute("data-home-intro");
       delete html.dataset.homeIntro;
-      const media = gsap.matchMedia();
+      const media = gsap.matchMedia(root);
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const main = root.current!;
 
         const reveal = {
-          duration: 0.35,
+          duration: 0.28,
           ease: "power2.out",
-          opacity: 0.55,
-          y: 7,
+          opacity: 0.8,
+          y: 4,
           clearProps: "transform,opacity",
         };
-        function entry(selector: string, timeline: gsap.core.Timeline) {
-          const trigger = main.querySelector(selector)!;
+        function entry(
+          selector: string | Element,
+          timeline: gsap.core.Timeline,
+        ) {
+          const trigger =
+            typeof selector === "string"
+              ? main.querySelector(selector)!
+              : selector;
           const top = trigger.getBoundingClientRect().top;
           if (top < 0 || (!early && top < innerHeight)) {
             timeline.progress(1);
@@ -37,7 +43,7 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           } else {
             ScrollTrigger.create({
               trigger,
-              start: "top bottom",
+              start: "top bottom+=32",
               once: true,
               onEnter: () => timeline.play(),
             });
@@ -90,66 +96,105 @@ export function HomeMotion({ children }: { children: ReactNode }) {
               ".line-text",
               {
                 ...reveal,
-                yPercent: 95,
-                y: 0,
-                duration: 0.6,
-                stagger: 0.1,
-                ease: "power3.out",
+                y: 3,
+                opacity: 1,
+                duration: 0.32,
+                stagger: 0.035,
               },
-              0.06,
+              0,
             )
-            .from(".hero .intro", reveal, 0.29)
-            .from(
-              ".hero-actions > *",
-              { ...reveal, duration: 0.3, stagger: 0.06 },
-              0.4,
-            )
-            .from(".hero-meta", reveal, 0.53);
+            .from(".hero .intro", reveal, 0.05)
+            .from(".hero-actions > *", { ...reveal, stagger: 0.035 }, 0.09)
+            .from(".hero-meta", reveal, 0.16);
         }
         entry(
           ".flow-track",
           gsap.timeline({ paused: true }).from(".stack-layer", {
-            scale: 0.96,
-            y: 6,
-            opacity: 0.6,
-            duration: 0.36,
-            stagger: 0.12,
-            ease: "sine.inOut",
-            clearProps: "transform,opacity",
+            ...reveal,
+            scale: 0.98,
+            stagger: 0.06,
           }),
         );
-        const about = gsap
-          .timeline({ paused: true })
-          .from(".about-grid > p", { ...reveal, duration: 0.45 })
-          .from(
-            ".core-tech > div > *",
-            { ...reveal, scale: 0.8, duration: 0.28, stagger: 0.045 },
-            0.14,
-          );
-        const activity = gsap
-          .timeline({ paused: true })
-          .from(".repo-row", { ...reveal, duration: 0.3, stagger: 0.06 });
-        const bar = gsap.timeline({ paused: true }).from(".difficulty-bar", {
-          scaleX: 0,
-          transformOrigin: "left",
-          clearProps: "transform,transformOrigin",
-          duration: 0.6,
-          ease: "power2.out",
-        });
-        entry(".difficulty-bar", bar);
-        entry(".about-grid > p", about);
-        entry(".repo-row", activity);
-        const experience = count(".facts strong", 0.75);
-        const solved = count(".solved b", 0.8);
-        const contact = gsap
-          .timeline({ paused: true })
-          .from(".credentials > *", {
-            ...reveal,
+        entry(
+          ".about-grid > p",
+          gsap.timeline({ paused: true }).from(".about-grid > p", reveal),
+        );
+        entry(
+          ".facts",
+          gsap.timeline({ paused: true }).from(".facts > div:not(.core-tech)", {
+            opacity: 0.75,
             duration: 0.32,
-            stagger: 0.06,
+            stagger: 0.08,
+            clearProps: "opacity",
+          }),
+        );
+        entry(
+          ".core-tech",
+          gsap.timeline({ paused: true }).from(".core-tech > div > *", {
+            scale: 0.84,
+            duration: 0.32,
+            stagger: 0.035,
+            clearProps: "transform",
+          }),
+        );
+        function rows(selector: string, vars: gsap.TweenVars) {
+          main.querySelectorAll(selector).forEach((row, index) => {
+            const timeline = gsap.timeline({ paused: true }).from(row, {
+              ...reveal,
+              ...vars,
+              delay: Math.min(index, 4) * 0.04,
+            });
+            entry(row, timeline);
+          });
+        }
+        rows(".repo-row", { x: -8, y: 0 });
+        const filters = main.querySelector<HTMLElement>(
+          ".atlas-mobile .filters",
+        )!;
+        if (filters.offsetWidth) {
+          entry(
+            filters,
+            gsap.timeline({ paused: true }).from(filters.children, {
+              opacity: 0.62,
+              duration: 0.24,
+              stagger: { amount: 0.18 },
+              clearProps: "opacity",
+            }),
+          );
+        }
+        rows(".case summary", { y: 3, opacity: 0.85 });
+        const bar = gsap
+          .timeline({ paused: true })
+          .from(".difficulty-bar", {
+            scaleX: 0,
+            transformOrigin: "left",
+            clearProps: "transform,transformOrigin",
+            duration: 0.48,
+            ease: "power2.out",
           })
-          .from(".contact-line", { ...reveal, duration: 0.4 }, 0.18);
-        entry(".credentials", contact);
+          .from(
+            ".difficulty-key > span",
+            {
+              opacity: 0.65,
+              stagger: 0.05,
+              duration: 0.24,
+              clearProps: "opacity",
+            },
+            0.1,
+          );
+        entry(".difficulty-bar", bar);
+        const experience = count(".facts strong", 0.55);
+        const solved = count(".solved b", 0.6);
+        rows(".credentials > *", { duration: 0.22, y: 2 });
+        entry(
+          ".contact-line > div",
+          gsap.timeline({ paused: true }).from(".contact-line a", {
+            scale: 0.9,
+            duration: 0.22,
+            stagger: 0.045,
+            clearProps: "transform",
+          }),
+        );
         early = false;
         return () => {
           experience?.();

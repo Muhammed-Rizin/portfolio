@@ -88,13 +88,16 @@
     }
     .case::details-content {
       block-size: 0;
+      opacity: 0;
       overflow: clip;
       transition:
-        block-size 0.36s ease-in-out,
-        content-visibility 0.36s allow-discrete;
+        block-size 0.3s cubic-bezier(0.22, 0.61, 0.36, 1),
+        opacity 0.2s ease-out,
+        content-visibility 0.3s allow-discrete;
     }
     .case[open]::details-content {
       block-size: auto;
+      opacity: 1;
     }
     .case summary > svg {
       transition: transform 0.32s ease-in-out;
@@ -103,21 +106,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .case[open] .case-body > :is(p, ul, h3) {
-    animation: case-copy 0.2s ease-out backwards;
-  }
-  .case[open] .case-body :is(ul, h3:first-of-type) {
-    animation-delay: 40ms;
-  }
-  .case[open] .case-body :is(p:last-of-type, h3:last-of-type) {
-    animation-delay: 80ms;
-  }
-  @keyframes case-copy {
-    from {
-      opacity: 0.25;
-      transform: translateY(5px);
-    }
-  }
   .case summary strong[data-arrived] {
     animation: arrival 0.65s ease-out;
   }
