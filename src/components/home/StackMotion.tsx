@@ -10,9 +10,21 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
   const replay = useRef<() => void>(null);
   useGSAP(
     () => {
+      const track = root.current!.querySelector<HTMLElement>(".flow-track")!;
+      // Delegated native clicks include keyboard activation of each button.
+      function selectLayer(event: MouseEvent) {
+        if (!(event.target instanceof Element)) return;
+        const layer = event.target.closest(".stack-layer");
+        if (!layer) return;
+        const pressed = layer.getAttribute("aria-pressed") === "true";
+        track.querySelectorAll(".stack-layer").forEach((node) => {
+          node.setAttribute("aria-pressed", String(!pressed && node === layer));
+        });
+        if (!pressed) replay.current?.();
+      }
+      track.addEventListener("click", selectLayer);
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
-        const track = root.current!.querySelector<HTMLElement>(".flow-track")!;
         const connectors = track.querySelectorAll(".connector");
         const signals = track.querySelectorAll(".flow-signal");
         const flow = gsap.timeline({ paused: true });
@@ -61,7 +73,10 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
           document.removeEventListener("visibilitychange", sync);
         };
       });
-      return () => media.revert();
+      return () => {
+        track.removeEventListener("click", selectLayer);
+        media.revert();
+      };
     },
     { scope: root },
   );
@@ -69,19 +84,6 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
     <aside
       ref={root}
       className="stack"
-      onClick={(event) => {
-        const layer = (event.target as Element).closest(".stack-layer");
-        if (!layer) return;
-        const nodes = Array.from(
-          event.currentTarget.querySelectorAll(".stack-layer"),
-        );
-        const index = nodes.indexOf(layer);
-        const pressed = layer.getAttribute("aria-pressed") === "true";
-        nodes.forEach((node, i) =>
-          node.setAttribute("aria-pressed", String(!pressed && i === index)),
-        );
-        if (!pressed) replay.current?.();
-      }}
       aria-label="Engineering technology stack"
     >
       <button
