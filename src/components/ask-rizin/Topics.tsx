@@ -9,9 +9,24 @@ import {
   List,
   UserRound,
 } from "lucide-react";
+import { Mark } from "../brand/Mark";
 import { topics, descriptions, type Topic } from "./questions";
 const icons = [BriefcaseBusiness, Folder, Code2, Link2];
-export function Topics({ ask }: { ask: (value: string) => void }) {
+const suggested: Record<string, Topic> = {
+  work: "Business",
+  about: "Hiring",
+  journey: "Technical",
+  atlas: "Technical",
+  activity: "Profiles",
+  contact: "Profiles",
+};
+export function Topics({
+  ask,
+  context,
+}: {
+  context: string;
+  ask: (value: string) => void;
+}) {
   const [view, setView] = useState<Topic | "topics" | "home">("home");
   const back = () => setView(view === "topics" ? "home" : "topics");
   return (
@@ -21,6 +36,12 @@ export function Topics({ ask }: { ask: (value: string) => void }) {
           <ArrowLeft />
           {view === "topics" ? "Back to chat" : "All topics"}
         </button>
+      )}
+      {view === "home" && (
+        <div className="guide-portrait" aria-hidden="true">
+          <span className="guide-ripple" />
+          <Mark />
+        </div>
       )}
       <h2>
         {view === "home"
@@ -50,18 +71,21 @@ export function Topics({ ask }: { ask: (value: string) => void }) {
         </div>
       ) : (
         <div className="ask-options">
-          {(view === "home" ? topics.Overview.slice(1) : topics[view]).map(
-            (q, i) => {
-              const Icon = icons[i % icons.length];
-              return (
-                <button key={q} onClick={() => ask(q)}>
-                  <Icon />
-                  {q}
-                  <ChevronRight />
-                </button>
-              );
-            },
-          )}
+          {(view === "home"
+            ? suggested[context]
+              ? topics[suggested[context]].slice(0, 4)
+              : topics.Overview.slice(1)
+            : topics[view]
+          ).map((q, i) => {
+            const Icon = icons[i % icons.length];
+            return (
+              <button key={q} onClick={() => ask(q)}>
+                <Icon />
+                {q}
+                <ChevronRight />
+              </button>
+            );
+          })}
         </div>
       )}
       {view === "home" && (
