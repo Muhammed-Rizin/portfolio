@@ -85,25 +85,6 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           return restore;
         }
 
-        if (early && window.scrollY === 0) {
-          gsap
-            .timeline()
-            .from(".hero-identity", reveal)
-            .from(
-              ".line-text",
-              {
-                ...reveal,
-                y: 6,
-                opacity: 1,
-                duration: 0.52,
-                stagger: 0.035,
-              },
-              0,
-            )
-            .from(".hero .intro", reveal, 0.05)
-            .from(".hero-actions > *", { ...reveal, stagger: 0.035 }, 0.09)
-            .from(".hero-meta", reveal, 0.16);
-        }
         const capabilities = gsap
           .timeline({ paused: true })
           .from(".about-grid > p", { ...reveal, y: 0, x: -6 })
@@ -129,16 +110,6 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           );
         const experience = count(".facts strong", 0.55, capabilities);
         entry(".about-grid", capabilities);
-        gsap.to(".hero > div", {
-          y: -12,
-          ease: "none",
-          scrollTrigger: {
-            trigger: ".hero",
-            start: "center top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
         const filters = main.querySelector<HTMLElement>(
           ".atlas-mobile .filters",
         )!;

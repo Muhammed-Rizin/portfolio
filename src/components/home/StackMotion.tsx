@@ -7,61 +7,44 @@ gsap.registerPlugin(useGSAP);
 
 export function StackMotion({ children }: { children: React.ReactNode }) {
   const root = useRef<HTMLElement>(null);
-  const replay = useRef<(index?: number) => void>(null);
+  const replay = useRef<() => void>(null);
   useGSAP(
     () => {
       const media = gsap.matchMedia();
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const track = root.current!.querySelector<HTMLElement>(".flow-track")!;
-        const layers = Array.from(
-          track.querySelectorAll<HTMLElement>(".stack-layer"),
-        );
-        const flow = gsap.timeline({ paused: true });
-        flow.from(layers, {
-          x: (index) => (index % 2 ? 8 : -8),
-          duration: 0.36,
-          stagger: 0.055,
-          ease: "power2.out",
-        });
         const connectors = track.querySelectorAll(".connector");
-        function trace(
-          edge: number,
-          lane: number,
-          start: number,
-          destination: number,
-        ) {
-          const signal = connectors[edge].querySelectorAll(".flow-signal")[lane];
-          flow
-            .fromTo(
-              signal,
-              { strokeDashoffset: 1, opacity: 1 },
-              {
-                strokeDashoffset: 0,
-                duration: 0.22,
-                ease: "sine.inOut",
-                immediateRender: false,
-              },
-              start,
-            )
-            .to(signal, { opacity: 0, duration: 0.16 }, start + 0.22)
-            .fromTo(
-              layers[destination].querySelector(".layer-light"),
-              { opacity: 0.9 },
-              { opacity: 0, duration: 0.25, immediateRender: false },
-              start + 0.22,
-            );
+        const signals = track.querySelectorAll(".flow-signal");
+        const flow = gsap.timeline({ paused: true });
+        // All layers are already visible and in their final position. Only
+        // the SVG signals travel; no layout or transform changes are needed.
+        flow.set(signals, { opacity: 0, strokeDashoffset: 1 });
+        function trace(edge: number, lane: number, reverse = false) {
+          const signal =
+            connectors[edge]?.querySelectorAll(".flow-signal")[lane];
+          if (!signal) return;
+          flow.fromTo(
+            signal,
+            { strokeDashoffset: reverse ? -1 : 1, opacity: 1 },
+            {
+              strokeDashoffset: 0,
+              duration: 0.3,
+              ease: "sine.inOut",
+              immediateRender: false,
+            },
+          );
+          flow.to(signal, { opacity: 0, duration: 0.12 }, ">-0.04");
         }
-        // Both infrastructure rails feed the data layer independently.
-        trace(2, 0, 0.08, 2);
-        trace(2, 1, 0.08, 2);
-        trace(0, 0, 0.3, 1);
-        trace(1, 0, 0.52, 2);
-        trace(1, 1, 0.76, 1);
-        trace(0, 1, 0.98, 0);
+        trace(0, 0);
+        trace(1, 0);
+        // The infrastructure rails point upward in the SVG.
+        trace(2, 0, true);
+        trace(2, 1);
+        trace(1, 1, true);
+        trace(0, 1, true);
         let visible = false;
-        const starts = [0.3, 0.52, 0.76, 0.08];
-        replay.current = (index = -1) => {
-          if (visible && !document.hidden) flow.play(starts[index] ?? 0);
+        replay.current = () => {
+          if (visible && !document.hidden) flow.restart();
         };
         const sync = () => {
           flow.paused(!visible || document.hidden);
@@ -97,7 +80,7 @@ export function StackMotion({ children }: { children: React.ReactNode }) {
         nodes.forEach((node, i) =>
           node.setAttribute("aria-pressed", String(!pressed && i === index)),
         );
-        replay.current?.(pressed ? -1 : index);
+        if (!pressed) replay.current?.();
       }}
       aria-label="Engineering technology stack"
     >
