@@ -12,6 +12,7 @@ import { Work } from "@/components/work/Work";
 import { Contact } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
+  const ask = process.env.ASK_RIZIN_ENABLED === "true";
   return (
     <>
       <Header
@@ -27,7 +28,7 @@ export default async function Home() {
       />
       <HomeMotion>
         <Person profile={content.profile} />
-        <Hero profile={content.profile} />
+        <Hero profile={content.profile} ask={ask} />
         <About profile={content.profile} />
         <Journey chapters={content.chapters} />
         <Activity data={content.activity} profile={content.profile} />
@@ -36,7 +37,7 @@ export default async function Home() {
         </ProjectNavigation>
         <Contact credentials={content.credentials} profile={content.profile} />
       </HomeMotion>
-      {process.env.ASK_RIZIN_ENABLED === "true" && <AskRizinLauncher />}
+      {ask && <AskRizinLauncher />}
     </>
   );
 }

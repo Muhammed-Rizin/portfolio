@@ -36,10 +36,10 @@ export function HomeMotion({ children }: { children: ReactNode }) {
       media.add("(prefers-reduced-motion: no-preference)", () => {
         const main = root.current!;
         const reveal = {
-          duration: 0.58,
+          duration: 0.55,
           ease: "power3.out",
           opacity: 0.1,
-          y: 18,
+          y: matchMedia("(max-width: 750px)").matches ? 7 : 13,
           clearProps: "transform,opacity",
         };
         const entries: { element: Element; timeline: gsap.core.Timeline }[] =
@@ -74,18 +74,51 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             });
           });
         }
-        group(".section-head");
-        group(".about-grid", ":scope > p, .facts > div");
-        // Journey and Atlas own their internal geometry and selection animation.
-        group(".lens-layout", undefined, true);
-        group(".practice-grid > *");
-        group(".repo-row");
-        group(".atlas-mobile .filters", "button", true);
-        group(".atlas-inspector, .atlas-results", undefined, true);
-        group(".case summary");
-        group(".credentials", ":scope > *");
-        group(".contact-line", ":scope > *");
 
+        group(
+          ".section-intro,.about-title,.about-body,.about-stat-row,.capability-item",
+        );
+        main.querySelectorAll(".work-card").forEach((card) =>
+          entry(card, () =>
+            gsap
+              .timeline({ paused: true })
+              .from(card.querySelector(".work-poster"), {
+                clipPath: "inset(8% 4% 12% 4% round 12px)",
+                scale: 0.98,
+                opacity: 0.12,
+                duration: 0.72,
+                ease: "power3.out",
+                clearProps: "clipPath,opacity,transform",
+              })
+              .from(
+                card.querySelector(".poster-caption"),
+                { ...reveal, y: 10 },
+                0.18,
+              ),
+          ),
+        );
+        group(".practice-grid article,.credentials a,.contact-content");
+        group(".atlas-mobile .filters", "button", true);
+        group(
+          ".lens-local>small,.branch-root,.lens-local>.lens-tree>li>.lens-branch,.lens-related>small",
+          undefined,
+          true,
+        );
+        const footer = main.querySelector(".contact-section");
+        if (footer)
+          entry(footer, () =>
+            gsap
+              .timeline({ paused: true })
+              .from(
+                ".contact-signal",
+                { opacity: 0.25, duration: 0.5, clearProps: "opacity" },
+                0.16,
+              ),
+          );
+        const observer = new IntersectionObserver(([entry]) =>
+          footer?.toggleAttribute("data-visible", entry.isIntersecting),
+        );
+        if (footer) observer.observe(footer);
         const bar = main.querySelector(".difficulty-bar");
         if (bar)
           entry(bar, () =>
@@ -105,14 +138,17 @@ export function HomeMotion({ children }: { children: ReactNode }) {
           }
         };
         main.addEventListener("focusin", showFocused);
-        return () => main.removeEventListener("focusin", showFocused);
+        return () => {
+          observer.disconnect();
+          main.removeEventListener("focusin", showFocused);
+        };
       });
       return () => media.revert();
     },
     { scope: root },
   );
   return (
-    <main id="main" className="wrap" ref={root}>
+    <main id="main" ref={root}>
       {children}
     </main>
   );

@@ -1,31 +1,82 @@
 import type { Profile } from "@/lib/content/portfolio";
-import { Icon, technologyNames, type TechId } from "./Icon";
+import { CodeXml, Network, Server, Users } from "lucide-react";
+import Image from "next/image";
+import { lookupIcon } from "../iconRegistry";
+
+const capabilities = [
+  {
+    title: "Build",
+    glyph: CodeXml,
+    copy: "React interfaces, Node.js APIs and database-backed operational workflows.",
+    tools: ["React", "Node.js", "MongoDB"],
+  },
+  {
+    title: "Connect",
+    glyph: Network,
+    copy: "Role-based systems, external integrations and reliable payment workflows.",
+    tools: ["Razorpay", "Socket.IO"],
+  },
+  {
+    title: "Ship",
+    glyph: Server,
+    copy: "Cloud and institution-managed infrastructure, deployments and production support.",
+    tools: ["AWS", "Docker", "Nginx"],
+  },
+  {
+    title: "Lead",
+    glyph: Users,
+    copy: "Requirements, planning, technical reviews, engineering and QA coordination.",
+    tools: ["Git", "Cursor", "OpenAI"],
+  },
+];
 export function About({ profile }: { profile: Profile }) {
   return (
-    <section className="section" id="about" aria-labelledby="about-heading">
-      <h2 id="about-heading" className="sr-only">
-        About me
-      </h2>
-      <div className="about-grid">
-        <p>{profile.about}</p>
-        <div className="facts">
-          {profile.facts.map((fact) => (
-            <div key={fact.label}>
-              <strong>
-                <span>{fact.value}</span>
-                {fact === profile.facts[0] && <span aria-hidden="true" />}
-              </strong>
-              <small>{fact.label}</small>
+    <section className="section about-section" id="about">
+      <div className="wrap about-inner">
+        <div>
+          <p className="eyebrow">About me</p>
+          <h2 className="about-title">
+            Not just writing code.
+            <br />
+            <em>Owning the outcome.</em>
+          </h2>
+          <p className="about-body">{profile.about}</p>
+          <div className="about-stat-row">
+            {profile.facts.map((f) => (
+              <div key={f.label}>
+                <strong>{f.value}</strong>
+                <small>{f.label}</small>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="about-right">
+          {capabilities.map(({ glyph: Glyph, title, copy, tools }) => (
+            <div key={title} className="capability-item">
+              <span className="cap-symbol">
+                <Glyph />
+              </span>
+              <div>
+                <h3>{title}</h3>
+                <p>{copy}</p>
+              </div>
+              <span className="cap-tech">
+                {tools.map((tool) => {
+                  const mark = lookupIcon(tool);
+                  return mark && "src" in mark ? (
+                    <Image
+                      key={tool}
+                      data-tone={mark.tone}
+                      src={mark.src}
+                      width={25}
+                      height={25}
+                      alt={tool}
+                    />
+                  ) : null;
+                })}
+              </span>
             </div>
           ))}
-          <div className="core-tech">
-            <h3 className="sr-only">Core technologies</h3>
-            <div>
-              {(Object.keys(technologyNames) as TechId[]).map((id) => (
-                <Icon key={id} id={id} />
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </section>
