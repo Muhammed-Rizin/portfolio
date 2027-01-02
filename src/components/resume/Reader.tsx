@@ -32,18 +32,28 @@ export default function Reader({ pdf, zoom }: { pdf: string; zoom: number }) {
     // The window owns vertical scrolling. Only the paper scales, not page gaps.
     const first = papers.current[0];
     if (first) {
-      const toolbar = region.closest(".document-viewer")?.querySelector(".reader-tools");
-      const top = (toolbar?.getBoundingClientRect().bottom ?? 0) - first.getBoundingClientRect().top;
+      const toolbar = region
+        .closest(".document-viewer")
+        ?.querySelector(".reader-tools");
+      const top =
+        (toolbar?.getBoundingClientRect().bottom ?? 0) -
+        first.getBoundingClientRect().top;
       const gap = parseFloat(getComputedStyle(first).marginBottom) || 0;
       const oldHeight = first.getBoundingClientRect().height / ratio;
       const page = Math.floor(Math.max(0, top) / (oldHeight + gap));
       const paperOffset = top - page * gap;
       if (paperOffset > 0) {
-        window.scrollBy({ top: paperOffset * (ratio - 1), behavior: "instant" });
+        window.scrollBy({
+          top: paperOffset * (ratio - 1),
+          behavior: "instant",
+        });
       }
     }
     const center = region.clientWidth / 2;
-    region.scrollLeft = (region.scrollLeft + center) * ratio - center;
+    region.scrollTo({
+      left: (region.scrollLeft + center) * ratio - center,
+      behavior: "instant",
+    });
   }, [pageWidth]);
   const failure = (
     <p role="alert">
