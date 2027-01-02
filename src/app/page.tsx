@@ -9,7 +9,7 @@ import { Journey } from "@/components/journey/Journey";
 import { Activity } from "@/components/lab/Activity";
 import { ProjectNavigation } from "@/components/work/ProjectNavigation";
 
-import { Contact } from "@/components/contact/Contact";
+import { Contact, Credentials } from "@/components/contact/Contact";
 export default async function Home() {
   const content = await getPublishedPortfolio();
   const ask = process.env.ASK_RIZIN_ENABLED === "true";
@@ -33,8 +33,22 @@ export default async function Home() {
           <About profile={content.profile} />
           <Journey chapters={content.chapters} />
         </ProjectNavigation>
-        <Activity data={content.activity} profile={content.profile} />
-        <Contact credentials={content.credentials} profile={content.profile} />
+        <section id="activity" className="wrap practice-section">
+          <div className="section-intro">
+            <div>
+              <p className="eyebrow">Beyond the work</p>
+              <h2>
+                Always <em>learning.</em>
+              </h2>
+            </div>
+            <p>How I keep building, experimenting and sharpening my skills.</p>
+          </div>
+          <div className="practice-grid">
+            <Activity data={content.activity} profile={content.profile} />
+            <Credentials credentials={content.credentials} />
+          </div>
+        </section>
+        <Contact profile={content.profile} ask={ask} />
       </HomeMotion>
       {ask && <AskRizinLauncher />}
     </>
