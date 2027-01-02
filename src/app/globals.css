@@ -230,3 +230,9 @@ a:hover {
     scrollbar-color: var(--strong) var(--canvas);
   }
 }
+
+:root {
+  --motion-feedback: 160ms;
+  --motion-layout: 420ms;
+  --motion-out: cubic-bezier(0.22, 0.72, 0.22, 1);
+}

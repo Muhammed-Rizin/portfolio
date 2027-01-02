@@ -44,6 +44,7 @@ next-env.d.ts
 # local planning documents and HTML previews
 /docs/
 /*.md
+!/PORTFOLIO_MOTION_GUIDELINES.md
 !/README.md
 /*.html
 /previews/

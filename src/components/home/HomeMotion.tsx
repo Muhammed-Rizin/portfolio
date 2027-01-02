@@ -49,7 +49,11 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             });
           }
         }
-        function count(selector: string, duration: number) {
+        function count(
+          selector: string,
+          duration: number,
+          timeline: gsap.core.Timeline,
+        ) {
           const element = main.querySelector<HTMLElement>(selector);
           const display = element?.querySelector<HTMLElement>(
             '[aria-hidden="true"]',
@@ -63,28 +67,21 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             display?.removeAttribute("data-count");
           }
           const suffix = original.replace(/^\d+/, "");
-          const timeline = gsap.timeline({ paused: true });
-          timeline
-            .from(element, {
-              opacity: 0,
-              duration: 0.15,
-              clearProps: "opacity",
-            })
-            .to(
-              value,
-              {
-                count: amount,
-                duration,
-                ease: "power2.out",
-                snap: { count: 1 },
-                onUpdate() {
-                  display.dataset.count = value.count + suffix;
-                },
-                onComplete: restore,
+          timeline.to(
+            value,
+            {
+              count: amount,
+              duration,
+              ease: "power2.out",
+              snap: { count: 1 },
+              onUpdate() {
+                display.dataset.count = value.count + suffix;
               },
-              0,
-            );
-          entry(selector, timeline);
+              onComplete: restore,
+            },
+            0,
+          );
+
           return restore;
         }
 
@@ -96,9 +93,9 @@ export function HomeMotion({ children }: { children: ReactNode }) {
               ".line-text",
               {
                 ...reveal,
-                y: 3,
+                y: 6,
                 opacity: 1,
-                duration: 0.32,
+                duration: 0.52,
                 stagger: 0.035,
               },
               0,
@@ -107,47 +104,41 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             .from(".hero-actions > *", { ...reveal, stagger: 0.035 }, 0.09)
             .from(".hero-meta", reveal, 0.16);
         }
-        entry(
-          ".flow-track",
-          gsap.timeline({ paused: true }).from(".stack-layer", {
-            ...reveal,
-            scale: 0.98,
-            stagger: 0.06,
-          }),
-        );
-        entry(
-          ".about-grid > p",
-          gsap.timeline({ paused: true }).from(".about-grid > p", reveal),
-        );
-        entry(
-          ".facts",
-          gsap.timeline({ paused: true }).from(".facts > div:not(.core-tech)", {
-            opacity: 0.75,
-            duration: 0.32,
-            stagger: 0.08,
-            clearProps: "opacity",
-          }),
-        );
-        entry(
-          ".core-tech",
-          gsap.timeline({ paused: true }).from(".core-tech > div > *", {
-            scale: 0.84,
-            duration: 0.32,
-            stagger: 0.035,
-            clearProps: "transform",
-          }),
-        );
-        function rows(selector: string, vars: gsap.TweenVars) {
-          main.querySelectorAll(selector).forEach((row, index) => {
-            const timeline = gsap.timeline({ paused: true }).from(row, {
-              ...reveal,
-              ...vars,
-              delay: Math.min(index, 4) * 0.04,
-            });
-            entry(row, timeline);
-          });
-        }
-        rows(".repo-row", { x: -8, y: 0 });
+        const capabilities = gsap
+          .timeline({ paused: true })
+          .from(".about-grid > p", { ...reveal, y: 0, x: -6 })
+          .from(
+            ".facts > div:not(.core-tech)",
+            {
+              opacity: 0.75,
+              duration: 0.32,
+              stagger: 0.06,
+              clearProps: "opacity",
+            },
+            0.08,
+          )
+          .from(
+            ".core-tech > div > *",
+            {
+              scale: 0.9,
+              duration: 0.32,
+              stagger: 0.035,
+              clearProps: "transform",
+            },
+            0.2,
+          );
+        const experience = count(".facts strong", 0.55, capabilities);
+        entry(".about-grid", capabilities);
+        gsap.to(".hero > div", {
+          y: -12,
+          ease: "none",
+          scrollTrigger: {
+            trigger: ".hero",
+            start: "center top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
         const filters = main.querySelector<HTMLElement>(
           ".atlas-mobile .filters",
         )!;
@@ -162,7 +153,6 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             }),
           );
         }
-        rows(".case summary", { y: 3, opacity: 0.85 });
         const bar = gsap
           .timeline({ paused: true })
           .from(".difficulty-bar", {
@@ -182,10 +172,17 @@ export function HomeMotion({ children }: { children: ReactNode }) {
             },
             0.1,
           );
-        entry(".difficulty-bar", bar);
-        const experience = count(".facts strong", 0.55);
-        const solved = count(".solved b", 0.6);
-        rows(".credentials > *", { duration: 0.22, y: 2 });
+        const solved = count(".solved b", 0.6, bar);
+        entry(".solved", bar);
+        entry(
+          ".credentials",
+          gsap.timeline({ paused: true }).from(".credentials > *", {
+            opacity: 0.78,
+            stagger: { amount: 0.16 },
+            duration: 0.3,
+            clearProps: "opacity",
+          }),
+        );
         entry(
           ".contact-line > div",
           gsap.timeline({ paused: true }).from(".contact-line a", {

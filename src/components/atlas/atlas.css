@@ -118,7 +118,7 @@
   text-align: left;
 }
 .inspector-content.changed {
-  animation: inspector-in 0.25s ease-out;
+  animation: inspector-in 320ms var(--motion-out);
 }
 @keyframes inspector-in {
   from {
@@ -244,19 +244,5 @@
   .traces path {
     transition: opacity 0.14s ease-out;
   }
-  .filtered-projects > * {
-    animation: filter-in 0.25s ease-out backwards;
-  }
-  .filtered-projects > :nth-child(2) {
-    animation-delay: 45ms;
-  }
-  .filtered-projects > :nth-child(n + 3) {
-    animation-delay: 90ms;
-  }
-  @keyframes filter-in {
-    from {
-      opacity: 0.72;
-      transform: translateY(5px);
-    }
-  }
+
 }

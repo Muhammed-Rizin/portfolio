@@ -68,7 +68,16 @@ export function Atlas({
   const inspector = useRef<HTMLDivElement>(null);
   const mobileResults = useRef<HTMLDivElement>(null);
   const previousHeight = useRef(0);
+  const projectPositions = useRef(new Map<string, number>());
   function choose(id: string) {
+    const positions = projectPositions.current;
+    positions.clear();
+    const mobile = mobileResults.current;
+    if (mobile?.offsetWidth && !reduced) {
+      mobile.querySelectorAll<HTMLElement>("[data-result]").forEach((row) => {
+        positions.set(row.dataset.result!, row.getBoundingClientRect().top);
+      });
+    }
     previousHeight.current =
       inspector.current?.offsetHeight ||
       mobileResults.current?.offsetHeight ||
@@ -106,17 +115,32 @@ export function Atlas({
     const results = inspector.current?.offsetWidth
       ? inspector.current
       : mobileResults.current;
-    if (!results || results.offsetHeight === height) return;
-    const tween = gsap.fromTo(
-      results,
-      { height, overflow: "clip" },
-      {
-        height: results.offsetHeight,
-        duration: 0.25,
-        ease: "sine.inOut",
-        clearProps: "height,overflow",
-      },
-    );
+    if (!results) return;
+    const tween = gsap.timeline({ defaults: { ease: "power2.out" } });
+    if (results === mobileResults.current) {
+      results.querySelectorAll<HTMLElement>("[data-result]").forEach((row) => {
+        const before = projectPositions.current.get(row.dataset.result!);
+        const delta = before === undefined ? 8 : before - row.getBoundingClientRect().top;
+        tween.from(row, {
+          y: delta,
+          opacity: before === undefined ? 0.65 : 1,
+          duration: 0.32,
+          clearProps: "transform,opacity",
+        }, 0);
+      });
+    }
+    if (results.offsetHeight !== height) {
+      tween.fromTo(
+        results,
+        { height, overflow: "clip" },
+        {
+          height: results.offsetHeight,
+          duration: 0.36,
+          clearProps: "height,overflow",
+        },
+        0,
+      );
+    }
     return () => {
       tween.revert();
     };
@@ -230,11 +254,11 @@ export function Atlas({
         { attr: { "stroke-dashoffset": 1 } },
         {
           attr: { "stroke-dashoffset": 0 },
-          duration: animate ? (initial ? 0.65 : 0.52) : 0,
+          duration: animate ? (initial ? 0.65 : 0.36) : 0,
           ease: "sine.inOut",
           onComplete: () => node?.setAttribute("data-connected", ""),
         },
-        animate ? traceStart + stagger++ * 0.05 : 0,
+        animate ? traceStart + stagger++ * 0.032 : 0,
       );
     });
     const trigger = initial
@@ -431,10 +455,11 @@ export function Atlas({
           </div>
           <p>{project?.description ?? technology?.desc}</p>
           <p aria-live="polite">{match.length} projects</p>
-          <div key={choice} className="filtered-projects">
+          <div className="filtered-projects">
             {match.map((p) => (
               <button
                 className="mobile-project"
+                data-result={p.id}
                 key={p.id}
                 onClick={() => onVisitCase(p)}
               >

@@ -44,7 +44,11 @@ export function Hero({ profile }: { profile: Profile }) {
       <StackMotion>
         {layers.map(({ name, items }, i) => (
           <div key={name} className="stack-step">
-            <div className="stack-layer">
+            <button
+              type="button"
+              className="stack-layer"
+              aria-pressed={false}
+            >
               <i className="layer-light" aria-hidden="true" />
               <b>{name}</b>
               <span>
@@ -55,10 +59,20 @@ export function Hero({ profile }: { profile: Profile }) {
                   </span>
                 ))}
               </span>
-            </div>
+            </button>
             {i < layers.length - 1 && (
               <div className="connector" aria-hidden="true">
-                <i className="flow-signal" />
+                <svg viewBox="0 0 100 32" preserveAspectRatio="none">
+                  {(i === 2
+                    ? ["M16 32V16H50V0", "M84 32V16H50V0"]
+                    : ["M35 0V16H45V32", "M65 32V16H55V0"]
+                  ).map((route) => (
+                    <g key={route}>
+                      <path d={route} />
+                      <path className="flow-signal" d={route} pathLength="1" />
+                    </g>
+                  ))}
+                </svg>
               </div>
             )}
           </div>

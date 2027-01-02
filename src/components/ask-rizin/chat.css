@@ -26,7 +26,7 @@
 @keyframes ask-appear {
   from {
     opacity: 0;
-    transform: translateY(8px) scale(0.985);
+    transform: translateY(14px) scale(0.96);
   }
 }
 @keyframes ask-dismiss {
@@ -305,11 +305,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .ask-chat[data-open="true"] #ask-title,
-  .ask-topics,
-  .ask-feed article,
-  .ask-refs,
-  .ask-options button,
-  .ask-directory button {
+  .ask-feed article {
     animation: ask-reveal 220ms ease-out both;
   }
   .ask-chat[data-open="true"] #ask-title {
@@ -686,27 +682,12 @@
   .ask-dots i:nth-child(3) {
     animation-delay: 220ms;
   }
-  .ask-answer > p,
-  .ask-answer > ul > li,
-  .ask-services li,
-  .ask-refs a,
-  .ask-follow button {
-    animation: ask-reveal 220ms both;
-  }
-  .ask-answer > .ask-results.responsibilities > li {
-    animation-delay: 320ms;
-  }
-  .ask-results > li:nth-child(2),
-  .ask-services li:nth-child(2),
-  .ask-follow button:nth-child(2) {
-    animation-delay: 65ms;
-  }
-  .ask-results > li:nth-child(n + 3),
-  .ask-services li:nth-child(n + 3) {
-    animation-delay: 130ms;
-  }
+  .ask-refs,
   .ask-follow {
-    animation: ask-reveal 220ms ease-out 200ms both;
+    animation: ask-reveal 220ms ease-out both;
+  }
+  .ask-feed article:has([data-streaming="true"]) {
+    animation: none;
   }
 }
 @media (max-width: 700px) {
@@ -768,19 +749,25 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .ask-chat .ask-topics {
-    animation-duration: 200ms;
-  }
-  .ask-refs a:nth-of-type(2) {
-    animation-delay: 35ms;
-  }
-  .ask-refs a:nth-of-type(n + 3) {
-    animation-delay: 70ms;
-  }
   .ask-refs a > svg:last-child {
     transition: transform 0.16s ease-out;
   }
   .ask-refs a:is(:hover, :focus-visible) > svg:last-child {
     transform: translate(2px, -2px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ask-chat[data-open="true"] .ask-topics {
+    animation: topic-step 260ms var(--motion-out) both;
+  }
+  .ask-topics:has(.ask-back) {
+    --topic-offset: 12px;
+  }
+  @keyframes topic-step {
+    from {
+      transform: translateX(var(--topic-offset, -12px));
+      opacity: 0.75;
+    }
   }
 }

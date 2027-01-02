@@ -35,7 +35,7 @@ function scrollToDetail(target: HTMLElement, instant: boolean) {
   const scroll = { top: origin };
   return gsap.to(scroll, {
     top: destination,
-    duration: 0.48,
+    duration: 0.36,
     ease: "power2.inOut",
     onUpdate() {
       window.scrollTo({ top: scroll.top, behavior: "instant" });
@@ -155,12 +155,17 @@ export function useJourneyMotion(
           .fromTo(".lens-cursor", { opacity: 0 }, { opacity: 1 }, 0.14)
           .from(
             ".lens-detail-clip",
-            { opacity: 0.8, clearProps: "opacity" },
+            {
+              x: 10,
+              opacity: 0.85,
+              duration: 0.42,
+              clearProps: "opacity,transform",
+            },
             0.18,
           );
         ScrollTrigger.create({
           trigger: root,
-          start: "top bottom+=32",
+          start: "top 86%",
           once: true,
           onEnter: () => intro.play(),
         });
@@ -298,7 +303,7 @@ export function useJourneyMotion(
         connected || (manual && matchMedia("(max-width: 760px)").matches)
           ? (branch ?? content)
           : null;
-      if (connected) target?.focus({ preventScroll: true });
+      if (connected || (target && source === "chapter")) target?.focus({ preventScroll: true });
 
       let scroll: gsap.core.Tween | undefined;
       let cancelled = false;
@@ -361,18 +366,18 @@ export function useJourneyMotion(
         Math.hypot(start.x - position.x, start.y - position.y) > 0.5
       ) {
         draw();
-        sequence.to(travel, { progress: 1, duration: 0.4, onUpdate: draw }, 0);
+        sequence.to(travel, { progress: 1, duration: 0.34, onUpdate: draw }, 0);
       } else {
         travel.progress = 1;
         draw();
       }
-      if (switched || start.interrupted) {
+      if (switched) {
         sequence.fromTo(
           content,
           { height: start.height, overflow: "clip" },
           {
             height: content.offsetHeight,
-            duration: 0.45,
+            duration: 0.38,
             clearProps: "height,overflow",
           },
           0,
@@ -383,9 +388,9 @@ export function useJourneyMotion(
           ".lens-detail > *, .lens-local",
           {
             opacity: 0.35,
-            y: direction * 8,
+            y: direction * 5,
             duration: 0.28,
-            stagger: 0.035,
+            stagger: { amount: 0.09 },
             clearProps: "transform,opacity",
           },
           0,
@@ -407,7 +412,7 @@ export function useJourneyMotion(
 
       // The outer chapter owns height on switches. Within a chapter, animate
       // the outermost changed branch and let its descendants size naturally.
-      if (!switched && !start.interrupted) {
+      if (!switched) {
         const changing = new Set<HTMLElement>();
         const panels = Array.from(
           content.querySelectorAll<HTMLElement>(".lens-panel"),
@@ -419,7 +424,7 @@ export function useJourneyMotion(
             panel.parentElement!.closest<HTMLElement>(".lens-panel");
           if (parent && (changing.has(parent) || parent.inert)) return;
           if (before === heights[i]) return;
-          if (before && !panel.inert) return;
+          if (before && !panel.inert && !start.interrupted) return;
           changing.add(panel);
           sequence.fromTo(
             panel,
@@ -437,7 +442,7 @@ export function useJourneyMotion(
             },
             0,
           );
-          if (!panel.inert)
+          if (!before && !panel.inert)
             sequence.from(
               panel.querySelector(".lens-copy"),
               {

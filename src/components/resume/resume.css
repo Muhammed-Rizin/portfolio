@@ -45,6 +45,7 @@
   text-align: center;
 }
 .reader-scroll {
+  overflow-anchor: none;
   width: 100%;
   overflow-x: auto;
   padding-block: 12px 20px;
@@ -100,11 +101,11 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .reader-paper[data-ready] canvas {
-    animation: page-ready 0.2s ease-out;
+    animation: page-ready 280ms var(--motion-out);
   }
   @keyframes page-ready {
     from {
-      opacity: 0;
+      opacity: 0.55;
     }
   }
   .reader-tools :is(button, a) {

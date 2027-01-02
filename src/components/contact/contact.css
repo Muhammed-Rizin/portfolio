@@ -121,3 +121,9 @@
     transform: translateY(-3px);
   }
 }
+
+.contact-line a:is(:hover, :focus-visible),
+.credentials a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

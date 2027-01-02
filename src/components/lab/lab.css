@@ -139,3 +139,13 @@
   margin-right: 6px;
   border-radius: 3px;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .repo-row strong {
+    display: inline-block;
+    transition: transform var(--motion-feedback) var(--motion-out);
+  }
+  .repo-row:is(:hover, :focus-visible) strong {
+    transform: translateX(4px);
+  }
+}
