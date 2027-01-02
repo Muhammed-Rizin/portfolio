@@ -37,3 +37,11 @@ Preserve monochrome themes, type, verified copy and supplied artwork.
 
 - Keep one shared local project artwork mapping for Work, Atlas, Journey and Ask Rizin. Both ASAP projects use the existing CareerLink logo; both KSEB projects use the complete supplied wordmark.
 - Retain the supplied SmotPro, Medcity, SRV and KIAL marks, without tracing or replacing them. Preserve brand colours and aspect ratios using contain sizing. Reserve wider space for the KSEB wordmark and use neutral backing only where necessary for contrast.
+
+## Scroll choreography
+
+- Lenis smooths desktop wheel scrolling only; touch, reduced motion and nested scroll areas remain native. Share the existing GSAP ticker and update ScrollTrigger from Lenis; destroy both subscriptions on teardown.
+- Keep the hero and initially visible content fully readable. Reveal below-fold groups individually when their top enters the lower viewport (88%); use a 580ms ease-out with up to 200ms total stagger and 18px travel. Keep Journey and Atlas geometry stationary and let their own traces and selections animate.
+- Keep all content server-rendered for indexing and accessibility. Reveal focused destinations immediately, avoid replaying first-entry motion, and preserve natural scroll and navigation.
+- Separate major sections with deliberate breathing room without adding artificial filler, dividers or full-screen empty sections.
+- Ask Rizin retains a compact visible label beside the personal logo, with a short bounded attention pulse and no perpetual animation.
