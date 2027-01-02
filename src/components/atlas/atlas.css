@@ -1,19 +1,38 @@
+.atlas {
+  color-scheme: dark;
+  --canvas: #0d0d0e;
+  --ink: #f0f0f2;
+  --text: var(--ink);
+  --surface: #18181b;
+  --panel: #242428;
+  --line: #35353c;
+  --trace: #d1d1d7;
+  --strong: #71717a;
+  --select: #3c3c43;
+  --muted: #b6b6bf;
+  --content: #c9c9cf;
+  --accent: #d1d1d7;
+  background: var(--canvas);
+  color: var(--ink);
+}
+.atlas-copy-mobile {
+  display: none;
+}
+.atlas-accent {
+  color: var(--muted);
+}
 .atlas-desktop,
 .atlas-mobile {
-  background: linear-gradient(
-    125deg,
-    color-mix(in srgb, var(--surface), var(--trace) 9%),
-    var(--surface) 55%,
-    color-mix(in srgb, var(--surface), var(--trace) 5%)
-  );
-  border-radius: 14px;
-  padding: clamp(12px, 2vw, 22px);
+  background: #18181b;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: clamp(12px, 2vw, 24px);
 }
 .atlas-board {
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: 1fr minmax(100px, 0.55fr) 1fr;
+  grid-template-columns: 1fr minmax(170px, 0.65fr) 1fr;
   grid-template-areas: "energy core aviation" "education core enterprise" "status status status";
   column-gap: clamp(32px, 6vw, 80px);
   row-gap: 20px;
@@ -328,5 +347,210 @@
   }
   .filters button {
     min-width: 0;
+  }
+}
+
+.atlas .tech-layer button {
+  min-height: 48px;
+  gap: 10px;
+  justify-content: start;
+  padding-inline: 12px;
+  width: 100%;
+  font-size: 13px;
+}
+.atlas .atlas-node,
+.atlas .tech-layer button,
+.atlas .mobile-project {
+  border-radius: 7px;
+  transition:
+    background 0.18s,
+    border-color 0.18s;
+}
+.atlas .atlas-node:hover,
+.atlas .tech-layer button:hover,
+.atlas .mobile-project:hover {
+  border-color: var(--strong);
+}
+.atlas [aria-pressed="true"] {
+  border-color: var(--trace);
+}
+.atlas .filters button {
+  min-height: 44px;
+}
+.atlas .traces path {
+  stroke-width: 1.4;
+}
+@media (max-width: 750px) {
+  .atlas-copy-desktop {
+    display: none;
+  }
+  .atlas-copy-mobile {
+    display: inline;
+  }
+  .atlas .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+}
+
+.atlas .atlas-desktop,
+.atlas .atlas-mobile {
+  padding: 0;
+  border: none;
+  background: none;
+}
+.atlas .atlas-board {
+  row-gap: 0;
+  grid-template-areas: "status status status" "energy core aviation" "education core enterprise";
+  column-gap: clamp(36px, 7vw, 112px);
+}
+.atlas-zone h3,
+.tech-layer h3 {
+  position: absolute;
+  clip-path: inset(100%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.atlas .atlas-node {
+  min-height: 62px;
+  margin-top: 11px;
+  padding-inline: 15px;
+}
+.atlas .atlas-node small {
+  color: var(--muted);
+  font-size: 11px;
+}
+.atlas-status {
+  margin-bottom: 20px;
+  justify-content: center;
+  position: relative;
+}
+.atlas-status button {
+  position: absolute;
+  right: 0;
+}
+.atlas .atlas-inspector {
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  margin-top: 28px;
+  background: none;
+}
+.atlas .inspector-content {
+  padding: 20px 0 0;
+}
+.atlas .inspector-content h3 {
+  font-size: 28px;
+  font-weight: 450;
+}
+.atlas .tech-layer button {
+  min-height: 55px;
+}
+.tech-identity {
+  display: flex;
+  gap: 4px;
+}
+.atlas :is(.tech-layer button, .atlas-node)[aria-pressed="false"] {
+  opacity: 0.64;
+}
+.atlas :is(.tech-layer button, .atlas-node):hover {
+  opacity: 1;
+}
+.atlas .filters button {
+  border-radius: 8px;
+}
+.atlas .atlas-results {
+  background: var(--surface);
+  border: 1px solid var(--line);
+}
+@media (max-width: 950px) {
+  .atlas .atlas-board {
+    grid-template-columns: 1fr 141px 1fr;
+    column-gap: 34px;
+  }
+  .atlas .atlas-node {
+    padding: 6px;
+  }
+  .atlas .atlas-node b {
+    font-size: 13px;
+  }
+}
+
+.atlas .atlas-node[data-active="true"] {
+  opacity: 1;
+}
+.atlas .tech-layer button {
+  font-weight: 500;
+}
+.atlas .tech-layer .technology-icon img {
+  max-width: 100%;
+}
+.atlas .tech-layer button:has(.icon-express) {
+  gap: 6px;
+}
+.atlas .tech-layer button:has(.icon-express) .icon-express {
+  display: none;
+}
+.atlas .icon-express {
+  filter: brightness(0) invert(1);
+}
+.atlas .atlas-node span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.atlas .atlas-inspector,
+.atlas .atlas-mobile {
+  --accent: var(--trace);
+}
+.atlas .atlas-inspector .inspector-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 20px;
+}
+.atlas .inspector-links .system-link {
+  width: auto;
+  font-size: 13px;
+  gap: 4px;
+  min-height: 40px;
+}
+@media (max-width: 750px) {
+  .atlas .filters button {
+    min-height: 44px;
+  }
+  .atlas .atlas-results {
+    padding: 15px;
+  }
+  .atlas .mobile-project {
+    min-height: 62px;
+    border-bottom: 1px solid var(--line);
+    background: transparent;
+    border-radius: 0;
+  }
+}
+
+.atlas .filters button {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 12px;
+}
+.atlas .filters button span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 750px) {
+  .atlas .filters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(95px, 100%), 1fr));
+  }
+  .atlas .filters button {
+    flex-direction: column;
+    min-height: 68px;
+  }
+  .atlas .filters .technology-icon {
+    width: 25px;
+    height: 25px;
   }
 }

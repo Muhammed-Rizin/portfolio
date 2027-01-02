@@ -215,8 +215,8 @@ export function Atlas({
     if (initial) {
       timeline.from(nodes, {
         opacity: 0.18,
-        duration: 0.45,
-        stagger: { amount: 0.24 },
+        duration: 0.48,
+        stagger: { amount: 0.2 },
         clearProps: "opacity",
       });
     }
@@ -291,192 +291,224 @@ export function Atlas({
   const count = project ? project.tech.length : related.length;
   return (
     <section className="section atlas" id="atlas" ref={atlas}>
-      <div className="section-head">
-        <h2 className="heading-secondary">Systems atlas</h2>
-        {origin && (
-          <button
-            className="muted min-h-11 text-xs"
-            onClick={() => {
-              origin.focus({ preventScroll: true });
-              document
-                .getElementById("journey")
-                ?.scrollIntoView({ behavior: reduced ? "instant" : "smooth" });
-              setOrigin(null);
-            }}
-          >
-            ← Return to Engineering journey
-          </button>
-        )}
-      </div>
-      <div className="atlas-desktop">
-        <div className="atlas-board" ref={board}>
-          <svg className="traces" aria-hidden="true">
-            {edges.map((edge) => (
-              <path key={edge.id} data-edge={edge.id} pathLength="1" />
-            ))}
-          </svg>
-          {Object.entries(zones).map(([id, label]) => (
-            <div className={`atlas-zone zone-${id}`} key={id}>
-              <h3>{label}</h3>
-              {data.projects
-                .filter((p) => p.zone === id)
-                .map((p) => (
-                  <button
-                    data-project={p.id}
-                    key={p.id}
-                    className="atlas-node"
-                    aria-pressed={p.id === choice}
-                    onClick={() => choose(p.id)}
-                  >
-                    <ProjectIcon project={p} />
-                    <span>
-                      <b>{p.title}</b>
-                      <small>{p.category}</small>
-                    </span>
-                  </button>
-                ))}
-            </div>
-          ))}
-          <div className="tech-layer">
-            <h3>Technology layer</h3>
-            {data.technologies.map((t) => (
-              <button
-                key={t.id}
-                data-tech={t.id}
-                title={t.title}
-                aria-label={t.title}
-                aria-pressed={choice === t.id}
-                data-atlas-tech={t.id}
-                onClick={() => selectTech(t)}
-              >
-                <TechMark id={t.id} />
-              </button>
-            ))}
+      <div className="wrap">
+        <div className="section-intro">
+          <div>
+            <p className="eyebrow">Systems Atlas</p>
+            <h2>
+              <span className="atlas-copy-desktop">
+                The connections
+                <br />
+                behind my work<span className="atlas-accent">.</span>
+              </span>
+              <span className="atlas-copy-mobile">Systems Atlas</span>
+            </h2>
           </div>
-          <div className="atlas-status">
-            <span>
-              {count === 0
-                ? "No documented technology connections"
-                : count +
-                  (project ? " connected technologies" : " connected systems")}
+          <p>
+            <span className="atlas-copy-desktop">
+              Choose any technology or project. Trace how the stack comes
+              together across the systems I&apos;ve worked on.
             </span>
+            <span className="atlas-copy-mobile">
+              Choose a technology to see the projects I&apos;ve used it in.
+            </span>
+          </p>
+        </div>
+        <div className="section-head">
+          {origin && (
             <button
+              className="muted min-h-11 text-xs"
               onClick={() => {
-                choose("react");
+                origin.focus({ preventScroll: true });
+                document.getElementById("journey")?.scrollIntoView({
+                  behavior: reduced ? "instant" : "smooth",
+                });
+                setOrigin(null);
               }}
             >
-              <RotateCcw size={15} />
-              Reset
+              ← Return to Engineering journey
             </button>
-          </div>
+          )}
         </div>
-        <div ref={inspector} className="atlas-inspector" aria-live="polite">
-          <div
-            key={choice}
-            className={
-              selectionCount > 0
-                ? "inspector-content changed"
-                : "inspector-content"
-            }
-          >
-            {project ? (
-              <>
-                <div>
-                  <h3>{project.title}</h3>
-                  <small>
-                    {[project.role, project.status].filter(Boolean).join(" · ")}
-                  </small>
-                  <p>{project.description}</p>
-                  <div className="inspector-icons">
-                    {data.technologies
-                      .filter((t) => project.tech.includes(t.id))
-                      .map((t) => (
-                        <span key={t.id} role="img" aria-label={t.title}>
-                          <TechMark id={t.id} />
-                        </span>
-                      ))}
-                  </div>
-                </div>
-                <div>
-                  <strong>{project.metric}</strong>
-                  <p>{project.metricLabel}</p>
-                  <button
-                    className="text-link case-link"
-                    onClick={() => onVisitCase(project)}
-                  >
-                    View case study{" "}
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </button>
-                </div>
-              </>
-            ) : (
-              <>
-                <div>
-                  <h3>{technology?.title ?? "All systems"}</h3>
-                  <p>{technology?.desc}</p>
-                </div>
-                <div className="inspector-links">
-                  {related.map((p) => (
+        <div className="atlas-desktop">
+          <div className="atlas-board" ref={board}>
+            <svg className="traces" aria-hidden="true">
+              {edges.map((edge) => (
+                <path key={edge.id} data-edge={edge.id} pathLength="1" />
+              ))}
+            </svg>
+            {Object.entries(zones).map(([id, label]) => (
+              <div className={`atlas-zone zone-${id}`} key={id}>
+                <h3>{label}</h3>
+                {data.projects
+                  .filter((p) => p.zone === id)
+                  .map((p) => (
                     <button
-                      className="system-link case-link"
+                      data-project={p.id}
                       key={p.id}
-                      onClick={() => onVisitCase(p)}
+                      className="atlas-node"
+                      data-active={related.includes(p)}
+                      aria-pressed={p.id === choice}
+                      onClick={() => choose(p.id)}
                     >
-                      {p.title} <ArrowUpRight size={16} aria-hidden="true" />
+                      <ProjectIcon project={p} />
+                      <span>
+                        <b>{p.title}</b>
+                        <small>{p.category}</small>
+                      </span>
                     </button>
                   ))}
-                </div>
-              </>
-            )}
-          </div>
-        </div>
-      </div>
-      <div className="atlas-mobile">
-        <div className="filters">
-          {data.technologies.map((t) => (
-            <button
-              aria-pressed={choice === t.id}
-              aria-label={t.title}
-              key={t.id}
-              data-atlas-tech={t.id}
-              onClick={() => selectTech(t)}
-            >
-              <TechMark id={t.id} />
-            </button>
-          ))}
-        </div>
-        <div ref={mobileResults} className="atlas-results">
-          <div className="filter-head">
-            <h3>{project?.title ?? technology?.title ?? "All systems"}</h3>
-            <div>
-              <button onClick={() => choose("all")}>All systems</button>
+              </div>
+            ))}
+            <div className="tech-layer">
+              <h3>Technology layer</h3>
+              {data.technologies.map((t) => (
+                <button
+                  key={t.id}
+                  data-tech={t.id}
+                  title={t.title}
+                  aria-label={t.title}
+                  aria-pressed={choice === t.id}
+                  data-atlas-tech={t.id}
+                  onClick={() => selectTech(t)}
+                >
+                  <span className="tech-identity">
+                    <TechMark id={t.id} />
+                  </span>
+                  <span>{t.title}</span>
+                </button>
+              ))}
+            </div>
+            <div className="atlas-status">
+              <span>
+                {count === 0
+                  ? "No documented technology connections"
+                  : count +
+                    (project
+                      ? " connected technologies"
+                      : " connected systems")}
+              </span>
               <button
-                aria-label="Reset atlas to React"
-                onClick={() => choose("react")}
+                onClick={() => {
+                  choose("react");
+                }}
               >
                 <RotateCcw size={15} />
                 Reset
               </button>
             </div>
           </div>
-          <p>{project?.description ?? technology?.desc}</p>
-          <p aria-live="polite">{match.length} projects</p>
-          <div className="filtered-projects">
-            {match.map((p) => (
+          <div ref={inspector} className="atlas-inspector" aria-live="polite">
+            <div
+              key={choice}
+              className={
+                selectionCount > 0
+                  ? "inspector-content changed"
+                  : "inspector-content"
+              }
+            >
+              {project ? (
+                <>
+                  <div>
+                    <h3>{project.title}</h3>
+                    <small>
+                      {[project.role, project.status]
+                        .filter(Boolean)
+                        .join(" · ")}
+                    </small>
+                    <p>{project.description}</p>
+                    <div className="inspector-icons">
+                      {data.technologies
+                        .filter((t) => project.tech.includes(t.id))
+                        .map((t) => (
+                          <span key={t.id} role="img" aria-label={t.title}>
+                            <TechMark id={t.id} />
+                          </span>
+                        ))}
+                    </div>
+                  </div>
+                  <div>
+                    <strong>{project.metric}</strong>
+                    <p>{project.metricLabel}</p>
+                    <button
+                      className="text-link case-link"
+                      onClick={() => onVisitCase(project)}
+                    >
+                      View case study{" "}
+                      <ArrowUpRight size={16} aria-hidden="true" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div>
+                    <h3>{technology?.title ?? "All systems"}</h3>
+                    <p>{technology?.desc}</p>
+                  </div>
+                  <div className="inspector-links">
+                    {related.map((p) => (
+                      <button
+                        className="system-link case-link"
+                        key={p.id}
+                        onClick={() => onVisitCase(p)}
+                      >
+                        {p.title} <ArrowUpRight size={16} aria-hidden="true" />
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
+        <div className="atlas-mobile">
+          <div className="filters">
+            {data.technologies.map((t) => (
               <button
-                className="mobile-project"
-                data-result={p.id}
-                key={p.id}
-                onClick={() => onVisitCase(p)}
+                aria-pressed={choice === t.id}
+                aria-label={t.title}
+                key={t.id}
+                data-atlas-tech={t.id}
+                onClick={() => selectTech(t)}
               >
-                <ProjectIcon project={p} />
-                <span>
-                  <b>{p.title}</b>
-                  <small>{p.category}</small>
-                </span>
-                <ArrowUpRight size={16} />
+                <TechMark id={t.id} />
+                <span>{t.title}</span>
               </button>
             ))}
+          </div>
+          <div ref={mobileResults} className="atlas-results">
+            <div className="filter-head">
+              <h3>{project?.title ?? technology?.title ?? "All systems"}</h3>
+              <div>
+                <button onClick={() => choose("all")}>All systems</button>
+                <button
+                  aria-label="Reset atlas to React"
+                  onClick={() => choose("react")}
+                >
+                  <RotateCcw size={15} />
+                  Reset
+                </button>
+              </div>
+            </div>
+            <p>{project?.description ?? technology?.desc}</p>
+            <p aria-live="polite">{match.length} projects</p>
+            <div className="filtered-projects">
+              {match.map((p) => (
+                <button
+                  className="mobile-project"
+                  data-result={p.id}
+                  key={p.id}
+                  onClick={() => onVisitCase(p)}
+                >
+                  <ProjectIcon project={p} />
+                  <span>
+                    <b>{p.title}</b>
+                    <small>{p.category}</small>
+                  </span>
+                  <ArrowUpRight size={16} />
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </div>
