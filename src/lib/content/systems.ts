@@ -1,5 +1,6 @@
 import { z } from "zod";
 import seed from "./systems.json";
+import { getProjectArtwork } from "./artwork";
 const systemTech = z.enum([
   "react",
   "node",
@@ -35,7 +36,13 @@ export const systems = z
       z.object({ id: systemTech, title: z.string(), desc: z.string() }),
     ),
   })
-  .parse(seed);
+  .parse({
+    ...seed,
+    projects: seed.projects.map((project) => ({
+      ...project,
+      icon: getProjectArtwork(project.id),
+    })),
+  });
 export type Systems = typeof systems;
 const ids = systems.projects.map((p) => p.id);
 const technologyIds = new Set(systems.technologies.map((t) => t.id));

@@ -14,6 +14,7 @@ import {
   SquareTerminal,
 } from "lucide-react";
 import type { JourneyNode } from "@/lib/content/chapters";
+import { isProjectWordmark } from "@/lib/content/artwork";
 import { lookupIcon } from "../iconRegistry";
 import type { Systems } from "@/lib/content/systems";
 
@@ -87,6 +88,7 @@ function Logo({ name, label }: { name: string; label?: string }) {
       className="jlogo"
       data-tone={entry.tone}
       data-brand={name}
+      data-wordmark={isProjectWordmark(entry.src) || undefined}
     >
       <Image width={40} height={40} alt="" src={entry.src} unoptimized />
     </span>

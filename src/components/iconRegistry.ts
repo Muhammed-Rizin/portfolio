@@ -4,7 +4,12 @@
   PhoneCall,
   type LucideIcon,
 } from "lucide-react";
-import { brandIcon, issuerIcon, techIcon } from "@/lib/content/artwork";
+import {
+  brandIcon,
+  issuerIcon,
+  projectArtwork,
+  techIcon,
+} from "@/lib/content/artwork";
 const images: Record<string, string> = {
   "tawk.to": "/icons/ask/tawk.png",
   wati: "/icons/ask/wati.svg",
@@ -40,19 +45,21 @@ const images: Record<string, string> = {
   Firebase: techIcon("firebase"),
   AWS: techIcon("aws"),
   Docker: techIcon("docker"),
-  "SRV Infotech": "/projects/srv/icon.png",
-  "SRV Internal CRM": "/projects/srv/icon.png",
-  "ASAP CSP": "/projects/csp/icon.png",
-  CareerLink: "/projects/career/icon.png",
-  "KIAL Cargo": "/projects/cargo/icon.png",
-  "PM E-Drive": "/projects/ev/icon.png",
-  "KSEB PM E-Drive": "/projects/ev/icon.png",
-  "KSEB TSM": "/projects/kseb/wordmark.webp",
-  "Kerala Vigilance VCMS": "/projects/vcms/icon.png",
-  VCMS: "/projects/vcms/icon.png",
-  Medcity: "/projects/medcity/icon.png",
-  "Medcity International Academy": "/projects/medcity/icon.png",
-  SmotPro: "/projects/smotpro/icon.png",
+  "SRV Infotech": projectArtwork.srv,
+  "SRV Internal CRM": projectArtwork.srv,
+  "SRV Operations": projectArtwork.srv,
+  "ASAP CSP": projectArtwork.csp,
+  CareerLink: projectArtwork.career,
+  "KIAL Cargo": projectArtwork.cargo,
+  "PM E-Drive": projectArtwork.ev,
+  "KSEB PM E-Drive": projectArtwork.ev,
+  "KSEB TSM": projectArtwork.tsm,
+  "Kerala Vigilance VCMS": projectArtwork.vcms,
+  VCMS: projectArtwork.vcms,
+  Medcity: projectArtwork.medcity,
+  "Medcity International Academy": projectArtwork.medcity,
+  "Medcity CRM": projectArtwork.medcity,
+  SmotPro: projectArtwork.smotpro,
   Brototype: "/projects/brototype/icon.svg",
   "Link Vault": "/projects/link-vault/icon.png",
   Instagram: brandIcon("instagram"),
@@ -140,7 +147,7 @@ for (const [name, src] of Object.entries(images)) {
       ? "aws"
       : ["cursor", "openrouter", "wati", "Manipal University Jaipur"].includes(
             name,
-          )
+          ) || src.startsWith("/projects/")
         ? "paper"
         : undefined;
   registry.set(name.toLowerCase(), { src, tone });

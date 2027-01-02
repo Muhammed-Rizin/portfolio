@@ -310,7 +310,7 @@
   width: 23px;
   height: 23px;
 }
-#journey .lens-project [data-brand="KSEB TSM"] {
+#journey .lens-project [data-wordmark] {
   width: 39px;
   height: 23px;
 }
@@ -656,4 +656,8 @@
 #journey .lens-branch .jlogo img,
 #journey .lens-project .jlogo img {
   border-radius: 3px;
+}
+
+#journey .lens-tech .jlogo[data-wordmark] {
+  width: 40px;
 }

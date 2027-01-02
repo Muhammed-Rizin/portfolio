@@ -16,7 +16,6 @@
         "Role-based access control"
       ],
       "problem": "EV subsidy validation and charging service discovery needed secure, role-aware workflows usable by a state agency at production scale.",
-      "icon": "/projects/kseb/wordmark.webp",
       "liveUrl": "https://pmedrivekerala.kseb.in/"
     },
     {
@@ -35,7 +34,6 @@
         "Coordinate engineering, integration and QA across delivery phases."
       ],
       "problem": "Substation teams need a consistent record of their stations, assets and equipment to support operational workflows.",
-      "icon": "/projects/kseb/wordmark.webp",
       "status": "Ongoing"
     },
     {
@@ -53,8 +51,7 @@
         "Institution and employer CRM modules",
         "API performance optimisation"
       ],
-      "problem": "Students, colleges, and employers needed a shared platform for applications and screening at statewide volume.",
-      "icon": "/projects/career/icon.png"
+      "problem": "Students, colleges, and employers needed a shared platform for applications and screening at statewide volume."
     },
     {
       "id": "csp",
@@ -71,8 +68,7 @@
         "Razorpay integration and webhooks",
         "Reporting and reconciliation tooling"
       ],
-      "problem": "High-volume training programs needed reliable lead handling and audit-safe online payments.",
-      "icon": "/projects/csp/icon.png"
+      "problem": "High-volume training programs needed reliable lead handling and audit-safe online payments."
     },
     {
       "id": "cargo",
@@ -90,7 +86,6 @@
         "Commodity and airline-based charge calculations"
       ],
       "problem": "Cargo workflows depended on fragmented paper and portal processes across agents, airlines, and airport operations — slowing booking, approval, and settlement.",
-      "icon": "/projects/cargo/icon.png",
       "liveUrl": "https://cargo.kannurairport.aero/"
     },
     {
@@ -108,8 +103,7 @@
         "Meta API and communications integration",
         "Payment pipelines and reporting"
       ],
-      "problem": "Multiple business units ran fragmented admissions and placement processes with heavy lead volume.",
-      "icon": "/projects/medcity/icon.png"
+      "problem": "Multiple business units ran fragmented admissions and placement processes with heavy lead volume."
     },
     {
       "id": "smotpro",
@@ -126,8 +120,7 @@
         "PayU, IVR and JustDial integration",
         "Assignment and operations automation"
       ],
-      "problem": "Lead sources and ops tools were fragmented across Meta, JustDial, IVR, payments, and travel partners.",
-      "icon": "/projects/smotpro/icon.png"
+      "problem": "Lead sources and ops tools were fragmented across Meta, JustDial, IVR, payments, and travel partners."
     },
     {
       "id": "srv",
@@ -144,8 +137,7 @@
         "Task tracking and reporting",
         "Concurrent backend workflows"
       ],
-      "problem": "Service teams needed shared tooling for staff workload, tasks, and concurrent client projects.",
-      "icon": "/projects/srv/icon.png"
+      "problem": "Service teams needed shared tooling for staff workload, tasks, and concurrent client projects."
     },
     {
       "id": "vcms",
@@ -161,7 +153,6 @@
         "System design, service separation and technical reviews for Docker-based microservices backed by PostgreSQL."
       ],
       "problem": "Investigation teams needed digital FIR records, General Diary entries and document workflows.",
-      "icon": "/projects/vcms/icon.png",
       "status": "Ongoing"
     }
   ],
