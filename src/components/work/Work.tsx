@@ -6,7 +6,7 @@ export function Work({ projects }: { projects: Project[] }) {
   return (
     <section className="section" id="work">
       <div className="section-head">
-        <h2>Selected engineering work</h2>
+        <h2 className="heading-primary">Selected work</h2>
         <a className="text-link" href="#atlas">
           Explore atlas
         </a>

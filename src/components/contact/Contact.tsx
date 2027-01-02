@@ -22,7 +22,7 @@ export function Contact({
   return (
     <footer id="contact" className="section contact-footer">
       <div className="section-head">
-        <h2>Certifications</h2>
+        <h2 className="heading-supporting">Credentials</h2>
       </div>
       <div className="credentials">
         {credentials.map((c) => (
@@ -46,7 +46,7 @@ export function Contact({
         ))}
       </div>
       <div className="contact-line">
-        <h2>Let’s connect.</h2>
+        <h2 className="heading-supporting">Elsewhere</h2>
         <div>
           {(Object.keys(platforms) as (keyof typeof platforms)[]).map(
             (id) =>

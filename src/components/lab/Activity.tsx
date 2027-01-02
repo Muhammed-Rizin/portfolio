@@ -12,14 +12,11 @@ export function Activity({
 }) {
   const total = data.solved.reduce((sum, s) => sum + s.count, 0);
   return (
-    <section id="activity" className="section">
-      <div className="section-head">
-        <h2>Code &amp; practice</h2>
-      </div>
+    <section id="activity" className="section" aria-label="Code and practice">
       <div className="practice-grid">
         <article>
           <div className="practice-head">
-            <h3>
+            <h2 className="heading-secondary">
               <Image
                 src={brandIcon("github")}
                 width={24}
@@ -28,7 +25,7 @@ export function Activity({
                 className="github-icon"
               />
               GitHub
-            </h3>
+            </h2>
             <a
               target="_blank"
               rel="noopener noreferrer"
@@ -56,7 +53,7 @@ export function Activity({
         </article>
         <article>
           <div className="practice-head">
-            <h3>
+            <h2 className="heading-secondary">
               <Image
                 src={brandIcon("leetcode")}
                 width={24}
@@ -65,7 +62,7 @@ export function Activity({
                 className="leetcode-icon"
               />
               LeetCode
-            </h3>
+            </h2>
             <a
               target="_blank"
               rel="noopener noreferrer"

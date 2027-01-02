@@ -170,7 +170,9 @@ export function Journey({ chapters }: { chapters: Chapter[] }) {
       }}
     >
       <div className="section-head">
-        <h2 id="journey-heading">Engineering journey</h2>
+        <h2 id="journey-heading" className="heading-primary">
+          Engineering journey
+        </h2>
         <div className="lens-controls">
           <span>
             {count} / {String(chapters.length).padStart(2, "0")}

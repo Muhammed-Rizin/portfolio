@@ -236,3 +236,29 @@ a:hover {
   --motion-layout: 420ms;
   --motion-out: cubic-bezier(0.22, 0.72, 0.22, 1);
 }
+
+/* Home section typography: keep major, secondary and supporting roles distinct. */
+.heading-primary {
+  font-size: clamp(24px, 2.8vw, 30px);
+}
+.heading-secondary {
+  font-size: 23px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+.heading-supporting {
+  font-size: 15px;
+  font-weight: 550;
+  letter-spacing: -0.015em;
+}
+@media (max-width: 750px) {
+  .heading-primary {
+    font-size: 25px;
+  }
+  .heading-secondary {
+    font-size: 19px;
+  }
+  .heading-supporting {
+    font-size: 14px;
+  }
+}

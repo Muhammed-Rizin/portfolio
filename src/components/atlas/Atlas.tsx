@@ -120,13 +120,18 @@ export function Atlas({
     if (results === mobileResults.current) {
       results.querySelectorAll<HTMLElement>("[data-result]").forEach((row) => {
         const before = projectPositions.current.get(row.dataset.result!);
-        const delta = before === undefined ? 8 : before - row.getBoundingClientRect().top;
-        tween.from(row, {
-          y: delta,
-          opacity: before === undefined ? 0.65 : 1,
-          duration: 0.32,
-          clearProps: "transform,opacity",
-        }, 0);
+        const delta =
+          before === undefined ? 8 : before - row.getBoundingClientRect().top;
+        tween.from(
+          row,
+          {
+            y: delta,
+            opacity: before === undefined ? 0.65 : 1,
+            duration: 0.32,
+            clearProps: "transform,opacity",
+          },
+          0,
+        );
       });
     }
     if (results.offsetHeight !== height) {
@@ -286,7 +291,7 @@ export function Atlas({
   return (
     <section className="section atlas" id="atlas" ref={atlas}>
       <div className="section-head">
-        <h2>Systems atlas</h2>
+        <h2 className="heading-secondary">Systems atlas</h2>
         {origin && (
           <button
             className="muted min-h-11 text-xs"

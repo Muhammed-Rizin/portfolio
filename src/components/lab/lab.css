@@ -61,15 +61,16 @@
   padding: 16px 20px;
 }
 .practice-head,
-.practice-head h3,
+.practice-head h2,
 .repo-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
-.practice-head h3 {
-  font-size: 18px;
+.practice-head h2 {
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 .repo-row {
   min-height: 46px;
